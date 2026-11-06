@@ -7,10 +7,10 @@
   "head_dim": 128,
   "n_dense": 1,
   "dense_ff": 2048,
-  "n_exp": 38,
+  "n_exp": 37,
   "top_k": 4,
   "exp_ff": 192,
-  "shared_ff": 512,
+  "shared_ff": 768,
   "seq": 4096,
   "window": 1024,
   "global_every": 4

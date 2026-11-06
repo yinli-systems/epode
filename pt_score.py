@@ -72,10 +72,13 @@ def run(model, c, shadow, items, n, proj=None):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--base', required=True); ap.add_argument('--input', required=True); ap.add_argument('--out', required=True)
-    ap.add_argument('--cap', type=int, default=0, help='random row cap before scoring')
+    ap.add_argument('--cap', type=int, default=0, help='random row cap before scoring'); ap.add_argument('--exec-verdicts', default='')
     a = ap.parse_args()
-    enc = tiktoken.get_encoding('cl100k_base').encode_ordinary
+    enc = tiktoken.get_encoding('cl100k_base')
     rows = [json.loads(l) for l in open(a.input)]
+    if a.exec_verdicts:      # GPU time only for code that really passed its tests
+        passed = {u for u, s in map(json.loads, open(a.exec_verdicts)) if s == 'pass'}
+        rows = [r for r in rows if r['uid'] in passed]
     random.Random(1).shuffle(rows)
     if a.cap:
         rows = rows[:a.cap]
@@ -87,9 +90,10 @@ def main():
         b.compile(dynamic=False)
     shadow = K.Shadow(model)
     ctx, alone = [], []
-    for i, r in enumerate(rows):
-        p = [K.EOT] + enc('Question: ' + r['prompt'].strip() + '\nAnswer:')
-        t = enc(' ' + r['response'].strip())[:MAX_T]
+    prompts = enc.encode_ordinary_batch(['Question: ' + r['prompt'].strip() + '\nAnswer:' for r in rows], num_threads=64)
+    targets = enc.encode_ordinary_batch([' ' + r['response'].strip()[:12000] for r in rows], num_threads=64)
+    for i, (p, t) in enumerate(zip(prompts, targets)):
+        p, t = [K.EOT] + p, t[:MAX_T]
         if len(p) > MAX_P or len(t) < 4:
             continue
         ctx.append((i, p, t)); alone.append((i, [K.EOT], t))
