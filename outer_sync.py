@@ -5,7 +5,7 @@ peers' files. theta_global <- Nesterov step on the mean delta; MoE balance biase
 
 The exchange directory is object storage: a peer can see the .ok marker before the data, so readers poll each part for its full size.
 Outer state stays on local disk, saved in the background at steps that line up with trainer checkpoints, so a resume finds matching
-state. Round 0 compares a hash of the starting weights: identical updates on different starting points would never bring workers together.
+state. Round 0 hands worker 0's weights to everyone: identical updates on different starting points would never bring workers together.
 """
 import glob, hashlib, os, threading, time
 import numpy as np
@@ -26,7 +26,7 @@ class OuterSync:
             st = torch.load(s.state_path(step), map_location='cpu'); s.theta, s.m, s.round = st['theta'], st['m'], st['round']
         else:
             s.theta, s.m, s.round = s.flat(), torch.zeros(s.np_), 0
-            s.check_start()
+            s.share_start()
 
     def state_path(s, step):
         return f'{s.state_dir}/state_w{s.w}_s{step:08d}.pt'
@@ -45,13 +45,27 @@ class OuterSync:
     def flat(s):
         return torch.cat([t.detach().float().flatten().cpu() for t in s.p + s.b])
 
-    def check_start(s):
-        digest = hashlib.sha256(s.theta.numpy().tobytes()).hexdigest()
-        open(f'{s.dir}/start_w{s.w}.sha', 'w').write(digest)
-        seen = s.wait([f'{s.dir}/start_w{w}.sha' for w in range(s.n)])
-        peers = {open(f).read().strip() for f in seen}
-        if len(peers) != 1:
-            raise RuntimeError(f'DiLoCo workers start from different weights: {sorted(p[:12] for p in peers)}')
+    def share_start(s):
+        """Worker 0's weights become everyone's start; random init differs across machines, so a shared seed is not enough."""
+        path, mark = f'{s.dir}/start.f32', f'{s.dir}/start.sha'
+        if s.w == 0:
+            s.theta.numpy().tofile(path + '.tmp'); os.replace(path + '.tmp', path)
+            open(mark, 'w').write(hashlib.sha256(s.theta.numpy().tobytes()).hexdigest())
+            return
+        s.wait([mark]); t0 = time.time(); size = s.theta.numel() * 4
+        while not (os.path.exists(path) and os.path.getsize(path) == size):
+            if time.time() - t0 > s.timeout:
+                raise TimeoutError('DiLoCo start weights did not arrive')
+            time.sleep(1)
+        start = np.fromfile(path, dtype=np.float32)
+        if hashlib.sha256(start.tobytes()).hexdigest() != open(mark).read().strip():
+            raise RuntimeError('DiLoCo start weights failed their hash check')
+        s.theta = torch.from_numpy(start); s.load(s.theta)
+
+    def load(s, flat):
+        o = 0
+        for t in s.p + s.b:
+            t.data.copy_(flat[o:o + t.numel()].view_as(t).to(device=t.device, dtype=t.dtype)); o += t.numel()
 
     def wait(s, paths):
         t0 = time.time()
@@ -93,9 +107,7 @@ class OuterSync:
         t3 = time.time()
         s.m = s.mom * s.m + avg[:s.np_]
         new = s.theta.clone(); new[:s.np_] -= s.lr * (avg[:s.np_] + s.mom * s.m); new[s.np_:] -= avg[s.np_:]
-        s.theta = new; o = 0
-        for t in s.p + s.b:
-            t.data.copy_(new[o:o + t.numel()].view_as(t).to(device=t.device, dtype=t.dtype)); o += t.numel()
+        s.theta = new; s.load(new)
         s.round = r + 1
         if step % s.save_every == 0:
             s.save(step)
