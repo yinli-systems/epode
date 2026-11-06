@@ -10,6 +10,7 @@ import argparse, hashlib, json, os, random
 import numpy as np, tiktoken, torch
 
 SEQ, EOT = 8192, 100257
+PAD = 198   # plain newline token, mask 0: padding must not be EOT, or every pad token becomes its own attention segment
 
 
 def kmeans(x, k, iters=12):
@@ -71,11 +72,12 @@ def write(out, task, own, replay, seed):
     enc = tiktoken.get_encoding('cl100k_base').encode_ordinary
     rng = random.Random(seed)
     train, val = [], []
+    mine = {r['uid'] for r in own}
     for r in own + replay:
         e = encode(enc, r)
         if e is None:
             continue
-        (val if r in own and int(hashlib.sha1(r['uid'].encode()).hexdigest()[:6], 16) % 100 == 0 else train).append(e)
+        (val if r['uid'] in mine and int(hashlib.sha1(r['uid'].encode()).hexdigest()[:6], 16) % 100 == 0 else train).append(e)
     rng.shuffle(train)
     train.sort(key=lambda e: -len(e[0]))     # first-fit decreasing: nothing is truncated
     bins = []
@@ -90,7 +92,7 @@ def write(out, task, own, replay, seed):
     rng.shuffle(bins)
     with open(f'{out}/rows.bin', 'wb') as fr, open(f'{out}/mask.bin', 'wb') as fm:
         for ids, mask in bins:
-            a = np.full(SEQ + 1, EOT, dtype=np.uint32); m = np.zeros(SEQ + 1, dtype=np.uint8)
+            a = np.full(SEQ + 1, PAD, dtype=np.uint32); m = np.zeros(SEQ + 1, dtype=np.uint8)
             a[:len(ids)] = ids; m[:len(mask)] = mask
             a.tofile(fr); m.tofile(fm)
     meta = dict(kind='sft', seq=SEQ, rows=len(bins), specialist=task, tokens=sum(len(e[0]) for e in train),

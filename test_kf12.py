@@ -59,3 +59,9 @@ if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
     digits = tok.encode('12345', add_special_tokens=False).ids; assert len(digits) == 5
     ok('tokenizer round trip, ids and single digits')
 print('ALL PASSED')
+
+import types
+rows = np.array([[KF.EOT, 5, 6, KF.EOT, 7, KF.EOT, KF.EOT, KF.EOT]])
+m, _ = KF.masks_from_cpu(rows, types.SimpleNamespace(window=4), device='cpu')
+assert m.cu.tolist() == [0, 3, 5, 8] and m.max_seq == 3, m.cu.tolist()
+print('PASS padding run is one segment')

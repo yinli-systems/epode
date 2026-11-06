@@ -19,6 +19,7 @@ from PIL import Image
 from torch import nn
 
 import keyframe_train_take5_v4 as K
+import keyframe_extreme_backend as backend
 import mm_native as MM
 
 EOT, IMAGE_ID, AUDIO_ID = 0, 1, 2          # first entries of tok_train.SPECIALS
@@ -29,6 +30,26 @@ PATCH, MERGE = 16, 2
 CELL = PATCH * MERGE                       # one LM token covers 32x32 pixels
 GENERAL_BUDGET, DENSE_BUDGET = 144, 576    # LM tokens per image: ~384^2 and ~768^2 pixels
 MAX_ASPECT_CELLS = 64
+
+
+def masks_from_cpu(rows, c, device='cuda'):
+    """Document segments for FA4. A run of EOT padding is one segment: counted singly it made thousands of 1-token documents."""
+    rows = np.asarray(rows)
+    b, t = rows.shape
+    boundaries = []
+    for i in range(b):
+        e = np.flatnonzero(rows[i] == EOT)
+        e = e[np.concatenate(([True], e[1:] != e[:-1] + 1))] if len(e) else e
+        starts = np.unique(np.concatenate(([0], e)))
+        boundaries.extend((i * t + starts).tolist())
+    boundaries.append(b * t)
+    offsets = np.asarray(boundaries, dtype=np.int32)
+    cu = torch.tensor(offsets, device=device, dtype=torch.int32)
+    max_seq = int(np.diff(offsets).max())
+    return backend.VarlenMask(cu, max_seq, c.window), backend.VarlenMask(cu, max_seq, 0)
+
+
+backend.masks_from_cpu = masks_from_cpu
 
 
 def load_tokenizer(path):

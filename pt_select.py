@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_reels_v12 import ngrams
 
-SHARDS = '/opt/omni-tide-20261102/data/posttrain_cpu_20261106/full_scan_v1/shards'
+SHARDS = os.environ.get('KF_SHARDS', '/opt/omni-tide-20261102/data/posttrain_cpu_20261106/full_scan_v1/shards')
 HOLDOUT = '/opt/omni-tide-20261102/data/posttrain_cpu_20261106/private_extended_holdout_v1/extended_holdout.jsonl'
 TASK = dict(math='math', code='coder', general='chat', knowledge='chat')
 MAX_RESPONSE = dict(chat=3072, coder=3072, math=3072)
@@ -190,14 +190,14 @@ def main():
     a = ap.parse_args()
     os.makedirs(f'{a.out}/s1', exist_ok=True)
     table = f'{a.out}/eval_ngrams.npy'
-    extra = [ngrams(json.dumps(json.loads(l), ensure_ascii=False)) for l in open(HOLDOUT)]
+    extra = [ngrams(json.dumps(json.loads(l), ensure_ascii=False)) for l in open(HOLDOUT)] if os.path.exists(HOLDOUT) else []
     np.save(table, np.unique(np.concatenate([np.load(a.table)] + extra)))
     jobs = [(p, a.out) for p in sorted(glob.glob(f'{SHARDS}/*.candidates.jsonl'))]
     total = collections.Counter()
     with mp.Pool(a.workers, initializer=init, initargs=(table,)) as pool:
         for s in pool.imap_unordered(scan, jobs):
             total.update(s)
-    report = dict(filter=dict(sorted(total.items())), dedup={t: dedup(a.out, t) for t in ('chat', 'coder', 'math')})
+    report = dict(filter=dict(sorted(total.items())), dedup={t: dedup(a.out, t) for t in ('chat', 'coder', 'math') if glob.glob(f'{a.out}/s1/{t}-*.jsonl')})
     json.dump(report, open(f'{a.out}/SELECT_REPORT.json', 'w'), indent=1)
     print('SELECT_DONE', json.dumps(report), flush=True)
 
