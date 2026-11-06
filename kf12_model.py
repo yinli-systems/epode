@@ -144,7 +144,10 @@ class Model12(K.Model):
     @torch.no_grad()
     def init_weights(self, seed=1234):
         super().init_weights(seed)
-        self.emb.weight.mul_(self.c.d ** -.5)       # unit-RMS input after scaling, unit-variance logits
+        self.emb.weight.mul_(self.c.d ** -.5)       # unit-RMS input after scaling
+        # With tied weights and zero-init residual branches, step-0 output is the input embedding, so the logit of
+        # "next token = current token" is about sqrt(d) and initial loss lands near 23. A small final gain removes that.
+        self.norm.weight.fill_(.1)
 
 
 class ScaledEmbedding(nn.Module):
@@ -167,6 +170,11 @@ class ScaledEmbedding(nn.Module):
                     raise ValueError(f'Media placeholder mismatch for token {token}: {at.numel()} vs {value.shape[0]}')
                 flat = flat.index_copy(0, at, value.to(x.dtype))
         return flat.view_as(x)
+
+
+def compile_muon():
+    """Newton-Schulz was the largest Python-side cost in the profile; compiling fuses its elementwise work."""
+    K.newton_schulz = torch.compile(K.newton_schulz, dynamic=True)
 
 
 def parameter_report(c, vision=89418241, audio=40681665):

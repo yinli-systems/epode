@@ -10,6 +10,7 @@ Per document: drop upstream review flags, drop any 13-gram hit against the evalu
 Not done here: semantic checks and near-duplicate removal.
 """
 import argparse
+import fnmatch
 import glob
 import hashlib
 import json
@@ -276,6 +277,8 @@ def main():
     ap.add_argument('--workers', type=int, default=96)
     ap.add_argument('--domains', default=','.join(SOURCES))
     ap.add_argument('--extra', default='', help='domain=glob,...  parquet or jsonl with a text field')
+    ap.add_argument('--skip-reports', default='', help='report directory from another machine; files named there are not repeated')
+    ap.add_argument('--limit', default='', help='domain=N caps candidate files per domain, counting those already done')
     ap.add_argument('--legacy', default='', help='glob of kf1b_mix_v4 reels; requires a completed candidate pass')
     a = ap.parse_args()
     if a.out.startswith('/workspace'):
@@ -296,6 +299,23 @@ def main():
         for item in filter(None, a.extra.split(',')):
             domain, pat = item.split('=', 1)
             jobs += [(domain, p, a.out, 'jsonl' if p.endswith('.jsonl') else 'parquet') for p in sorted(glob.glob(pat, recursive=True))]
+    done_elsewhere = {json.load(open(f))['path'] for f in glob.glob(a.skip_reports + '/*.json')} if a.skip_reports else set()
+    limits = {k: int(v) for k, v in (x.split('=') for x in a.limit.split(','))} if a.limit else {}
+    counts = {}
+    for path in done_elsewhere:
+        for domain, patterns in SOURCES.items():
+            if any(fnmatch.fnmatch(path, p) for p in patterns):
+                counts[domain] = counts.get(domain, 0) + 1
+    kept = []
+    for job in jobs:
+        if job[1] in done_elsewhere:
+            continue
+        if job[0] in limits:
+            if counts.get(job[0], 0) >= limits[job[0]]:
+                continue
+            counts[job[0]] = counts.get(job[0], 0) + 1
+        kept.append(job)
+    jobs = kept
     print('JOBS', len(jobs), flush=True)
     with mp.Pool(a.workers, initializer=setup, initargs=(a.tokenizer, table, seen, f'{a.out}/_spool')) as pool:
         done = list(pool.imap_unordered(process, jobs))

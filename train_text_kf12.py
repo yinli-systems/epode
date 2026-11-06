@@ -37,7 +37,7 @@ def main():
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     torch.backends.cuda.matmul.allow_tf32 = True; torch._dynamo.config.recompile_limit = 64
     backend.configure_performance(True); backend.enable_fa4()
-    import sft_masked_ce; sft_masked_ce.install()
+    KF.compile_muon()
     c = K.Cfg()
     for k, v in json.load(open(a.cfg)).items():
         setattr(c, k, v)

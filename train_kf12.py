@@ -408,6 +408,8 @@ def main():
     if a.attention == 'fa4':
         backend.enable_fa4()
     import sft_masked_ce; sft_masked_ce.install()
+    import video_model_perf
+    KF.compile_muon()
     os.makedirs(a.out, exist_ok=True); logf = open(f'{a.out}/log.jsonl', 'a') if lead else None
     def emit(d):
         if lead: d = dict(time=round(time.time(), 1), **d); logf.write(json.dumps(d) + '\n'); logf.flush(); print(json.dumps(d), flush=True)
@@ -677,6 +679,7 @@ def main():
                         model.emb.audio = at(mel(au, wl.tolist(), nt.tolist()) if v2 else au, nt); na += model.emb.audio.shape[0]
                 else:
                     target_categories['text_pretrain' if text_reels is not None else 'text_replay'] += int(mm[:, 1:].sum())
+                video_model_perf.linear_ce = sft_masked_ce._unmasked_linear_ce if media is None else sft_masked_ce.linear_ce_assistant_only
                 with torch.autocast('cuda', dtype=torch.bfloat16):
                     masks = backend.masks_from_cpu(rr[:, :-1].numpy(), c) if a.attention == 'fa4' else K.make_masks(x, c)
                     loss, aux = model(x, y, masks, ckpt_layers=a.ckpt_layers)

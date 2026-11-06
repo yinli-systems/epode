@@ -105,6 +105,13 @@ assert 'encode_interleaved' in src
 old = "'natural', 'vqa', 'complex', 'gui')"
 assert src.count(old) == 1
 src = src.replace(old, "'natural', 'vqa', 'complex', 'gui', 'interleaved')")
+# Text rows supervise every token, so the row-selection path and its device sync are skipped for them.
+old = "                with torch.autocast('cuda', dtype=torch.bfloat16):\n                    masks = backend.masks_from_cpu("
+assert src.count(old) == 1
+src = src.replace(old, "                video_model_perf.linear_ce = sft_masked_ce._unmasked_linear_ce if media is None else sft_masked_ce.linear_ce_assistant_only\n" + old)
+old = "    import sft_masked_ce; sft_masked_ce.install()\n"
+assert src.count(old) == 1
+src = src.replace(old, old + "    import video_model_perf\n    KF.compile_muon()\n")
 # Encoder bodies may warm-start a scratch LM; the record lists them, so this is not hidden.
 old = "validate_scratch_options(vars(a))"
 assert src.count(old) == 1
