@@ -34,13 +34,15 @@ def parse(text):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--model', required=True); ap.add_argument('--input', required=True); ap.add_argument('--out', required=True)
-    ap.add_argument('--mem', type=float, default=.18); ap.add_argument('--limit', type=int, default=0); ap.add_argument('--chunk', type=int, default=20000)
+    ap.add_argument('--mem', type=float, default=.18); ap.add_argument('--limit', type=int, default=0); ap.add_argument('--chunk', type=int, default=10000)
     a = ap.parse_args()
     rows = [json.loads(l) for l in open(a.input)]
     random.Random(2).shuffle(rows)
     if a.limit:
         rows = rows[:a.limit]
-    llm = LLM(a.model, gpu_memory_utilization=a.mem, max_model_len=8192, enable_prefix_caching=True, trust_remote_code=False)
+    # FlashInfer would JIT-compile for sm_103a, which the system nvcc 12.8 cannot do; Triton needs no compile step.
+    llm = LLM(a.model, gpu_memory_utilization=a.mem, max_model_len=8192, enable_prefix_caching=True, trust_remote_code=False,
+              moe_backend='triton', attention_config=dict(backend='TRITON_ATTN'), max_num_seqs=768, max_num_batched_tokens=32768)
     params = SamplingParams(temperature=0, max_tokens=120)
     tok = llm.get_tokenizer()
 
