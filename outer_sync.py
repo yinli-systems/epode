@@ -3,15 +3,22 @@
 Every --outer-every steps each worker writes delta = theta_global - theta_local (bf16, split into PARTS files) and waits for its
 peers' files. theta_global <- Nesterov step on the mean delta; MoE balance biases take the plain mean. Inner optimizer states stay local.
 
-The exchange directory is object storage: a peer can see the .ok marker before the data, so readers poll each part for its full size.
+The exchange directory is object storage: a file can take 0-50 s to appear on the other pod, and a marker can appear before the data.
+Writers fsync in place, because rename copies the object, and readers poll each part for its full size.
 Outer state stays on local disk, saved in the background at steps that line up with trainer checkpoints, so a resume finds matching
 state. Round 0 hands worker 0's weights to everyone: identical updates on different starting points would never bring workers together.
 """
 import glob, hashlib, os, threading, time
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import torch
 
 PARTS = 8
+
+
+def put(path, data):
+    with open(path, 'wb') as f:
+        f.write(data); f.flush(); os.fsync(f.fileno())
 
 
 class OuterSync:
@@ -49,8 +56,8 @@ class OuterSync:
         """Worker 0's weights become everyone's start; random init differs across machines, so a shared seed is not enough."""
         path, mark = f'{s.dir}/start.f32', f'{s.dir}/start.sha'
         if s.w == 0:
-            s.theta.numpy().tofile(path + '.tmp'); os.replace(path + '.tmp', path)
-            open(mark, 'w').write(hashlib.sha256(s.theta.numpy().tobytes()).hexdigest())
+            put(path, s.theta.numpy().tobytes())
+            put(mark, hashlib.sha256(s.theta.numpy().tobytes()).hexdigest().encode())
             return
         s.wait([mark]); t0 = time.time(); size = s.theta.numel() * 4
         while not (os.path.exists(path) and os.path.getsize(path) == size):
@@ -72,7 +79,7 @@ class OuterSync:
         while not all(os.path.exists(p) for p in paths):
             if time.time() - t0 > s.timeout:
                 raise TimeoutError('DiLoCo peer did not arrive: ' + str([p for p in paths if not os.path.exists(p)][:2]))
-            time.sleep(1)
+            time.sleep(.1)
         return paths
 
     def path(s, r, w, k):
@@ -80,20 +87,23 @@ class OuterSync:
 
     def write(s, delta, r):
         x = delta.bfloat16().view(torch.int16).numpy()
-        for k, c in enumerate(np.array_split(x, PARTS)):
-            c.tofile(s.path(r, s.w, k) + '.tmp'); os.replace(s.path(r, s.w, k) + '.tmp', s.path(r, s.w, k))
-        open(f'{s.dir}/r{r:06d}_w{s.w}.ok', 'w').write(str(delta.numel()))
+        with ThreadPoolExecutor(PARTS) as pool:
+            list(pool.map(lambda kc: put(s.path(r, s.w, kc[0]), kc[1].tobytes()), enumerate(np.array_split(x, PARTS))))
+        put(f'{s.dir}/r{r:06d}_w{s.w}.ok', str(delta.numel()).encode())
 
     def read(s, r, w, total):
-        out, t0 = [], time.time()
-        for k, size in enumerate(len(c) for c in np.array_split(np.empty(total, dtype=np.bool_), PARTS)):
-            path = s.path(r, w, k)
+        t0 = time.time()
+
+        def part(job):
+            k, size = job; path = s.path(r, w, k)
             while not (os.path.exists(path) and os.path.getsize(path) == size * 2):
                 if time.time() - t0 > s.timeout:
                     raise TimeoutError('DiLoCo part did not arrive: ' + path)
-                time.sleep(.5)
-            out.append(np.fromfile(path, dtype=np.int16))
-        return torch.from_numpy(np.concatenate(out)).view(torch.bfloat16).float()
+                time.sleep(.1)
+            return np.fromfile(path, dtype=np.int16)
+        sizes = [len(c) for c in np.array_split(np.empty(total, dtype=np.bool_), PARTS)]
+        with ThreadPoolExecutor(PARTS) as pool:
+            return torch.from_numpy(np.concatenate(list(pool.map(part, enumerate(sizes))))).view(torch.bfloat16).float()
 
     def sync(s, step):
         t0 = time.time(); r = s.round; local = s.flat(); delta = s.theta - local
@@ -111,7 +121,8 @@ class OuterSync:
         s.round = r + 1
         if step % s.save_every == 0:
             s.save(step)
-        for f in glob.glob(f'{s.dir}/r{r - 2:06d}_w*'):
+        for f in glob.glob(f'{s.dir}/r{r - 2:06d}_w{s.w}*'):      # own files only: two workers removing one file crashes the slower one
             os.remove(f)
-        s.emit(dict(event='outer', round=r, step=step, write_s=round(t1 - t0, 1), wait_s=round(waited, 1), read_s=round(t3 - t2, 1), total_s=round(time.time() - t0, 1),
+        sig = hashlib.sha256(new[::997].numpy().tobytes()).hexdigest()[:16]    # both workers must print the same value for a round
+        s.emit(dict(event='outer', round=r, step=step, theta_sig=sig, write_s=round(t1 - t0, 1), wait_s=round(waited, 1), read_s=round(t3 - t2, 1), total_s=round(time.time() - t0, 1),
                     delta_rms=round(float(avg[:s.np_].pow(2).mean().sqrt()), 6)))
