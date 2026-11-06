@@ -1,0 +1,6 @@
+{
+ "vqa": ["vqav2", "a_okvqa", "aokvqa", "tallyqa", "st_vqa", "est_vqa", "oodvqa", "spatialsense", "indoor_qa", "vsr", "cocoqa", "visualmrc", "lrv_normal(filtered)"],
+ "general": ["sharegpt4v(coco)", "sharegpt4v(llava)", "sharegpt4v(sam)", "textcaps", "image_textualization(filtered)", "vision_flan(filtered)", "lvis_instruct4v"],
+ "gui": ["screen2words", "groundui"],
+ "complex": ["nlvr2", "spot_the_diff", "mimic_cgd"]
+}

@@ -64,7 +64,7 @@ def finevision(path, spool, stats, minimum=dict(relevance_min=4, image_correspon
                 yield row(category, 'image_qa', 'en', turns, f"{subset}:{os.path.basename(path)}:{stats['seen']}", 'finevision/' + subset, 'see FineVision subset', images=images, dense=dense)
 
 
-PLAN = {s: c for c, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'finevision_plan.json'))).items() for s in v}
+PLAN = {s: c for c, v in json.load(open(os.environ.get('KF_FV_PLAN') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'finevision_plan.json'))).items() for s in v}
 READERS = dict(libri360=libri, docci=docci, finevision=finevision)
 
 
@@ -86,7 +86,7 @@ def convert(job):
         partial = target + '.part'
         pq.write_table(pa.Table.from_pylist(rows, schema=SCHEMA), partial, compression='zstd', compression_level=3, row_group_size=32)
         os.replace(partial, target)
-    if os.environ.get('KF_DELETE_LOCAL_RAW') and '/raw/finevision/' in path:
+    if os.environ.get('KF_DELETE_LOCAL_RAW') and ('/raw/finevision/' in path or '/raw/fv2/' in path):
         os.remove(path)    # pinned public download, reproducible; frees the disk as conversion proceeds
     return len(rows), stats['dropped']
 

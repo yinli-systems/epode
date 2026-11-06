@@ -7,7 +7,7 @@ IFD = nll_ctx / nll_alone: near or above 1 means the prompt does not help predic
 emb: mean final hidden state over prompt tokens, randomly projected to 128 dims, for diversity clustering.
 Responses are scored on their first 1024 tokens to bound cost.
 """
-import argparse, faulthandler, json, os, random, time
+import argparse, json, os, random, time
 import numpy as np, tiktoken, torch
 import torch.nn.functional as F
 import keyframe_train_take5_v4 as K
@@ -75,7 +75,6 @@ def main():
     ap.add_argument('--cap', type=int, default=0, help='random row cap before scoring'); ap.add_argument('--exec-verdicts', default='')
     a = ap.parse_args()
     t0 = time.time()
-    faulthandler.dump_traceback_later(180, repeat=True)
     enc = tiktoken.get_encoding('cl100k_base')
     rows = [json.loads(l) for l in open(a.input)]
     if a.exec_verdicts:      # GPU time only for code that really passed its tests
