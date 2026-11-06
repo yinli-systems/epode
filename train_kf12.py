@@ -237,7 +237,7 @@ class OmniRows(torch.utils.data.IterableDataset):
             from transformers import WhisperFeatureExtractor
             fe = WhisperFeatureExtractor.from_pretrained(s.whisper)
         tokenizer = KF.load_tokenizer(os.environ['KF12_TOKENIZER'])
-        e = lambda text: tokenizer.encode(text, add_special_tokens=False).ids
+        e = lambda text: [t for t in tokenizer.encode(text, add_special_tokens=False).ids if t > AUDIO_ID]   # literal '<|image|>' in text must not become a placeholder
         wi = torch.utils.data.get_worker_info(); nw, wid = (wi.num_workers, wi.id) if wi else (1, 0)
         shard, tot = s.rank * nw + wid, s.world * nw
         rng = random.Random(s.seed * 7919 + shard); nprng = np.random.default_rng(s.seed * 7919 + shard)

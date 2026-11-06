@@ -26,7 +26,7 @@ R = [
 """, """        if sum(mask) == 0:
             return None   # counted and bounded by the caller
 """),
-("        e = tiktoken.get_encoding('cl100k_base').encode_ordinary\n", "        tokenizer = KF.load_tokenizer(os.environ['KF12_TOKENIZER'])\n        e = lambda text: tokenizer.encode(text, add_special_tokens=False).ids\n"),
+("        e = tiktoken.get_encoding('cl100k_base').encode_ordinary\n", "        tokenizer = KF.load_tokenizer(os.environ['KF12_TOKENIZER'])\n        e = lambda text: [t for t in tokenizer.encode(text, add_special_tokens=False).ids if t > AUDIO_ID]   # literal '<|image|>' in text must not become a placeholder\n"),
 ("""            out = s.encode(row, e, fe)
             if out is None:
                 raise TrainingDataError('Encoder returned no usable supervised example')
