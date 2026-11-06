@@ -231,7 +231,7 @@ def process(job):
         return 'skip'
     start = time.time()
     stats = dict(domain=domain, path=path, tokens=0, bytes=0, docs=0, empty=0, review_flag=0, eval_13gram=0, duplicate_local=0, duplicate_global=0, quality_reject=0)
-    names = {domain: None} if kind != 'legacy' else {'legacy_en': None, 'legacy_zh': None}
+    names = {domain: None} if kind != 'legacy' else {domain + '_en': None, domain + '_zh': None}
     temporary = {}
     for name in names:
         os.makedirs(f'{out_root}/{name}', exist_ok=True)
@@ -246,7 +246,7 @@ def process(job):
     for text in rows:
         if not accept(text, stats, seen_local):
             continue
-        name = domain if kind != 'legacy' else ('legacy_zh' if is_chinese(text) else 'legacy_en')
+        name = domain if kind != 'legacy' else (domain + ('_zh' if is_chinese(text) else '_en'))
         pending[name].append(text)
         if len(pending[name]) >= 256:
             flush(pending[name], names[name], hashes, stats)
@@ -279,6 +279,7 @@ def main():
     ap.add_argument('--extra', default='', help='domain=glob,...  parquet or jsonl with a text field')
     ap.add_argument('--skip-reports', default='', help='report directory from another machine; files named there are not repeated')
     ap.add_argument('--limit', default='', help='domain=N caps candidate files per domain, counting those already done')
+    ap.add_argument('--legacy-name', default='legacy')
     ap.add_argument('--legacy', default='', help='glob of kf1b_mix_v4 reels; requires a completed candidate pass')
     a = ap.parse_args()
     if a.out.startswith('/workspace'):
@@ -292,7 +293,7 @@ def main():
     if a.legacy:
         seen = f'{a.out}/_seen.npy'
         merge_hashes(a.out, seen)
-        jobs = [('legacy', p, a.out, 'legacy') for p in sorted(glob.glob(a.legacy))]
+        jobs = [(a.legacy_name, p, a.out, 'legacy') for p in sorted(glob.glob(a.legacy))]
     else:
         for domain in filter(None, a.domains.split(',')):
             jobs += [(domain, p, a.out, 'parquet') for pat in SOURCES[domain] for p in sorted(glob.glob(pat))]
