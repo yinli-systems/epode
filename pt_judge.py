@@ -4,7 +4,7 @@
 Calibration first: answers swapped between questions must be rejected, or the judge is not trusted.
 A model judge is a filter, not proof: it misses errors it cannot detect itself.
 """
-import argparse, json, random, re
+import argparse, json, os, random, re
 from vllm import LLM, SamplingParams
 
 RUBRIC = """You are a strict reviewer of training data for a language model. Judge the ANSWER to the QUESTION.
@@ -41,7 +41,7 @@ def main():
     if a.limit:
         rows = rows[:a.limit]
     # FlashInfer would JIT-compile for sm_103a, which the system nvcc 12.8 cannot do; Triton needs no compile step.
-    llm = LLM(a.model, gpu_memory_utilization=a.mem, max_model_len=8192, enable_prefix_caching=True, trust_remote_code=False,
+    llm = LLM(a.model, gpu_memory_utilization=a.mem, max_model_len=20480, enable_prefix_caching=True, trust_remote_code=False,
               moe_backend='triton', attention_config=dict(backend='TRITON_ATTN'), max_num_seqs=768, max_num_batched_tokens=32768)
     params = SamplingParams(temperature=0, max_tokens=120)
     tok = llm.get_tokenizer()
@@ -58,8 +58,11 @@ def main():
     print('CALIBRATION', json.dumps(cal), flush=True)
     if cal['swapped_pass'] > .05:
         raise SystemExit('Judge passes mismatched answers; not trustworthy')
+    done = {json.loads(l)['uid'] for l in open(a.out)} if os.path.exists(a.out) else set()
+    rows = [r for r in rows if r['uid'] not in done]
+    print('RESUME done', len(done), 'left', len(rows), flush=True)
     n = passed = 0
-    with open(a.out, 'w') as sink:
+    with open(a.out, 'a') as sink:
         for s in range(0, len(rows), a.chunk):
             part = rows[s:s + a.chunk]
             for r, v in zip(part, ask([(x['prompt'], x['response']) for x in part])):
