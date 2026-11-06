@@ -166,6 +166,25 @@ def eval_gsm(model, c, enc, decode, n):
     return round(100 * ok / max(1, len(items)), 2)
 
 
+def eval_math(model, c, enc, decode, n):
+    t = json.load(open(GEN))['math500']
+    items = t['items'][:n]
+    pre = enc(t['prefix'])
+    outs = generate(model, c, enc, [[K.EOT] + pre + enc(i['q']) for i in items], t['max_new'], t['stop'], decode)
+    ok = sum(K.math_norm(K.last_boxed(o)) == K.math_norm(i['gold']) for o, i in zip(outs, items))
+    return round(100 * ok / max(1, len(items)), 2)
+
+
+def eval_humaneval(model, c, enc, decode, n):
+    items = json.load(open(CODE))['humaneval'][:n]
+    outs = generate(model, c, enc, [[K.EOT] + enc(i['prompt']) for i in items], 384, '\ndef ', decode)
+    trim = lambda o: re.split(r'\n(?:if __name__|print\(|class |#)', o)[0]
+    lines = [json.dumps(dict(uid=i['task_id'], code=i['prompt'] + trim(o), tests=[i['test'] + f"\ncheck({i['entry_point']})", 'assert True', 'assert True'])) for o, i in zip(outs, items)]
+    with mp.get_context('spawn').Pool(8) as pool:
+        res = pool.map(pt_exec.run, lines)
+    return round(100 * sum(s == 'pass' for _, s in res) / max(1, len(res)), 2)
+
+
 def eval_mbpp(model, c, enc, decode, n):
     d = json.load(open(CODE))
     shots = ''.join(f"Question: {s['text']}\nAnswer:\n```python\n{s['code'].strip()}\n```\n\n" for s in d['mbpp_shots'])
@@ -181,7 +200,7 @@ def eval_mbpp(model, c, enc, decode, n):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--ckpt', required=True); ap.add_argument('--cfg', required=True); ap.add_argument('--tokenizer', required=True)
     ap.add_argument('--out', required=True); ap.add_argument('--heldout', default='/opt/keyframe-v12-20261106/tok/heldout'); ap.add_argument('--mc', type=int, default=400)
-    ap.add_argument('--docs', type=int, default=300); ap.add_argument('--gsm', type=int, default=128); ap.add_argument('--mbpp', type=int, default=100)
+    ap.add_argument('--docs', type=int, default=300); ap.add_argument('--gsm', type=int, default=128); ap.add_argument('--mbpp', type=int, default=100); ap.add_argument('--math', type=int, default=100); ap.add_argument('--humaneval', type=int, default=164); ap.add_argument('--tasks', default='mc,bpb,gsm8k,mbpp')
     a = ap.parse_args()
     t0 = time.time()
     backend.configure_performance(True); backend.enable_fa4()
@@ -190,10 +209,16 @@ def main():
     decode = lambda ids: tok.decode(ids, skip_special_tokens=True)
     model, c = load(a.ckpt, a.cfg)
     shadow = K.Shadow(model)
+    tasks = a.tasks.split(',')
+    res = dict(ckpt=a.ckpt)
     with shadow.on():
-        res = dict(ckpt=a.ckpt, mc=eval_mc(model, c, enc, a.mc), bpb=eval_bpb(model, c, enc, a.heldout, a.docs))
-        res['gsm8k'] = eval_gsm(model, c, enc, decode, a.gsm)
-        res['mbpp'] = eval_mbpp(model, c, enc, decode, a.mbpp)
+        if 'mc' in tasks:
+            res['mc'] = eval_mc(model, c, enc, a.mc)
+        if 'bpb' in tasks:
+            res['bpb'] = eval_bpb(model, c, enc, a.heldout, a.docs)
+        for name, fn, n in (('gsm8k', eval_gsm, a.gsm), ('math500', eval_math, a.math), ('humaneval', eval_humaneval, a.humaneval), ('mbpp', eval_mbpp, a.mbpp)):
+            if name in tasks:
+                res[name] = fn(model, c, enc, decode, n)
     res['seconds'] = round(time.time() - t0)
     json.dump(res, open(a.out, 'w'), indent=1)
     print('EVAL', json.dumps(res), flush=True)

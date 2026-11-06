@@ -139,7 +139,8 @@ def chartqa(R, a, out):
     ok = 0; shown = []
     for i in range(0, len(t), 16):
         part = t[i:i + 16]
-        rows = [R.row(r['query'], images=[r['image']['bytes']], budget=KF.DENSE_BUDGET) for r in part]
+        pics = [t[(i + k + 1) % len(t) if a.shuffle else i + k]['image']['bytes'] for k in range(len(part))]
+        rows = [R.row(r['query'], images=[p], budget=KF.DENSE_BUDGET) for r, p in zip(part, pics)]
         for r, p in zip(part, R.greedy(rows, 16)):
             golds = r['label'] if isinstance(r['label'], list) else [r['label']]
             good = any(correct(g, p) for g in golds); ok += good
@@ -153,6 +154,7 @@ if __name__ == '__main__':
     for k in ('ckpt', 'cfg', 'tokenizer', 'task', 'out'):
         ap.add_argument('--' + k, required=True)
     ap.add_argument('--n', type=int, default=1000)
+    ap.add_argument('--shuffle', action='store_true')
     a = ap.parse_args(); t0 = time.time(); out = {}
     R = Runner(a)
     with K.Shadow(R.model).on():

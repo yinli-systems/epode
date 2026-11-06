@@ -25,7 +25,7 @@ def generate_kv(model, c, enc_ids, prompts, max_new, stop, decode, batch=64):
         got = [[] for _ in rows]
         done = [False] * len(rows)
         with torch.autocast('cuda', dtype=torch.bfloat16):
-            hidden, state = engine.prefill(x, max_new)
+            hidden, state = engine.prefill_chunks(x, max_new, 8)      # the masked prefill is quadratic in memory
             for t in range(max_new):
                 token = engine.next_token(hidden)
                 values = token.tolist()                     # the only sync of a step
