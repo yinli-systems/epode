@@ -20,7 +20,7 @@ MM_STABLE="chart=.19,doc=.15,natural=.10,general=.06,math=.12,science=.065,vqa=.
 MM_DECAY="chart=.20,doc=.17,natural=.06,general=.08,math=.17,science=.08,vqa=.08,gui=.01,complex=.01,audio=.07,interleaved=.07"
 COMMON=(--tokenizer $R/tok/bpe49152.json --cfg-json $R/kf12_cfg.json --text-reels $RE --mm "$MM" --seq 4096 --micro_bs 32 --accum 8
         --text-micro-per-step 6 --text-loss-weight .75 --router-bias-lr 3e-3 --audio-task-weights asr=.6,caption=.15,sound_events=.25
-        --schedule wsd --decay-steps $DECAY --warmup 300 --save-every 500 --async-save --workers 12 --attention fa4 --proj-lr 3e-4 --aud-lr 1e-4)
+        --schedule wsd --decay-steps $DECAY --warmup 300 --save-every 500 --async-save --workers 12 --attention fa4 --proj-lr 3e-4 --aud-lr 1e-4 --vit-lr ${KF_VIT_LR:-0})
 LR=${2:-2e-3}; EMB=${3:-6e-4}
 case "$1" in
   smoke)  $TR --standalone --nproc_per_node 1 train_kf12.py --from-scratch "${COMMON[@]}" "${OUTER[@]}" --text-mix "$TEXT_STABLE" --weights "$MM_STABLE" --lr $LR --emb-lr $EMB \

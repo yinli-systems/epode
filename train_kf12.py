@@ -346,6 +346,7 @@ def main():
     ap.add_argument('--cfg-json', default='', help='Model shape overrides for a new from-scratch run (K.Cfg fields)')
     ap.add_argument('--tokenizer', required=True); ap.add_argument('--text-mix', default='', help='domain=weight,... over --text-reels subdirectories')
     ap.add_argument('--stop-step', type=int, default=0, help='Save and end here while --steps still defines the schedule, so the next stage can --resume with a new mix')
+    ap.add_argument('--vit-lr', type=float, default=0., help='LR of the ViT body; zero trains it at --proj-lr with the projector')
     ap.add_argument('--data-timeout', type=float, default=60., help='Fail instead of waiting indefinitely for a media micro-batch')
     a = ap.parse_args()
     if int(os.environ.get('WORLD_SIZE', '1')) != 1:
@@ -369,7 +370,7 @@ def main():
     if a.from_scratch and not ck and not a.cfg_json:
         ap.error('Fresh scratch training requires an explicit cfg-json; never silently allocate the default larger model')
     if any(not np.isfinite(getattr(a, key)) or getattr(a, key) < 0
-           for key in ('lr', 'proj_lr', 'aud_lr', 'enc_lr', 'emb_lr', 'router_bias_lr')):
+           for key in ('lr', 'proj_lr', 'aud_lr', 'enc_lr', 'emb_lr', 'router_bias_lr', 'vit_lr')):
         ap.error('Learning rates must be finite and nonnegative')
     if a.from_scratch:
         try:
@@ -483,7 +484,8 @@ def main():
         b.compile(dynamic=False)
     moes = [b.ffn for b in model.blocks if b.is_moe]
 
-    adam = ([dict(params=[p for p in vt.parameters() if p.requires_grad], lr=a.proj_lr, weight_decay=0.01),
+    vit_head, vit_body = KF.split_vit_params(vt) if v2 and a.vit_lr else ([p for p in vt.parameters() if p.requires_grad], [])
+    adam = ([dict(params=vit_head, lr=a.proj_lr, weight_decay=0.01),
              dict(params=[p for p in at.parameters() if p.requires_grad], lr=a.aud_lr, weight_decay=0.01)] if v2 else
             [dict(params=list(P(vt).parameters()) + list(P(at).parameters()), lr=a.proj_lr, weight_decay=0.0)])
     enc_params = [] if a.own_encoders or v2 else [p for p in list(vt.enc.parameters()) + list(at.enc.parameters()) if p.requires_grad]
@@ -499,6 +501,8 @@ def main():
         assert model.head.weight is model.emb.base.weight, 'embedding tie was lost'
         adam += [dict(params=[model.emb.base.weight], lr=a.emb_lr or a.lr, weight_decay=0.0),
                  dict(params=ap_, lr=a.lr * 0.1, weight_decay=0.0), dict(params=an, lr=a.lr, weight_decay=0.0)]
+    if vit_body:
+        adam.append(dict(params=vit_body, lr=a.vit_lr, weight_decay=0.01))
     opt_muon = K.Muon(muon, lr=a.lr) if muon else None
     opt_adam = torch.optim.AdamW(adam, betas=(0.9, 0.95), eps=1e-10, fused=True)
     allg = (opt_muon.param_groups if opt_muon else []) + opt_adam.param_groups
@@ -527,7 +531,10 @@ def main():
             at.packed_audio = sd.get('audio_attention') == 'valid_prefix_fa4'
         if not (a.own_encoders or v2):
             vt.enc.load_state_dict(sd['venc'], strict=False); at.enc.load_state_dict(sd['aenc'], strict=False)
-        opt_adam.load_state_dict(sd['opt_adam'])
+        saved_adam = sd['opt_adam']
+        if vit_body and len(saved_adam['param_groups']) == len(opt_adam.param_groups) - 1:
+            saved_adam = KF.split_saved_vit_group(saved_adam, vt)
+        opt_adam.load_state_dict(saved_adam)
         if opt_muon: opt_muon.load_state_dict(sd['opt_muon'])
         step = sd['step']; del sd
         verify_weight_source_unchanged(source); applied_sources.append(source)
@@ -716,6 +723,7 @@ def main():
         dist.all_reduce(loss_sum)
         dist.all_reduce(stream_loss_sums)
         gn = torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+        group_gnorm = [round(float(torch.stack(torch._foreach_norm([p.grad for p in g['params'] if p.grad is not None])).norm()), 4) for g in allg] if step % 50 == 49 else None
         try:
             require_finite_update(loss_sum.item(), objective.item(), gn.item())
         except FloatingPointError:
@@ -754,7 +762,7 @@ def main():
             outer.sync(step)
         if step % 10 == 0 or step == 1:
             dt = time.time() - t0
-            emit(dict(step=step, loss=round(loss_sum.item() / denom, 4), objective=round(objective.item(), 4), gnorm=round(float(gn), 3), lr=round(allg[0]['lr'], 8), audio_lr=round(a.aud_lr * f, 8),
+            emit(dict(step=step, loss=round(loss_sum.item() / denom, 4), objective=round(objective.item(), 4), gnorm=round(float(gn), 3), group_gnorm=group_gnorm, lr=round(allg[0]['lr'], 8), audio_lr=round(a.aud_lr * f, 8),
                       targets=int(denom), visual_tokens=nv, audio_tokens=na, tok_s=round(ntok / dt),
                       target_tok_s=round(targets_seen / dt), data_wait_s=round(data_wait, 3), interval_s=round(dt, 3),
                       input_slot_tok_s=round(ntok / dt), nonpadding_input_tok_s=round(active_input_slots / dt),

@@ -146,6 +146,28 @@ class NativeViT(nn.Module):
             return self.proj(h.float()) * self.out_scale
 
 
+def split_vit_params(vt):
+    """(projector side, ViT body): the projector connects vision to the language model and keeps a higher LR."""
+    head, body = [], []
+    for name, p in vt.named_parameters():
+        if p.requires_grad:
+            (head if name.startswith('proj') or name == 'out_scale' else body).append(p)
+    return head, body
+
+
+def split_saved_vit_group(saved, vt):
+    """Rewrite a one-group ViT optimizer state to the (head, ..., body) layout. Adam moments stay with their parameters."""
+    names = [n for n, p in vt.named_parameters() if p.requires_grad]
+    groups = [dict(g) for g in saved['param_groups']]
+    ids = groups[0]['params']
+    if len(ids) != len(names):
+        raise ValueError('Saved ViT optimizer group does not match the model')
+    is_head = [n.startswith('proj') or n == 'out_scale' for n in names]
+    groups[0]['params'] = [i for i, h in zip(ids, is_head) if h]
+    body = dict(groups[0]); body['params'] = [i for i, h in zip(ids, is_head) if not h]
+    return dict(state=saved['state'], param_groups=groups + [body])
+
+
 def image_prompt(encode, index, total, tokens):
     label = encode(f'Image {index}:\n') if total > 1 else []
     return label + [IMAGE_ID] * tokens + encode('\n')
