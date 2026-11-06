@@ -89,6 +89,7 @@ class OmniRows(torch.utils.data.IterableDataset):
             raise TrainingDataError('No committed multimodal shards were found; do not pass a raw download directory')
         if set(weights) - set(CATS) or any(not np.isfinite(v) or v < 0 for v in weights.values()):
             raise TrainingDataError('Unknown category or non-finite/negative sampling weight')
+        s.dropped = set(json.load(open(os.environ['KF12_DROP']))) if os.environ.get('KF12_DROP') else set()
         s.raw_audio = raw_audio     # hand waveforms to the GPU log-mel instead of computing mels here
         s.audio_task, s.audio_lang = audio_task, audio_lang
         s.audio_task_weights = audio_task_weights or {}
@@ -151,6 +152,8 @@ class OmniRows(torch.utils.data.IterableDataset):
                 try:
                     owned = partition_rows(parquet_rows(f, rng=None), row_offset, row_stride)
                     for r in bounded_shuffle(owned, rng):
+                        if r.get('sample_id') in s.dropped:
+                            continue
                         if r.get('category') != cat:
                             # Preserve the explicit legacy cosyn filename mapping only.
                             if not (cat == 'gui' and os.path.basename(f).startswith('cosyn_point')):

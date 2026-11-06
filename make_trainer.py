@@ -112,6 +112,13 @@ src = src.replace(old, "                video_model_perf.linear_ce = sft_masked_
 old = "    import sft_masked_ce; sft_masked_ce.install()\n"
 assert src.count(old) == 1
 src = src.replace(old, old + "    import video_model_perf\n    KF.compile_muon()\n")
+# Rows found to overlap evaluation sets are skipped at read time.
+old = "                    for r in bounded_shuffle(owned, rng):\n"
+assert src.count(old) == 1
+src = src.replace(old, old + "                        if r.get('sample_id') in s.dropped:\n                            continue\n")
+old = "        s.raw_audio = raw_audio     # hand waveforms"
+assert src.count(old) == 1
+src = src.replace(old, "        s.dropped = set(json.load(open(os.environ['KF12_DROP']))) if os.environ.get('KF12_DROP') else set()\n" + old)
 # Encoder bodies may warm-start a scratch LM; the record lists them, so this is not hidden.
 old = "validate_scratch_options(vars(a))"
 assert src.count(old) == 1
