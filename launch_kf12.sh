@@ -6,12 +6,12 @@ R=/opt/keyframe-v12-20261106; cd "$R"
 PY=/opt/omni-tide-20261102/.venv/bin/python
 TR=/opt/omni-tide-20261102/.venv/bin/torchrun
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3 PYTHONUNBUFFERED=1 TORCHINDUCTOR_CACHE_DIR=$R/.inductor OMP_NUM_THREADS=8 KF_VIT_FA4=1
-MM=$R/mm/curated,$R/mm/docci,$R/mm/finevision,$R/mm/finevision_hq,$R/mm/libri360,$R/mm/vqa_chart_libri100
+MM=$R/mm/curated,$R/mm/docci,$R/mm/finevision,$R/mm/finevision_hq,$R/mm/libri360,$R/mm/vqa_chart_libri100,$R/mm/wit
 STEPS=30000; DECAY=4500; STABLE_END=$((STEPS-DECAY))
 TEXT_STABLE="edu=.20,finepdfs_edu=.08,wiki_en=.05,wiki_zh=.03,edu_zh=.10,legacy_en=.06,legacy_zh=.02,code=.12,swallow_code=.08,code_doc=.03,math=.07,math_web=.03,swallow_math_qa=.07,swallow_math_text=.06"
 TEXT_DECAY="swallow_math_qa=.16,swallow_math_text=.10,hq_math=.08,swallow_code=.13,opc_anneal=.12,hq_code=.03,hq_instruct=.12,finepdfs_edu=.08,edu=.07,wiki_en=.04,edu_zh=.05,wiki_zh=.02"
-MM_STABLE="chart=.14,doc=.14,natural=.14,general=.12,math=.10,science=.08,vqa=.06,gui=.02,complex=.02,audio=.18"
-MM_DECAY="chart=.16,doc=.16,natural=.08,general=.14,math=.16,science=.10,vqa=.08,gui=.01,complex=.01,audio=.10"
+MM_STABLE="chart=.12,doc=.12,natural=.12,general=.10,math=.10,science=.08,vqa=.06,gui=.02,complex=.02,audio=.14,interleaved=.12"
+MM_DECAY="chart=.15,doc=.15,natural=.07,general=.12,math=.15,science=.09,vqa=.08,gui=.01,complex=.01,audio=.09,interleaved=.08"
 COMMON=(--tokenizer $R/tok/bpe49152.json --cfg-json $R/kf12_cfg.json --text-reels $R/reels --mm "$MM" --seq 4096 --micro_bs 32 --accum 8
         --text-micro-per-step 6 --text-loss-weight .75 --router-bias-lr 1e-3 --audio-task-weights asr=.6,caption=.15,sound_events=.25
         --schedule wsd --decay-steps $DECAY --warmup 300 --save-every 500 --async-save --workers 12 --attention fa4 --proj-lr 3e-4 --aud-lr 1e-4)

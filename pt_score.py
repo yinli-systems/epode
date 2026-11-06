@@ -7,7 +7,7 @@ IFD = nll_ctx / nll_alone: near or above 1 means the prompt does not help predic
 emb: mean final hidden state over prompt tokens, randomly projected to 128 dims, for diversity clustering.
 Responses are scored on their first 1024 tokens to bound cost.
 """
-import argparse, json, os, random, time
+import argparse, faulthandler, json, os, random, time
 import numpy as np, tiktoken, torch
 import torch.nn.functional as F
 import keyframe_train_take5_v4 as K
@@ -74,6 +74,8 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--base', required=True); ap.add_argument('--input', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--cap', type=int, default=0, help='random row cap before scoring'); ap.add_argument('--exec-verdicts', default='')
     a = ap.parse_args()
+    t0 = time.time()
+    faulthandler.dump_traceback_later(180, repeat=True)
     enc = tiktoken.get_encoding('cl100k_base')
     rows = [json.loads(l) for l in open(a.input)]
     if a.exec_verdicts:      # GPU time only for code that really passed its tests
@@ -82,13 +84,6 @@ def main():
     random.Random(1).shuffle(rows)
     if a.cap:
         rows = rows[:a.cap]
-    Backend.configure_performance(True); Backend.enable_fa4()
-    torch.backends.cuda.matmul.allow_tf32 = True
-    model, c, _ = load_model(a.base, SEQ)[:3]
-    model = model.cuda().eval()
-    for b in model.blocks:
-        b.compile(dynamic=False)
-    shadow = K.Shadow(model)
     ctx, alone = [], []
     prompts = enc.encode_ordinary_batch(['Question: ' + r['prompt'].strip() + '\nAnswer:' for r in rows], num_threads=64)
     targets = enc.encode_ordinary_batch([' ' + r['response'].strip()[:12000] for r in rows], num_threads=64)
@@ -97,6 +92,15 @@ def main():
         if len(p) > MAX_P or len(t) < 4:
             continue
         ctx.append((i, p, t)); alone.append((i, [K.EOT], t))
+    print('TOKENIZED', len(ctx), round(time.time() - t0), 's', flush=True)
+    Backend.configure_performance(True); Backend.enable_fa4()
+    torch.backends.cuda.matmul.allow_tf32 = True
+    model, c, _ = load_model(a.base, SEQ)[:3]
+    model = model.cuda().eval()
+    for b in model.blocks:
+        b.compile(dynamic=False)
+    shadow = K.Shadow(model)
+    print('MODEL_READY', round(time.time() - t0), 's', flush=True)
     proj = torch.randn(c.d, 128, device='cuda', generator=torch.Generator('cuda').manual_seed(1)) / c.d ** .5
     print('ROWS', len(rows), 'SCORING', len(ctx), flush=True)
     nll_ctx, emb = run(model, c, shadow, ctx, len(rows), proj)

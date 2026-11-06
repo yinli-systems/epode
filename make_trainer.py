@@ -78,6 +78,33 @@ for old, new in R:
     if n < 1:
         raise SystemExit('NOT FOUND: ' + old[:90])
     src = src.replace(old, new)
+# Interleaved documents: images stay at their place in the text; every text token is supervised.
+src = src.replace("    def encode(s, r, e, fe):\n", """    def encode_interleaved(s, r, e):
+        ids, mask, pix, flags = [EOT], [0], [], []
+        images = r.get('images') or []
+        for segment in json.loads(r['segments']):
+            if isinstance(segment, dict):
+                patches, rows, cols = KF.patchify(Image.open(io.BytesIO(images[segment['image']])), KF.GENERAL_BUDGET)
+                if len(ids) + rows * cols + 1 >= s.seq:
+                    break
+                pix.append(patches); flags.append((rows, cols))
+                ids += [IMAGE_ID] * (rows * cols); mask += [0] * (rows * cols)
+            else:
+                tokens = e(segment)[:max(0, s.seq - 1 - len(ids))]
+                ids += tokens; mask += [1] * len(tokens)
+        if sum(mask) < 8 or not pix:
+            return None
+        ids.append(EOT); mask.append(1)
+        return ids, mask, pix, flags, [], [], []
+
+    def encode(s, r, e, fe):
+        if r.get('segments'):
+            return s.encode_interleaved(r, e)
+""", 1)
+assert 'encode_interleaved' in src
+old = "'natural', 'vqa', 'complex', 'gui')"
+assert src.count(old) == 1
+src = src.replace(old, "'natural', 'vqa', 'complex', 'gui', 'interleaved')")
 # Encoder bodies may warm-start a scratch LM; the record lists them, so this is not hidden.
 old = "validate_scratch_options(vars(a))"
 assert src.count(old) == 1

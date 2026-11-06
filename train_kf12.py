@@ -62,7 +62,7 @@ from native_training_policy_v11 import (
     verify_weight_source_unchanged,
 )
 
-CATS = ('chart', 'doc', 'science', 'math', 'general', 'video', 'audio', 'synth_chart', 'synth_doc', 'natural', 'vqa', 'complex', 'gui')
+CATS = ('chart', 'doc', 'science', 'math', 'general', 'video', 'audio', 'synth_chart', 'synth_doc', 'natural', 'vqa', 'complex', 'gui', 'interleaved')
 TARGET_CATS = CATS + ('audio_asr', 'audio_caption', 'audio_sound_events')
 
 
@@ -168,7 +168,27 @@ class OmniRows(torch.utils.data.IterableDataset):
                 raise TrainingDataError(f'Empty eligible stream for consumer {shard}/{tot}, category={cat}, '
                                         f'task={selected_task!r}; reduce workers, correct filters, or repack shards')
 
+    def encode_interleaved(s, r, e):
+        ids, mask, pix, flags = [EOT], [0], [], []
+        images = r.get('images') or []
+        for segment in json.loads(r['segments']):
+            if isinstance(segment, dict):
+                patches, rows, cols = KF.patchify(Image.open(io.BytesIO(images[segment['image']])), KF.GENERAL_BUDGET)
+                if len(ids) + rows * cols + 1 >= s.seq:
+                    break
+                pix.append(patches); flags.append((rows, cols))
+                ids += [IMAGE_ID] * (rows * cols); mask += [0] * (rows * cols)
+            else:
+                tokens = e(segment)[:max(0, s.seq - 1 - len(ids))]
+                ids += tokens; mask += [1] * len(tokens)
+        if sum(mask) < 8 or not pix:
+            return None
+        ids.append(EOT); mask.append(1)
+        return ids, mask, pix, flags, [], [], []
+
     def encode(s, r, e, fe):
+        if r.get('segments'):
+            return s.encode_interleaved(r, e)
         if not isinstance(r.get('turns'), list) or not r['turns']:
             raise TrainingDataError('A training record requires nonempty conversation turns')
         ids, pix, flags, mels, ntok, tiles = [EOT], [], [], [], [], []
