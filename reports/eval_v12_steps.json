@@ -1,0 +1,201 @@
+{
+ "step_3000": {
+  "chart": {
+   "chartqa": {
+    "relaxed": 8.16,
+    "n": 2500
+   }
+  },
+  "chartshuf": {
+   "chartqa": {
+    "relaxed": 13.0,
+    "n": 800
+   }
+  },
+  "code": {
+   "humaneval": 4.88,
+   "mbpp": 0.4
+  },
+  "gsm": {
+   "gsm8k": 1.67
+  },
+  "math": {
+   "math500": 0.6
+  },
+  "mc": {
+   "mc": {
+    "arc_challenge": 24.49,
+    "arc_easy": 43.98,
+    "boolq": 61.99,
+    "ceval": 23.4,
+    "ceval_cf": 28.01,
+    "hellaswag": 30.43,
+    "mmlu": 23.85,
+    "mmlu_cf": 26.1,
+    "openbookqa": 26.8,
+    "piqa": 59.03,
+    "sciq": 78.6,
+    "winogrande": 52.64,
+    "avg8": 47.24
+   },
+   "bpb": {
+    "code_doc": 1.1838,
+    "code_py": 0.5534,
+    "edu_en": 1.0287,
+    "math": 0.83,
+    "math_web": 0.7778,
+    "wiki_en": 1.0071,
+    "wiki_zh": 1.2477
+   }
+  },
+  "mmau": {
+   "mmau": {
+    "matched": 38.7,
+    "shuffled": 36.5,
+    "n": 1000,
+    "chance": 25.54
+   }
+  },
+  "mmmu": {
+   "mmmu": {
+    "matched": 27.27,
+    "shuffled": 27.04,
+    "n": 847,
+    "chance": 26.24
+   }
+  }
+ },
+ "step_4500": {
+  "chart800": {
+   "chartqa": {
+    "relaxed": 14.75,
+    "n": 800
+   }
+  },
+  "chartshuf800": {
+   "chartqa": {
+    "relaxed": 14.25,
+    "n": 800
+   }
+  },
+  "code": {
+   "humaneval": 7.32,
+   "mbpp": 3.2
+  },
+  "gsm": {
+   "gsm8k": 1.36
+  },
+  "math": {
+   "math500": 0.4
+  },
+  "mc": {
+   "mc": {
+    "arc_challenge": 24.15,
+    "arc_easy": 44.99,
+    "boolq": 59.79,
+    "ceval": 23.03,
+    "ceval_cf": 27.64,
+    "hellaswag": 31.35,
+    "mmlu": 24.4,
+    "mmlu_cf": 26.1,
+    "openbookqa": 28.6,
+    "piqa": 59.96,
+    "sciq": 80.3,
+    "winogrande": 51.7,
+    "avg8": 47.61
+   },
+   "bpb": {
+    "code_doc": 1.1644,
+    "code_py": 0.5392,
+    "edu_en": 1.0081,
+    "math": 0.8123,
+    "math_web": 0.7594,
+    "wiki_en": 0.9828,
+    "wiki_zh": 1.2223
+   }
+  },
+  "mmau": {
+   "mmau": {
+    "matched": 30.9,
+    "shuffled": 31.5,
+    "n": 1000,
+    "chance": 25.54
+   }
+  },
+  "mmmu": {
+   "mmmu": {
+    "matched": 30.58,
+    "shuffled": 27.15,
+    "n": 847,
+    "chance": 26.24
+   }
+  }
+ },
+ "step_5500": {
+  "bpb5000": {
+   "bpb": {
+    "code_doc": 1.164,
+    "code_py": 0.5358,
+    "edu_en": 1.0061,
+    "math": 0.8085,
+    "math_web": 0.7559,
+    "wiki_en": 0.9809,
+    "wiki_zh": 1.2134
+   }
+  },
+  "chart800": {
+   "chartqa": {
+    "relaxed": 13.75,
+    "n": 800
+   }
+  },
+  "chartshuf800": {
+   "chartqa": {
+    "relaxed": 14.38,
+    "n": 800
+   }
+  },
+  "mc": {
+   "mc": {
+    "arc_challenge": 24.83,
+    "arc_easy": 44.61,
+    "boolq": 62.14,
+    "ceval": 23.03,
+    "ceval_cf": 28.23,
+    "hellaswag": 31.45,
+    "mmlu": 26.35,
+    "mmlu_cf": 25.6,
+    "openbookqa": 27.0,
+    "piqa": 58.32,
+    "sciq": 79.8,
+    "winogrande": 51.22,
+    "avg8": 47.42
+   },
+   "bpb": {
+    "code_doc": 1.1898,
+    "code_py": 0.5424,
+    "edu_en": 1.0247,
+    "math": 0.822,
+    "math_web": 0.7663,
+    "wiki_en": 1.0058,
+    "wiki_zh": 1.2385
+   }
+  },
+  "mmau": {
+   "mmau": {
+    "matched": 31.3,
+    "shuffled": 34.3,
+    "n": 1000,
+    "chance": 25.54
+   }
+  },
+  "mmmu": {
+   "mmmu": {
+    "matched": 30.93,
+    "shuffled": 29.75,
+    "n": 847,
+    "chance": 26.24
+   }
+  }
+ }
+}
