@@ -1,0 +1,17 @@
+{
+  "vocab": 49152,
+  "d": 1024,
+  "n_layer": 12,
+  "n_head": 8,
+  "n_kv": 2,
+  "head_dim": 128,
+  "n_dense": 1,
+  "dense_ff": 2048,
+  "n_exp": 38,
+  "top_k": 4,
+  "exp_ff": 192,
+  "shared_ff": 512,
+  "seq": 4096,
+  "window": 1024,
+  "global_every": 4
+}

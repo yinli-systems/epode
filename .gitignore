@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pt
+*.parquet
+*.u16
+*.bin
+credentials/

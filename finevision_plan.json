@@ -1,0 +1,7 @@
+{
+ "math": ["geo170k(align)", "geo170k(qa)", "geo3k", "geometry3k(mathv360k)", "geomverse", "geoqa+(mathv360k)", "geos(mathv360k)", "intergps", "unigeo(mathv360k)", "mavis_math_metagen", "mavis_math_rule_geo", "clevr_math(mathv360k)", "tabmwp", "tabmwp(mathv360k)", "iconqa", "iconqa(mathv360k)", "k12_printing", "finqa", "tat_qa", "tat_dqa", "multihiertt", "hitab", "latexformulas", "raven", "SynthFormulaNet"],
+ "science": ["ai2d_merged", "scienceqa", "scienceqa(nona_context)", "tqa", "arxivqa", "pmc_vqa(mathv360k)", "sharegpt4v(knowledge)", "mapqa", "visualwebinstruct(filtered)"],
+ "doc": ["docvqa", "infographic_vqa", "pdfvqa", "slidevqa", "olmOCR-mix-0225-books", "rendered_text", "ureader_ie", "robut_wtq", "robut_sqa"],
+ "chart": ["chartqa", "plotqa", "dvqa", "figureqa", "vistext", "mmc_instruct"],
+ "general": ["sharegpt4o", "mmevol", "laion_gpt4v", "visual7w", "llavar_gpt4_20k", "textocr(gpt4v)"]
+}
