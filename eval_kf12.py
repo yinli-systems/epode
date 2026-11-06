@@ -119,7 +119,7 @@ def eval_bpb(model, c, enc, heldout, docs):
 
 
 @torch.inference_mode()
-def generate(model, c, enc_ids, prompts, max_new, stop, decode, batch=32):
+def generate_recompute(model, c, enc_ids, prompts, max_new, stop, decode, batch=32):
     """Fixed-shape greedy decode by recomputation: slow per token, trivial at this size, and shares the training forward."""
     out = []
     w = model.head.weight.bfloat16()
@@ -150,6 +150,11 @@ def generate(model, c, enc_ids, prompts, max_new, stop, decode, batch=32):
         for b in range(len(rows)):
             out.append(decode([v for v in x[b, start[b]:n[b]].tolist() if v != K.EOT]).split(stop)[0])
     return out
+
+
+def generate(model, c, enc_ids, prompts, max_new, stop, decode):
+    from kf12_infer import generate_kv
+    return generate_kv(model, c, enc_ids, prompts, max_new, stop, decode)
 
 
 def eval_gsm(model, c, enc, decode, n):
