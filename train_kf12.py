@@ -560,7 +560,7 @@ def main():
         TL = json.load(open(f'{a.text_sft}/meta.json'))['seq'] + 1
         trows = np.memmap(f'{a.text_sft}/rows.bin', dtype=np.uint32, mode='r').reshape(-1, TL)
         tmask = np.memmap(f'{a.text_sft}/mask.bin', dtype=np.uint8, mode='r').reshape(-1, TL)
-    text_reels = MixedReels(a.text_reels, a.text_mix, a.seq, a.seed) if a.text_reels else None
+    text_reels = MixedReels(a.text_reels, a.text_mix, a.seq, a.seed + 100003 * a.worker_id) if a.text_reels else None
     if text_reels is not None:
         text_reels.load_state(resume_data.get('reels'))
     rng = np.random.default_rng([a.seed, rank + 1000 * a.worker_id, step])

@@ -64,7 +64,7 @@ R = [
     text_reels = TextReels(a.text_reels, a.seq, a.seed, a.worker_id, a.num_workers) if a.text_reels else None
     if text_reels is not None:
         text_reels.position = resume_data.get('position', 0)
-""", """    text_reels = MixedReels(a.text_reels, a.text_mix, a.seq, a.seed) if a.text_reels else None
+""", """    text_reels = MixedReels(a.text_reels, a.text_mix, a.seq, a.seed + 100003 * a.worker_id) if a.text_reels else None
     if text_reels is not None:
         text_reels.load_state(resume_data.get('reels'))
 """),
