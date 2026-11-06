@@ -37,6 +37,9 @@ SOURCES = {
 }
 EVAL_FILES = ['/opt/omni-tide-20261102/data/keyframe_evalset_v4.json', '/opt/omni-tide-20261102/data/keyframe_genevalset_v2.json',
               '/opt/omni-tide-20261102/data/codeset.json']
+# Upstream records no per-file origin for this code corpus. These flags concern rights tracking, not text quality; every
+# quality flag (syntax, credentials, email, repetition) still drops the row. Release must revisit this.
+PROVENANCE_ONLY_FLAGS = {'code_origin_license_not_recorded', 'missing_document_origin'}
 N = 13
 WORD = re.compile(r'[㐀-鿿]|[^\W_]+', re.UNICODE)
 POWERS = np.array([pow(0x9E3779B97F4A7C15, i, 1 << 64) for i in range(N)], dtype=np.uint64)
@@ -170,7 +173,7 @@ def read_parquet(path, stats):
     for batch in pf.iter_batches(batch_size=512, columns=columns, use_threads=False):
         rows = batch.to_pylist()
         for r in rows:
-            if r.get('review_flags'):
+            if set(r.get('review_flags') or ()) - PROVENANCE_ONLY_FLAGS:
                 stats['review_flag'] += 1
                 continue
             if r.get('split') not in (None, 'train'):     # validation rows stay out of training

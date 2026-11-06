@@ -74,15 +74,20 @@ def convert(job):
     target = f'{out}/shards/{PLAN.get(path.split("/")[-2], "general") if kind == "finevision" else kind}-{name}.parquet'
     if os.path.exists(target):
         return 0, 0
-    spool = f'{out}/.spool-{os.getpid()}.parquet'
-    shutil.copyfile(path, spool)
+    remote = path.startswith('/workspace')
+    spool = f'{out}/.spool-{os.getpid()}.parquet' if remote else path
+    if remote:
+        shutil.copyfile(path, spool)
     stats = dict(dropped=0, seen=0)
     rows = list(READERS[kind](path, spool, stats))
-    os.remove(spool)
+    if remote:
+        os.remove(spool)
     if rows:
         partial = target + '.part'
         pq.write_table(pa.Table.from_pylist(rows, schema=SCHEMA), partial, compression='zstd', compression_level=3, row_group_size=32)
         os.replace(partial, target)
+    if os.environ.get('KF_DELETE_LOCAL_RAW') and '/raw/finevision/' in path:
+        os.remove(path)    # pinned public download, reproducible; frees the disk as conversion proceeds
     return len(rows), stats['dropped']
 
 

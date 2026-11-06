@@ -20,6 +20,7 @@ IDENTITY = re.compile(r"\b(?:as an ai\b|as a language model|i'?m an ai\b|i am an
 REFUSAL = re.compile(r"^\s*(?:i'?m sorry|sorry,|i cannot|i can'?t|i am unable|i'?m unable|unfortunately, i)", re.I)
 WORDS = re.compile(r'[㐀-鿿]|[^\W_]+', re.UNICODE)
 PERMS, BANDS = 64, 8
+KEEP_PER_CLUSTER = dict(math=4)
 ROWS = PERMS // BANDS
 RNG = np.random.default_rng(20261106)
 MUL = RNG.integers(1, 2**61, PERMS, dtype=np.uint64) | np.uint64(1)
@@ -162,23 +163,24 @@ def dedup(out, task):
             if a != c:
                 parent[c] = a
     roots = np.fromiter((find(i) for i in range(n)), dtype=np.int64, count=n)
+    # Math sources hold several solutions per problem: distinct solutions teach, so keep the most concise few.
+    limit = KEEP_PER_CLUSTER.get(task, 1)
     best = {}
-    i = 0
-    rows = 0
-    with open(f'{out}/{task}.s2.tmp', 'w') as sink:
-        pass
+    i = rows = 0
     for f in files:
         for line in open(f):
             r = json.loads(line)
-            score = (r['tier'], min(len(r['response']), 6000))
-            root = int(roots[i])
-            if root not in best or score > best[root][0]:
-                best[root] = (score, f, line)
+            score = (r['tier'], -len(r['response'])) if task == 'math' else (r['tier'], min(len(r['response']), 6000))
+            bucket = best.setdefault(int(roots[i]), [])
+            bucket.append((score, i, line))
+            bucket.sort(key=lambda x: x[:2], reverse=True)
+            del bucket[limit:]
             i += 1
-    with open(f'{out}/{task}.jsonl', 'w') as sink:
-        for _, _, line in best.values():
-            sink.write(line); rows += 1
-    os.remove(f'{out}/{task}.s2.tmp')
+    with open(f'{out}/{task}.jsonl.part', 'w') as sink:
+        for bucket in best.values():
+            for _, _, line in bucket:
+                sink.write(line); rows += 1
+    os.replace(f'{out}/{task}.jsonl.part', f'{out}/{task}.jsonl')
     print('DEDUP', task, n, '->', rows, flush=True)
     return n, rows
 
