@@ -6,7 +6,12 @@ R=/opt/keyframe-v12-20261106; cd "$R"
 PY=/opt/omni-tide-20261102/.venv/bin/python
 TR=/opt/omni-tide-20261102/.venv/bin/torchrun
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace:/opt/keyframe-mm-quality-v11-20261106 PYTHONUNBUFFERED=1 TORCHINDUCTOR_CACHE_DIR=$R/.inductor OMP_NUM_THREADS=8 KF_VIT_FA4=1 KF12_DROP=$R/mm/drop_all.json
-MM=$R/mm/curated,$R/mm/docci,$R/mm/finevision,$R/mm/finevision_hq,$R/mm/finevision_hq2,$R/mm/libri360,$R/mm/vqa_chart_libri100,$R/mm/wit
+MM=$R/mm/curated,$R/mm/docci,$R/mm/finevision,$R/mm/finevision_hq,$R/mm/finevision_hq2,$R/mm/vqa_chart_libri100,$R/mm/wit
+[ -d $R/mm/libri360 ] && MM=$MM,$R/mm/libri360       # only pod B has room for it
+# Two pods: KF_WORKER=0 on B, KF_WORKER=1 on A. No NCCL path exists between them, so DiLoCo exchanges deltas through /workspace.
+OUTER=()
+[ -n "${KF_WORKER:-}" ] && { export KF_OUTER_STATE=$R/runs/outer_state KF_OUTER_SAVE=500
+  OUTER=(--outer-every ${KF_OUTER_EVERY:-250} --outer-dir ${KF_OUTER_DIR:-/workspace/keyframe_v12_20261106/outer/main} --worker-id $KF_WORKER --num-workers 2); }
 STEPS=30000; DECAY=4500; STABLE_END=$((STEPS-DECAY))
 TEXT_STABLE="edu=.16,finepdfs_edu=.05,wiki_en=.05,wiki_zh=.03,edu_zh=.07,q20b_en=.24,q20b_zh=.03,code=.11,swallow_code=.06,code_doc=.03,math=.06,math_web=.03,swallow_math_qa=.05,swallow_math_text=.03"
 TEXT_DECAY="swallow_math_qa=.14,swallow_math_text=.08,hq_math=.08,q20b_en=.20,swallow_code=.10,opc_anneal=.10,hq_code=.03,hq_instruct=.10,finepdfs_edu=.06,edu=.05,wiki_en=.03,edu_zh=.03"
@@ -17,11 +22,11 @@ COMMON=(--tokenizer $R/tok/bpe49152.json --cfg-json $R/kf12_cfg.json --text-reel
         --schedule wsd --decay-steps $DECAY --warmup 300 --save-every 500 --async-save --workers 12 --attention fa4 --proj-lr 3e-4 --aud-lr 1e-4)
 LR=${2:-2e-3}; EMB=${3:-6e-4}
 case "$1" in
-  smoke)  $TR --standalone --nproc_per_node 1 train_kf12.py --from-scratch "${COMMON[@]}" --text-mix "$TEXT_STABLE" --weights "$MM_STABLE" --lr $LR --emb-lr $EMB \
+  smoke)  $TR --standalone --nproc_per_node 1 train_kf12.py --from-scratch "${COMMON[@]}" "${OUTER[@]}" --text-mix "$TEXT_STABLE" --weights "$MM_STABLE" --lr $LR --emb-lr $EMB \
             --vit-init $R/encoders/vit_body.pt --aud-body-init $R/encoders/audio_body.pt --out runs/smoke_$(date +%H%M%S) --steps 30 --bench-no-save ;;
   stable) X=(--from-scratch --vit-init $R/encoders/vit_body.pt --aud-body-init $R/encoders/audio_body.pt)
           ls runs/main/step_*.pt >/dev/null 2>&1 && X=(--from-scratch --resume)
-          $TR --standalone --nproc_per_node 1 train_kf12.py "${X[@]}" "${COMMON[@]}" --text-mix "$TEXT_STABLE" --weights "$MM_STABLE" --lr $LR --emb-lr $EMB --out runs/main --steps $STEPS --stop-step $STABLE_END ;;
-  decay)  $TR --standalone --nproc_per_node 1 train_kf12.py --from-scratch --resume "${COMMON[@]}" --text-mix "$TEXT_DECAY" --weights "$MM_DECAY" --lr $LR --emb-lr $EMB --out runs/main --steps $STEPS ;;
+          $TR --standalone --nproc_per_node 1 train_kf12.py "${X[@]}" "${COMMON[@]}" "${OUTER[@]}" --text-mix "$TEXT_STABLE" --weights "$MM_STABLE" --lr $LR --emb-lr $EMB --out runs/main --steps $STEPS --stop-step $STABLE_END ;;
+  decay)  $TR --standalone --nproc_per_node 1 train_kf12.py --from-scratch --resume "${COMMON[@]}" "${OUTER[@]}" --text-mix "$TEXT_DECAY" --weights "$MM_DECAY" --lr $LR --emb-lr $EMB --out runs/main --steps $STEPS ;;
   *) echo "usage: $0 smoke|stable|decay [lr]"; exit 2 ;;
 esac
