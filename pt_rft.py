@@ -30,6 +30,7 @@ def main():
     random.Random(3).shuffle(problems)
     problems = problems[:a.problems]
     print('PROBLEMS', len(problems), flush=True)
+    torch.backends.cuda.enable_cudnn_sdp(False)   # no cuDNN engine for these shapes on B300
     model = UF.Native(a.base, 128, 524288)
     gen = torch.Generator('cuda').manual_seed(5)
     kept = solved = sampled = correct = 0
