@@ -20,6 +20,6 @@ MIX="$MIX,wiki13=.07,pdf13=.06,fwedu13=.03,dclm13=.02,edu_zh=.05,swallow_code=.0
 MIX=$($PY mix13.py $M "$MIX")
 STEPS=${KF_STEPS:-1500}; W=${KF_WORKER:-0}; INIT=${KF_INIT:-$R/runs13/main/step_0020000.pt}; OUT=${KF_OUT:-runs14/mid2}
 X=""; ls $OUT/step_*.pt >/dev/null 2>&1 && X=--resume
-exec $PY train_text13.py --reels $M --cfg $R/kf13_cfg.json --steps $STEPS --micro 64 --accum 4 --lr 5e-4 --emb-lr 1e-4 --router-bias-lr 1e-3 \
+exec $PY train_text13.py --reels $M --cfg $R/kf13_cfg.json --steps $STEPS --micro 64 --accum 4 --lr ${KF_LR:-5e-4} --emb-lr ${KF_EMB_LR:-1e-4} --router-bias-lr 1e-3 \
   --warmup 100 --decay-steps $((STEPS - 100)) --save-every 250 --mix "$MIX" --init $INIT $X \
   --outer-every 250 --outer-dir /workspace/keyframe_v12_20261106/outer/$(basename $OUT) --worker-id $W --num-workers 2 --out $OUT
