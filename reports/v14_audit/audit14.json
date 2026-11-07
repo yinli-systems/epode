@@ -1,0 +1,229 @@
+{
+ "n": 8,
+ "scanned_docs": {
+  "bench_zh_cf": 5448,
+  "bench_mbpp": 166,
+  "bench_zh": 5452,
+  "bench_gsm": 3330,
+  "fc_mmlu": 13102849,
+  "bench_en": 55699,
+  "bench_mmlu_cf": 45027,
+  "bench_mmlu": 45139,
+  "code_he": 481402,
+  "sci_mmlu": 1190843,
+  "synth_qa": 433750,
+  "flan": 584361,
+  "wiki_rcqa": 637244,
+  "tulu_sft": 226508,
+  "gen_reason": 33176
+ },
+ "sample": {
+  "bench_mmlu": 1,
+  "bench_mmlu_cf": 1,
+  "bench_en": 1,
+  "bench_zh": 1,
+  "bench_zh_cf": 1,
+  "bench_gsm": 1,
+  "bench_mbpp": 1,
+  "sci_mmlu": 1,
+  "code_he": 1,
+  "fc_mmlu": 0.15,
+  "synth_qa": 0.05,
+  "flan": 0.05,
+  "wiki_rcqa": 0.05,
+  "tulu_sft": 0.2,
+  "gen_reason": 0.03
+ },
+ "tasks": {
+  "arc_challenge": {
+   "items": 1172,
+   "near_dup_0_5": {
+    "fc_mmlu": 1,
+    "bench_en": 2,
+    "bench_mmlu_cf": 1,
+    "synth_qa": 2,
+    "flan": 1
+   },
+   "near_dup_0_8": {
+    "fc_mmlu": 0,
+    "bench_en": 1,
+    "bench_mmlu_cf": 1,
+    "synth_qa": 1,
+    "flan": 0
+   },
+   "any_0_5": 5,
+   "any_0_8": 2,
+   "examples": [
+    "Question: What is the largest organ in the human body?\nAnswer: skin",
+    "Question: Gravity on Earth is caused by\nAnswer: the mass of Earth."
+   ]
+  },
+  "arc_easy": {
+   "items": 2376,
+   "near_dup_0_5": {
+    "bench_en": 2,
+    "bench_mmlu_cf": 2,
+    "bench_mmlu": 1,
+    "wiki_rcqa": 1,
+    "tulu_sft": 1
+   },
+   "near_dup_0_8": {
+    "bench_en": 1,
+    "bench_mmlu_cf": 1,
+    "bench_mmlu": 0,
+    "wiki_rcqa": 0,
+    "tulu_sft": 1
+   },
+   "any_0_5": 5,
+   "any_0_8": 2,
+   "examples": [
+    "Question: Which is an example of a renewable energy resource?\nAnswer: biomass",
+    "Question: Which object is the best conductor of electricity?\nAnswer: metal nail"
+   ]
+  },
+  "boolq": {
+   "items": 3270,
+   "near_dup_0_5": {},
+   "near_dup_0_8": {},
+   "any_0_5": 0,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "ceval": {
+   "items": 1346,
+   "near_dup_0_5": {},
+   "near_dup_0_8": {},
+   "any_0_5": 0,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "ceval_cf": {
+   "items": 1346,
+   "near_dup_0_5": {
+    "bench_zh_cf": 1
+   },
+   "near_dup_0_8": {
+    "bench_zh_cf": 0
+   },
+   "any_0_5": 1,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "gsm8k": {
+   "items": 1319,
+   "near_dup_0_5": {},
+   "near_dup_0_8": {},
+   "any_0_5": 0,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "hellaswag": {
+   "items": 10042,
+   "near_dup_0_5": {},
+   "near_dup_0_8": {},
+   "any_0_5": 0,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "humaneval": {
+   "items": 164,
+   "near_dup_0_5": {},
+   "near_dup_0_8": {},
+   "any_0_5": 0,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "mbpp": {
+   "items": 500,
+   "near_dup_0_5": {},
+   "near_dup_0_8": {},
+   "any_0_5": 0,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "mmlu": {
+   "items": 2000,
+   "near_dup_0_5": {},
+   "near_dup_0_8": {},
+   "any_0_5": 0,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "mmlu_cf": {
+   "items": 2000,
+   "near_dup_0_5": {
+    "bench_mmlu_cf": 3,
+    "synth_qa": 2,
+    "tulu_sft": 1
+   },
+   "near_dup_0_8": {
+    "bench_mmlu_cf": 3,
+    "synth_qa": 1,
+    "tulu_sft": 0
+   },
+   "any_0_5": 6,
+   "any_0_8": 4,
+   "examples": [
+    "Question: The coding sequences of genes are called:\nAnswer: exons.",
+    "Question: Glucose is transported into the muscle cell:\nAnswer: via protein transporters called GLUT4.",
+    "Question: What is the birthstone for the month of January?\nAnswer: garnet"
+   ]
+  },
+  "openbookqa": {
+   "items": 500,
+   "near_dup_0_5": {
+    "bench_en": 11,
+    "bench_mmlu_cf": 7,
+    "bench_mmlu": 7
+   },
+   "near_dup_0_8": {
+    "bench_en": 11,
+    "bench_mmlu_cf": 2,
+    "bench_mmlu": 2
+   },
+   "any_0_5": 11,
+   "any_0_8": 11,
+   "examples": [
+    "An example of conservation is avoiding the use of gasoline",
+    "What type of useful product can be made from the moving winds? electricity",
+    "A pulley is used to lift a flag on a flagpole by yanking string up a wheel"
+   ]
+  },
+  "piqa": {
+   "items": 1838,
+   "near_dup_0_5": {
+    "bench_en": 4
+   },
+   "near_dup_0_8": {
+    "bench_en": 0
+   },
+   "any_0_5": 4,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "sciq": {
+   "items": 1000,
+   "near_dup_0_5": {
+    "tulu_sft": 1
+   },
+   "near_dup_0_8": {
+    "tulu_sft": 0
+   },
+   "any_0_5": 1,
+   "any_0_8": 0,
+   "examples": []
+  },
+  "winogrande": {
+   "items": 1267,
+   "near_dup_0_5": {
+    "tulu_sft": 1
+   },
+   "near_dup_0_8": {
+    "tulu_sft": 0
+   },
+   "any_0_5": 1,
+   "any_0_8": 0,
+   "examples": []
+  }
+ }
+}

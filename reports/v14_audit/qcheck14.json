@@ -1,0 +1,283 @@
+{
+ "human_mmlu_dev_val": {
+  "sampled": 35,
+  "answered": 35,
+  "agree": 85.7,
+  "disagree_examples": [
+   {
+    "q": "The number of leasable square feet of office space available in a city on any given day has a normal distribution with mean 640,000 square feet and standard deviation 18,000 square feet. What is the interquartile range for this distribution",
+    "opts": [
+     "652,000 - 628,000",
+     "658,000 - 622,000",
+     "667,000 - 613,000",
+     "676,000 - 604,000"
+    ],
+    "label": "A",
+    "teacher": "C"
+   },
+   {
+    "q": "Solve for y. y – 2 + 3y = 10",
+    "opts": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "label": "B",
+    "teacher": "C"
+   },
+   {
+    "q": "A farmer contracted to sell 100 tons of his home-grown cucumbers to a wholesaler. An invasion of cucumber-eating insects attacked the crop and made it a poor season. The farmer delivered only 60 tons. The wholesaler claimed a breach of cont",
+    "opts": [
+     "The farmer could have used insecticide to kill the insects; he breached the contract, and gets nothing.",
+     "There is an industry-wide implied condition that natural causes could limit the amount of an agricultural product -- the wholesaler must pay for the 60 tons and gets no credit on the rest.",
+     "The farmer breached the contract but he's entitled to be paid for the 60 tons, less the amount of damages suffered by the wholesaler in not getting the full value of the bargain.",
+     "The farmer is entitled to collect on the 60 tons and will be reimbursed for the 40 unproduced tons by the federal government."
+    ],
+    "label": "B",
+    "teacher": "C"
+   },
+   {
+    "q": "This question refers to the following information.\nThe excerpts below are from the Navigation Acts of 1651.\n[A]fter the first day of December, one thousand six hundred fifty and one, and from thence forwards, no goods or commodities whatsoe",
+    "opts": [
+     "They served as a catalyst for the growth of English shipping and overseas trade, but did little to limit the prospects of the Dutch in the seventeenth century.",
+     "They brought about almost immediate hardships for the Dutch economy as their dominance of overseas trade quickly ended.",
+     "They were rescinded during the restoration of the Stuarts as they sought normal diplomatic relations with the Dutch so not as to need Parliament's financial support for war.",
+     "They led to nearly a century of recurrent war between England and the Netherlands, which would not end until after American independence."
+    ],
+    "label": "A",
+    "teacher": "D"
+   },
+   {
+    "q": "What is the morphology of the herpes virion?",
+    "opts": [
+     "Complex with a membrane and tegument and icosahedron core",
+     "Baggy virion with over 50 types of spikes",
+     "Compact icosahedron structure",
+     "Small round virus"
+    ],
+    "label": "C",
+    "teacher": "A"
+   }
+  ]
+ },
+ "mmlu_aux_train": {
+  "sampled": 500,
+  "answered": 500,
+  "agree": 92.6,
+  "disagree_examples": [
+   {
+    "q": "If someone asks me: \"Do you like music?\" I'm sure I will answer him or her: \"Of course, I do.\" Because I think music is an important part of our lives. Different people have different ideas about music. For me, I like rock music because it'",
+    "opts": [
+     "5.",
+     "4.",
+     "6.",
+     "7."
+    ],
+    "label": "A",
+    "teacher": "C"
+   },
+   {
+    "q": "The phone ID flashed, \"Emergency Vet\". \"Oh no\" I whispered. I could not lose Merlin now. Ron and I had tried to have children for a long time with depressing results. I threw myself into my work. Any maternal feelings I had were spent on Me",
+    "opts": [
+     "he shut his eyes tightly and was obviously dead",
+     "his body felt warm because the writer rubbed him hard",
+     "the writer chanted prayers to him trying to waking him up",
+     "the writer felt helpless to have no timely surgical operation"
+    ],
+    "label": "C",
+    "teacher": "A"
+   },
+   {
+    "q": "Xinhua News--The Beijing government has set out to _ thousands of university graduates to work as junior officials in rural areas to both improve rural administration and ease the city's employment problems. The government plans to recruit ",
+    "opts": [
+     "The Government's Help for University Graduates",
+     "A Good Choice for University Graduates",
+     "Job Hunting for University Graduates",
+     "What is the Best Career?"
+    ],
+    "label": "A",
+    "teacher": "B"
+   },
+   {
+    "q": "In the near future, all housework will be done without having a robot maid. Smart home technology will allow all sorts of electronics and appliances  to be able to communicate with each other and perform various tasks. Whenever someone want",
+    "opts": [
+     "only need ordinary electronics and appliances",
+     "have to buy consumer products from a special manufacturer",
+     "have to buy their appliances on the Internet",
+     "make their electronics and appliances smart first"
+    ],
+    "label": "A",
+    "teacher": "D"
+   },
+   {
+    "q": "I am beginning to wonder whether my grandmother isn't right when she complains, as she frequently does, that children nowadays aren't as well-behaved as they used to be. Whenever she gets the opportunity, she recounts in detail how she used",
+    "opts": [
+     "the writer was not so well raised as she was required to pretend",
+     "Granny continually warned the writer to be on her best behavior",
+     "Granny was always describing the writer's \"Sunday best\"",
+     "the writer was always blamed for not behaving well"
+    ],
+    "label": "A",
+    "teacher": "D"
+   },
+   {
+    "q": "Most employers say that they wish to employ the right person for the right job. A recent report by Britain's Independent Institute of Manpower Studies, however, disagrees with this. The report states that most employers wish to avoid employ",
+    "opts": [
+     "have outstanding references",
+     "are strong in emotional quotient",
+     "take interviewing seriously",
+     "have strong political leanings"
+    ],
+    "label": "D",
+    "teacher": "C"
+   }
+  ]
+ },
+ "reddit_flashcards": {
+  "sampled": 500,
+  "answered": 500,
+  "agree": 84.6,
+  "disagree_examples": [
+   {
+    "q": "A dual-slot GPU generally requires",
+    "opts": [
+     "One PCIe slot.",
+     "Two PCIe slots.",
+     "No PCIe slot.",
+     "Three PCIe slots."
+    ],
+    "label": "B",
+    "teacher": "A"
+   },
+   {
+    "q": "Obtaining a ___ certification is suggested as a significant asset in the market, leading to increased interest from ___.",
+    "opts": [
+     "CCNA; employers",
+     "CompTIA; colleagues",
+     "CCNP; recruiters",
+     "CCDA; clients"
+    ],
+    "label": "C",
+    "teacher": "A"
+   },
+   {
+    "q": "In a family with multiple children, the age range of the younger siblings mentioned is",
+    "opts": [
+     "10 to 17 years old",
+     "15 to 20 years old",
+     "10 to 15 years old",
+     "8 to 12 years old"
+    ],
+    "label": "A",
+    "teacher": "C"
+   },
+   {
+    "q": "Which of the following is a common troubleshooting step for digital issues?",
+    "opts": [
+     "Restarting the device.",
+     "Waiting for an update to fix the issue.",
+     "Logging out and logging back in.",
+     "Ignoring the problem."
+    ],
+    "label": "C",
+    "teacher": "A"
+   },
+   {
+    "q": "A player's reset rank can potentially improve if they win a high percentage of their ___ matches, which may place them higher than their current rank of ___.",
+    "opts": [
+     "practice; Silver IV",
+     "placement; Gold V",
+     "casual; Bronze III",
+     "rated; Platinum II"
+    ],
+    "label": "B",
+    "teacher": "D"
+   },
+   {
+    "q": "The monthly rent budget for a nicer 2-bedroom place is ___ to ___ CAD.",
+    "opts": [
+     "800; 1000",
+     "700; 800",
+     "1400; 1500",
+     "1000; 1200"
+    ],
+    "label": "C",
+    "teacher": "D"
+   }
+  ]
+ },
+ "openscience": {
+  "sampled": 500,
+  "answered": 500,
+  "agree": 86.0,
+  "disagree_examples": [
+   {
+    "q": "A dipole magnet in the Large Hadron Collider (LHC) is designed to bend protons with kinetic energy $ E_k = 6.5 \\, \\text{TeV} $ into a circular path of radius $ \\rho = 4300 \\, \\text{m} $. Using the relativistic relation for magnetic rigidity",
+    "opts": [
+     "$ 1.5 \\, \\text{T} $",
+     "$ 5.0 \\, \\text{T} $",
+     "$ 8.0 \\, \\text{T} $",
+     "$ 13.6 \\, \\text{T} $"
+    ],
+    "label": "B",
+    "teacher": "C"
+   },
+   {
+    "q": "A software development team is planning to implement a testing strategy for a new application. The application consists of several features, each of which must be tested using a combination of unit, integration, and system testing. The team",
+    "opts": [
+     "The total number of tests must be a multiple of 5.",
+     "At least one feature must have tests using only integration and system methods.",
+     "The percentage of tests using each method can be exactly 40% for unit, 35% for integration, and 25% for system.",
+     "The total number of tests must be at least 30."
+    ],
+    "label": "B",
+    "teacher": "C"
+   },
+   {
+    "q": "The detection or non-detection of a stochastic gravitational wave background (SGWB) by current interferometric observatories (e.g., LIGO/Virgo) provides constraints on which of the following particle physics scenarios in the early universe?",
+    "opts": [
+     "The spontaneous breaking of lepton number symmetry via Majorana neutrino masses",
+     "The existence of a first-order electroweak phase transition",
+     "The thermal freeze-out of WIMP dark matter",
+     "The generation of primordial black holes via quantum fluctuations"
+    ],
+    "label": "D",
+    "teacher": "B"
+   },
+   {
+    "q": "Primordial black holes (PBHs) are hypothesized to have formed from extreme density fluctuations in the early universe. If a PBH with initial mass $ M $ formed at a time $ t \\sim 10^{-23} $ seconds after the Big Bang and evaporated entirely ",
+    "opts": [
+     "$ M \\approx 10^{11} $ kg",
+     "$ M \\approx 10^{15} $ kg",
+     "$ M \\approx 10^{22} $ kg",
+     "$ M \\approx 10^{30} $ kg"
+    ],
+    "label": "A",
+    "teacher": "B"
+   },
+   {
+    "q": "During the early 20th century, several technological and strategic developments transformed the nature of warfare. Which of the following events or innovations played a crucial role in shaping the dynamics of World War I?",
+    "opts": [
+     "The use of poison gas at the Second Battle of Ypres in 1915",
+     "The use of aircraft for reconnaissance and bombing in 1914",
+     "The introduction of the machine gun in the late 19th century",
+     "The signing of the Treaty of Versailles in 1919"
+    ],
+    "label": "C",
+    "teacher": "A"
+   },
+   {
+    "q": "Consider the following piece of assembly code for an x86 architecture:  ```assembly section .data array dd 5, 10, 15, 20, 25 len equ 5  section .text global _start  _start: mov eax, 0 mov ecx, len lea esi, [array]  loop_start: mov ebx, [esi",
+    "opts": [
+     "25",
+     "75",
+     "100",
+     "150"
+    ],
+    "label": "B",
+    "teacher": "C"
+   }
+  ]
+ }
+}

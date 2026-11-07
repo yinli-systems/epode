@@ -109,10 +109,8 @@ def items():
                 labels = r['choices']['label']
                 if r['answerKey'] in labels:
                     out.append(('bench_en', cfg, '', f"Question: {r['question']}\nAnswer: {r['choices']['text'][labels.index(r['answerKey'])]}"))
-    for split in ('train', 'validation'):
-        for r in parquet('allenai/openbookqa', 'main', split):
-            labels = r['choices']['label']
-            out.append(('bench_en', 'obqa', '', f"{r['question_stem']} {r['choices']['text'][labels.index(r['answerKey'])]}"))
+    # OpenBookQA train and validation are left out: the near-duplicate audit found 11 of its 500 test items (2.2%) with
+    # 80%+ of their 8-grams in these splits, which the 13-gram filter had let through.
     for split in ('train', 'validation'):
         for r in parquet('allenai/sciq', 'default', split):
             out.append(('bench_en', 'sciq', '', f"{r['support'].lstrip()}\nQuestion: {r['question']}\nAnswer: {r['correct_answer']}"))
