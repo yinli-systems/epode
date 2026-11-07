@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Static SVG charts for the progress report (no plotting library; GitHub renders the SVGs inline).
+
+Inputs : reports/data/train_500m.json (500M train loss + held-out BPB, all four stages), reports/v13_eval/*.json,
+         reports/v14_mid_eval/*.json, reports/v14_mid2_eval/*.json, reports/data/baselines14.json, reports/data/train_1b.json
+Outputs: reports/charts/*.svg
+Colors : categorical slots 1-3 in fixed order (blue, orange, aqua); references in gray; text in text tokens.
+usage: make_report14.py
+"""
+import glob, json, math, os
+
+OUT = 'reports/charts'
+C1, C2, C3, GRAY = '#2a78d6', '#eb6834', '#1baf7a', '#9a9994'
+INK, INK2, MUTED, GRID, AXIS, BAND, SURF = '#0b0b0b', '#52514e', '#7a7974', '#e6e5e1', '#bdbcb7', '#f3f2ef', '#fcfcfb'
+FONT = 'font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif"'
+
+
+def esc(s):
+    return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def nice_ticks(lo, hi, n=5):
+    step = (hi - lo) / n
+    m = 10 ** math.floor(math.log10(step))
+    f = next(f for f in (1, 2, 2.5, 5, 10) if f * m >= step) * m
+    v, out = math.ceil(lo / f) * f, []
+    while v <= hi + 1e-9:
+        out.append(round(v, 6)); v += f
+    return out
+
+
+def fmt(v):
+    return f'{v:g}' if abs(v) >= 1 or v == 0 else f'{v:.2f}'.rstrip('0')
+
+
+class Panel:
+    """One plot area inside an SVG: x/y scales, grid, axes, stage bands, lines, points, labels."""
+    def __init__(self, svg, x, y, w, h, xr, yr, title='', xlabel='', ylabel=''):
+        self.s, self.x, self.y, self.w, self.h, self.xr, self.yr = svg, x, y, w, h, xr, yr
+        self.title, self.xlabel, self.ylabel = title, xlabel, ylabel
+
+    def X(self, v):
+        return self.x + (v - self.xr[0]) / (self.xr[1] - self.xr[0]) * self.w
+
+    def Y(self, v):
+        return self.y + self.h - (v - self.yr[0]) / (self.yr[1] - self.yr[0]) * self.h
+
+    def frame(self, xt=None, yt=None):
+        a = self.s.append
+        if self.title:
+            a(f'<text x="{self.x}" y="{self.y - 10}" font-size="13" font-weight="600" fill="{INK}">{esc(self.title)}</text>')
+        for t in (yt or nice_ticks(*self.yr)):
+            if self.yr[0] <= t <= self.yr[1]:
+                yy = self.Y(t)
+                a(f'<line x1="{self.x}" x2="{self.x + self.w}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{GRID}" stroke-width="1"/>')
+                a(f'<text x="{self.x - 6}" y="{yy + 4:.1f}" font-size="11" fill="{MUTED}" text-anchor="end">{fmt(t)}</text>')
+        for t in (xt or nice_ticks(*self.xr)):
+            if self.xr[0] <= t <= self.xr[1]:
+                xx = self.X(t)
+                a(f'<text x="{xx:.1f}" y="{self.y + self.h + 16}" font-size="11" fill="{MUTED}" text-anchor="middle">{fmt(t)}</text>')
+        a(f'<line x1="{self.x}" x2="{self.x + self.w}" y1="{self.y + self.h}" y2="{self.y + self.h}" stroke="{AXIS}" stroke-width="1"/>')
+        if self.xlabel:
+            a(f'<text x="{self.x + self.w / 2}" y="{self.y + self.h + 32}" font-size="11" fill="{INK2}" text-anchor="middle">{esc(self.xlabel)}</text>')
+        if self.ylabel:
+            a(f'<text x="{self.x - 38}" y="{self.y + self.h / 2}" font-size="11" fill="{INK2}" text-anchor="middle" '
+              f'transform="rotate(-90 {self.x - 38} {self.y + self.h / 2})">{esc(self.ylabel)}</text>')
+
+    def bands(self, stages):
+        for i, (name, lo, hi) in enumerate(stages):
+            if i % 2:
+                self.s.append(f'<rect x="{self.X(lo):.1f}" y="{self.y}" width="{self.X(hi) - self.X(lo):.1f}" height="{self.h}" fill="{BAND}"/>')
+            self.s.append(f'<text x="{(self.X(lo) + self.X(hi)) / 2:.1f}" y="{self.y + 12}" font-size="10" fill="{MUTED}" text-anchor="middle">{esc(name)}</text>')
+
+    def line(self, pts, color, width=2, dash=None):
+        pts = [(a, b) for a, b in pts if b is not None and self.yr[0] <= b <= self.yr[1] and self.xr[0] <= a <= self.xr[1]]
+        if len(pts) < 2:
+            return
+        d = ' '.join(f'{"M" if i == 0 else "L"}{self.X(a):.1f},{self.Y(b):.1f}' for i, (a, b) in enumerate(pts))
+        da = f' stroke-dasharray="{dash}"' if dash else ''
+        self.s.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"{da}/>')
+
+    def points(self, pts, color, r=3.5):
+        for a, b in pts:
+            if b is not None and self.yr[0] <= b <= self.yr[1]:
+                self.s.append(f'<circle cx="{self.X(a):.1f}" cy="{self.Y(b):.1f}" r="{r}" fill="{color}" stroke="{SURF}" stroke-width="2"/>')
+
+    def hline(self, v, color, label, below=False, dash='5 4'):
+        if self.yr[0] <= v <= self.yr[1]:
+            yy = self.Y(v)
+            self.s.append(f'<line x1="{self.x}" x2="{self.x + self.w}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{color}" stroke-width="1.5" stroke-dasharray="{dash}"/>')
+            self.s.append(f'<text x="{self.x + 4}" y="{yy + (12 if below else -4):.1f}" font-size="10" fill="{INK2}">{esc(label)}</text>')
+
+    def label(self, a, b, text, dx=6, dy=4, anchor='start', weight='400'):
+        self.s.append(f'<text x="{self.X(a) + dx:.1f}" y="{self.Y(b) + dy:.1f}" font-size="11" fill="{INK}" font-weight="{weight}" text-anchor="{anchor}">{esc(text)}</text>')
+
+
+def legend(svg, x, y, items):
+    for i, (color, text, dash) in enumerate(items):
+        xx = x + i * 170
+        da = f' stroke-dasharray="{dash}"' if dash else ''
+        svg.append(f'<line x1="{xx}" x2="{xx + 22}" y1="{y}" y2="{y}" stroke="{color}" stroke-width="2.5"{da}/>')
+        svg.append(f'<text x="{xx + 28}" y="{y + 4}" font-size="11" fill="{INK2}">{esc(text)}</text>')
+
+
+def write(name, w, h, body, title, subtitle=''):
+    head = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" {FONT}>',
+            f'<rect width="{w}" height="{h}" fill="{SURF}"/>',
+            f'<text x="24" y="28" font-size="16" font-weight="650" fill="{INK}">{esc(title)}</text>']
+    if subtitle:
+        head.append(f'<text x="24" y="47" font-size="12" fill="{INK2}">{esc(subtitle)}</text>')
+    open(f'{OUT}/{name}', 'w').write('\n'.join(head + body + ['</svg>']))
+    print('wrote', name)
+
+
+def smooth(pts, k=5):
+    out = []
+    for i in range(len(pts)):
+        win = pts[max(0, i - k + 1):i + 1]
+        out.append((pts[i][0], sum(b for _, b in win) / len(win)))
+    return out
+
+
+def stages_500m(B):
+    return [('v13 stable', 0, B['decay']), ('v13 decay', B['decay'], B['mid1']), ('mid 1', B['mid1'], B['mid2']), ('mid 2', B['mid2'], B['end'])]
+
+
+def chart_500m_loss(D):
+    B = D['bounds']; body = []
+    lo = min(r[3] for w in ('w0', 'w1') for r in D['train'][w])
+    p = Panel(body, 70, 80, 860, 330, (0, B['end']), (math.floor(lo * 10) / 10 - .05, 3.4), xlabel='training tokens (B, both workers)', ylabel='train loss (nats)')
+    p.frame(); p.bands(stages_500m(B))
+    for wk, col in (('w0', C1), ('w1', C2)):
+        pts = [(r[0], r[3]) for r in D['train'][wk]]
+        p.line(smooth(pts), col, 1.6)
+    legend(body, 70, 452, [(C1, 'worker 0 (pod B)', None), (C2, 'worker 1 (pod A)', None)])
+    write('500m_train_loss.svg', 960, 475, body, '500M MoE: training loss, all four stages',
+          'v13 pretraining (stable + decay, 41.9B tokens) then two mid-training recipes; 5-point moving average of the 50-step log')
+
+
+def chart_500m_bpb(D):
+    B = D['bounds']; ev = D['evals']; doms = sorted(ev[0]['bpb']); body = []
+    cols, pw, ph = 4, 205, 150
+    for i, dom in enumerate(doms):
+        vals = [e['bpb'][dom] for e in ev]
+        lo, hi = min(vals), max(vals); pad = (hi - lo) * .12 or .05
+        x0, y0 = 60 + (i % cols) * (pw + 45), 90 + (i // cols) * (ph + 70)
+        p = Panel(body, x0, y0, pw, ph, (0, B['end']), (lo - pad, hi + pad), title=dom)
+        p.frame(xt=[0, 20, 40], yt=nice_ticks(lo - pad, hi + pad, 3))
+        for name, a, b in stages_500m(B)[1::2]:
+            body.append(f'<rect x="{p.X(a):.1f}" y="{p.y}" width="{p.X(b) - p.X(a):.1f}" height="{p.h}" fill="{BAND}"/>')
+        pts = [(e['tok'], e['bpb'][dom]) for e in ev]
+        p.line(pts, C1); p.points(pts, C1, 3)
+        p.label(pts[-1][0], pts[-1][1], f'{pts[-1][1]:.3f}', dx=-4, dy=-8, anchor='end', weight='600')
+    body.append(f'<text x="60" y="{90 + 2 * (ph + 70) - 20}" font-size="11" fill="{INK2}">x: training tokens (B). Shaded: v13 decay and mid 2. Lower is better.</text>')
+    write('500m_val_bpb.svg', 1000, 90 + 2 * (ph + 70), body, '500M MoE: held-out bits per byte by domain',
+          '300 held-out documents per domain, first 6000 characters each, every evaluation from 4.2B to 47.2B tokens')
+
+
+def evals_500m():
+    rows = []
+    for d, stage, tok0, per in (('reports/v13_eval', 'v13', 0, 2.097e-3), ('reports/v14_mid_eval', 'mid1', 41.94, 2.097e-3),
+                                ('reports/v14_mid2_eval', 'mid2', 45.09, 2.097e-3)):
+        for f in glob.glob(f'{d}/step_*.json'):
+            s = int(os.path.basename(f)[5:-5]); r = json.load(open(f))
+            rows.append(dict(stage=stage, step=s, tok=tok0 + s * per, **r['mc'], gsm8k=r.get('gsm8k'), mbpp=r.get('mbpp'),
+                             he=r.get('humaneval_raw', r.get('humaneval'))))
+    return sorted(rows, key=lambda r: r['tok'])
+
+
+REF = [('SmolLM2-360M', 'HuggingFaceTB__SmolLM2-360M'), ('Qwen3-0.6B-Base', 'Qwen__Qwen3-0.6B-Base'), ('LFM2-350M', 'LiquidAI__LFM2-350M')]
+
+
+def chart_500m_scores(D, base):
+    B = D['bounds']; rows = evals_500m(); body = []
+    specs = [('avg8', 'avg8 (ARC-C/E, BoolQ, HellaSwag, OBQA, PIQA, SciQ, WinoGrande)', (44, 64)), ('mmlu', 'MMLU (5-shot letter)', (20, 56)),
+             ('gsm8k', 'GSM8K (400 problems)', (0, 55)), ('he', 'HumanEval pass@1 (raw prompt)', (0, 32))]
+    for i, (key, title, yr) in enumerate(specs):
+        x0, y0 = 70 + (i % 2) * 470, 95 + (i // 2) * 270
+        p = Panel(body, x0, y0, 400, 190, (0, B['end']), yr, title=title)
+        p.frame(xt=[0, 10, 20, 30, 40])
+        for name, a, b in stages_500m(B)[1::2]:
+            body.append(f'<rect x="{p.X(a):.1f}" y="{p.y}" width="{p.X(b) - p.X(a):.1f}" height="{p.h}" fill="{BAND}"/>')
+        ref_key = {'he': 'humaneval_raw'}.get(key, key)
+        refs = []
+        for label, k in REF[:2]:
+            v = base.get(k, {}).get(ref_key) if key != 'he' else base.get(k, {}).get('humaneval_raw') or base.get(k, {}).get('humaneval')
+            if v is not None:
+                refs.append((v, label))
+        refs.sort(reverse=True)
+        for i, ((v, label), dash) in enumerate(zip(refs, ('5 4', '2 3'))):
+            p.hline(v, GRAY, f'{label} {v:.1f}', below=(i == 1 and abs(refs[0][0] - v) < (p.yr[1] - p.yr[0]) * .08), dash=dash)
+        pts = [(r['tok'], r.get(key)) for r in rows if r.get(key) is not None]
+        p.line(pts, C1); p.points(pts, C1, 3)
+        if pts:
+            p.label(pts[-1][0], pts[-1][1], f'{pts[-1][1]:.1f}', dx=-8, dy=16, anchor='end', weight='650')
+    body.append(f'<text x="70" y="{95 + 2 * 270 - 30}" font-size="11" fill="{INK2}">x: training tokens (B). Shaded: v13 decay and mid 2. '
+                'Gray dashed: public models scored with the same prompts and items.</text>')
+    write('500m_scores.svg', 960, 95 + 2 * 270 - 10, body, '500M MoE: benchmark scores through training',
+          'Same items, prompts and scoring for every checkpoint and every reference model')
+
+
+def chart_baselines(base, ours):
+    rows = [(v['avg8'], k.split('__')[-1], v.get('params') or 0, False) for k, v in base.items() if v.get('avg8') is not None and (v.get('params') or 0) < 2.0e9]
+    rows += [(v, name, 0, True) for name, v in ours]
+    rows.sort(key=lambda r: -r[0])
+    body, bh, x0, w = [], 19, 250, 560
+    lo, hi = 40, 72
+    X = lambda v: x0 + (v - lo) / (hi - lo) * w
+    for t in range(lo, hi + 1, 5):
+        body.append(f'<line x1="{X(t):.1f}" x2="{X(t):.1f}" y1="70" y2="{70 + len(rows) * bh}" stroke="{GRID}"/>')
+        body.append(f'<text x="{X(t):.1f}" y="{84 + len(rows) * bh}" font-size="11" fill="{MUTED}" text-anchor="middle">{t}</text>')
+    for i, (v, name, params, mine) in enumerate(rows):
+        y = 70 + i * bh
+        col = C2 if mine else C1
+        body.append(f'<rect x="{x0}" y="{y + 3}" width="{X(v) - x0:.1f}" height="{bh - 6}" rx="3" fill="{col}"/>')
+        pl = f'  ({params / 1e9:.2f}B)' if params else ''
+        body.append(f'<text x="{x0 - 8}" y="{y + bh - 5}" font-size="11" fill="{INK}" text-anchor="end" font-weight="{650 if mine else 400}">{esc(name + pl)}</text>')
+        body.append(f'<text x="{X(v) + 5:.1f}" y="{y + bh - 5}" font-size="11" fill="{INK2}">{v:.2f}</text>')
+    legend(body, x0, 104 + len(rows) * bh, [(C1, 'public base model', None), (C2, 'ours', None)])
+    write('baselines_avg8.svg', 900, 125 + len(rows) * bh, body, 'avg8 against public base models under 2B parameters',
+          'All scored by our harness with identical items and prompts; parameter counts in parentheses (total, including embeddings)')
+
+
+def chart_1b(T, D500):
+    body = []
+    per = 1.0486e-3                                   # B tokens per step per worker (256 rows x 4096)
+    w0 = [(r[0] * per * 2, r[1]) for r in T['w0'] if r[0] >= 20]
+    w1 = [(r[0] * per * 2, r[1]) for r in T['w1'] if r[0] >= 20]
+    xmax = max(w0[-1][0], w1[-1][0]) * 1.03
+    ref = [(r[0], r[3]) for r in D500['train']['w0'] if r[1] == 'v13' and r[0] <= xmax]
+    p = Panel(body, 70, 80, 560, 300, (0, xmax), (2.0, 4.5), title='training loss vs tokens', xlabel='training tokens (B, both workers)', ylabel='train loss (nats)')
+    p.frame()
+    p.line(smooth(ref, 3), GRAY, 1.8, '5 4'); p.line(smooth(w0, 3), C1, 1.8); p.line(smooth(w1, 3), C2, 1.8)
+    legend(body, 70, 425, [(C1, '1B worker 0', None), (C2, '1B worker 1', None), (GRAY, '500M v13 (same tokenizer)', '5 4')])
+    steps0 = [(r[0], r[2] / 1e3) for r in T['w0'] if r[2] and r[2] > 2e5]
+    steps1 = [(r[0], r[2] / 1e3) for r in T['w1'] if r[2] and r[2] > 2e5]
+    q = Panel(body, 700, 80, 300, 120, (0, max(r[0] for r in T['w0']) * 1.03), (290, 340), title='throughput per GPU (K tok/s)')
+    q.frame(yt=[300, 320, 340]); q.line(steps0, C1, 1.4); q.line(steps1, C2, 1.4)
+    cv0 = [(r[0], r[3]) for r in T['w0'] if r[3] is not None]
+    cv1 = [(r[0], r[3]) for r in T['w1'] if r[3] is not None]
+    r_ = Panel(body, 700, 260, 300, 120, (0, max(r[0] for r in T['w0']) * 1.03), (0, 0.8), title='expert load imbalance (router CV, max layer)', xlabel='step')
+    r_.frame(yt=[0, .2, .4, .6, .8]); r_.line(cv0, C1, 1.4); r_.line(cv1, C2, 1.4)
+    write('1b_training.svg', 1040, 445, body, '1B MoE (in progress): loss, throughput, expert balance',
+          f'config A: d1280, 16 layers, 48 experts top-4, 1.12B total / 311M active; two DiLoCo workers; latest step {T["w0"][-1][0]}')
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    D = json.load(open('reports/data/train_500m.json'))
+    base = json.load(open('reports/data/baselines14.json'))
+    T = json.load(open('reports/data/train_1b.json'))
+    chart_500m_loss(D); chart_500m_bpb(D); chart_500m_scores(D, base)
+    rows = evals_500m()
+    v13_end = next(r['avg8'] for r in rows if r['stage'] == 'v13' and r['step'] == 20000)
+    final = [r for r in rows if r['stage'] == 'mid2'][-1]['avg8']
+    chart_baselines(base, [('Keyframe 500M, mid 2 (ours)', final), ('Keyframe 500M, pretrain only (ours)', v13_end)])
+    chart_1b(T, D)
+
+
+if __name__ == '__main__':
+    main()

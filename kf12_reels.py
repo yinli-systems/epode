@@ -9,6 +9,8 @@ import os
 import numpy as np
 import torch
 
+DTYPE, EXT = np.uint16, 'u16'      # E06 (cl100k) reels: set to np.uint32, 'u32' before building MixedReels
+
 
 def parse_mix(spec):
     mix = {}
@@ -27,8 +29,8 @@ def parse_mix(spec):
 class Domain:
     def __init__(self, root, name, row):
         self.name, self.row = name, row
-        self.files = sorted(glob.glob(f'{root}/{name}/*.u16'))
-        sizes = [os.path.getsize(f) // 2 for f in self.files]
+        self.files = sorted(glob.glob(f'{root}/{name}/*.{EXT}'))
+        sizes = [os.path.getsize(f) // np.dtype(DTYPE).itemsize for f in self.files]
         keep = [(f, n // row) for f, n in zip(self.files, sizes) if n >= row]
         if not keep:
             raise ValueError(f'Domain {name} has no complete row under {root}')
@@ -41,7 +43,7 @@ class Domain:
         part = int(np.searchsorted(self.ends, index, side='right'))
         local = index - (int(self.ends[part - 1]) if part else 0)
         if part not in self.maps:
-            self.maps[part] = np.memmap(self.files[part], dtype=np.uint16, mode='r')
+            self.maps[part] = np.memmap(self.files[part], dtype=DTYPE, mode='r')
         return self.maps[part][local * self.row:(local + 1) * self.row]
 
 

@@ -36,6 +36,7 @@ def sample(reels, out, specs):
 def score(d, doms):
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    torch.backends.cuda.enable_cudnn_sdp(False)   # cuDNN has no engine for this attention on B300
     name = 'HuggingFaceFW/fineweb-edu-classifier'
     tk = AutoTokenizer.from_pretrained(name, token=False)
     m = AutoModelForSequenceClassification.from_pretrained(name, token=False, torch_dtype=torch.bfloat16).cuda().eval()

@@ -56,8 +56,20 @@ def main():
             b.n1.weight.fill_(i ** -.5); b.n2.weight.fill_(i ** -.5)
     model.emb = KF.ScaledEmbedding(model.emb, c.d ** .5)
     assert model.head.weight is model.emb.base.weight
+    import torch._inductor.config as icfg
+    if os.environ.get('KF_NO_PERSIST'):
+        icfg.triton.persistent_reductions = False
+    if os.environ.get('KF_PDL'):                # programmatic dependent launch: next kernel's prologue overlaps the previous tail
+        icfg.triton.enable_pdl = True
+    if os.environ.get('KF_BF16_RESID'):         # bf16 residual stream (Megatron default); fp32 stays in norms, softmax and optimizer
+        emb_fwd = model.emb.forward
+        model.emb.forward = lambda ids: emb_fwd(ids).bfloat16()
+    if os.environ.get('KF_FUSED_SWIGLU'):       # one Triton kernel per direction for every SwiGLU (moe14.py, swiglu14.py)
+        import moe14
+        moe14.install()
+    mode = os.environ.get('KF_COMPILE_MODE') or None
     for b in model.blocks:
-        b.compile(dynamic=False)
+        b.compile(dynamic=False, mode=mode)
     moes = [b.ffn for b in model.blocks if b.is_moe]
     muon, router, flat = [], [], []
     for n, p in model.named_parameters():
@@ -90,22 +102,51 @@ def main():
     emit(dict(event='start', step=step, args=vars(a), params=sum(p.numel() for p in model.parameters()), report=KF.parameter_report(c, 0, 0), pool=reels.tokens))
     outer = OuterSync(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every, step=step, emit=emit) if a.outer_every else None
     t0, seen = time.time(), 0
+    prof = None
+    P0 = int(os.environ.get('KF_PROFILE_AT', '0') or 0)          # profile steps P0..P0+3 and print the top kernels
+    TIMING = int(os.environ.get('KF_TIMING_AT', '0') or 0)       # from this step on, synchronize and log data/fwd/bwd/optimizer seconds
     while step < (a.stop_step or a.steps):
+        if P0 and step == P0:
+            prof = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA])
+            prof.__enter__()
+        if prof is not None and step == P0 + 4:
+            torch.cuda.synchronize(); prof.__exit__(None, None, None)
+            ka = prof.key_averages()
+            print(ka.table(sort_by='self_cuda_time_total', row_limit=70), flush=True)
+            print(ka.table(sort_by='cuda_time_total', row_limit=40), flush=True)
+            prof.export_chrome_trace(f'{a.out}/profile_trace.json'); prof = None
         f = lr_factor(step, a.steps, a.warmup, 'wsd', 0, a.decay_steps)
         for g, b in zip(groups, base):
             g['lr'] = b * f
         total = torch.zeros((), device='cuda')
+        tm = TIMING and step >= TIMING
+        if tm:
+            torch.cuda.synchronize(); tp = dict(data=0., fwd=0., bwd=0.); t1 = time.perf_counter()
         with shadow.on(train=True):
             for _ in range(a.accum):
+                if tm:
+                    torch.cuda.synchronize(); ta = time.perf_counter()
                 rr = reels.next(a.micro)
                 x, y = rr[:, :-1].cuda(non_blocking=True), rr[:, 1:].cuda(non_blocking=True)
+                mk = backend.masks_from_cpu(rr[:, :-1].numpy(), c)
+                if tm:
+                    torch.cuda.synchronize(); tb = time.perf_counter(); tp['data'] += tb - ta
                 with torch.autocast('cuda', dtype=torch.bfloat16):
-                    loss, aux = model(x, y, backend.masks_from_cpu(rr[:, :-1].numpy(), c))
+                    loss, aux = model(x, y, mk)
+                if tm:
+                    torch.cuda.synchronize(); tc = time.perf_counter(); tp['fwd'] += tc - tb
                 (loss / a.accum + aux / a.accum).backward()
                 total += loss.detach() / a.accum
+                if tm:
+                    torch.cuda.synchronize(); tp['bwd'] += time.perf_counter() - tc
+        if tm:
+            torch.cuda.synchronize(); tp['shadow_total'] = time.perf_counter() - t1; td = time.perf_counter()
         gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         om.step(); oa.step(); backend.clear_head_cache()
         om.zero_grad(set_to_none=True); oa.zero_grad(set_to_none=True)
+        if tm:
+            torch.cuda.synchronize(); tp['opt'] = time.perf_counter() - td
+            emit(dict(event='timing', step=step, **{k: round(v, 4) for k, v in tp.items()}))
         with torch.no_grad():
             loads = torch.stack([m.load for m in moes])
             for m in moes:
