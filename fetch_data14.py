@@ -17,6 +17,8 @@ SOURCES = {
     'synth_qa': (DOLMINO, ['data/ingredient1-nemotron-synth-qa'], 'Nemotron-CC diverse QA rewrites'),
     'wiki_rcqa': (DOLMINO, ['data/ingredient1-wiki_to_rcqa-part1', 'data/ingredient1-wiki_to_rcqa-part2'], 'reading comprehension from Wikipedia'),
     'flan': (DOLMINO, ['data/ingredient1-dolmino_1-flan'], 'task-format instructions'),
+    'tulu_sft': (DOLMINO, ['data/ingredient1-tulu-3-sft'], 'Tulu 3 instruction data in plain text'),
+    'gen_reason': (DOLMINO, ['data/ingredient1-general_reasoning_mix'], 'general reasoning traces'),
     'sci_pdf': (DOLMINO, [f'data/ingredient1-olmocr_science_pdfs-high_quality-{t}-2e1{k}' for t in
                           ('science_tech', 'health', 'history', 'education_jobs', 'finance_business', 'politics', 'crime_law',
                            'literature', 'religion', 'software', 'software_dev', 'hardware', 'industrial', 'art_design',

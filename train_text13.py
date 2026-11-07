@@ -31,6 +31,7 @@ def main():
     ap.add_argument('--save-every', type=int, default=1000); ap.add_argument('--seed', type=int, default=20261106)
     ap.add_argument('--outer-every', type=int, default=0); ap.add_argument('--outer-dir', default=''); ap.add_argument('--worker-id', type=int, default=0); ap.add_argument('--num-workers', type=int, default=1)
     ap.add_argument('--resume', action='store_true'); ap.add_argument('--share-gpu', action='store_true'); ap.add_argument('--no-save', action='store_true')
+    ap.add_argument('--init', default='', help='start from these weights (and MoE balancing biases) with fresh optimizers, data order and step 0')
     ap.add_argument('--fp8', default='', help='dense, moe or dense,moe: forward and input-gradient GEMMs in FP8; weight gradients stay BF16')
     a = ap.parse_args()
     for part in filter(None, a.fp8.split(',')):
@@ -71,6 +72,13 @@ def main():
     shadow = K.Shadow(model)
     reels = MixedReels(a.reels, a.mix, c.seq, a.seed + 100003 * a.worker_id)
     step = 0
+    if a.init and not ck:
+        sd = torch.load(a.init, map_location='cpu', weights_only=False, mmap=True)
+        missing, unexpected = model.load_state_dict(sd['model'], strict=False)
+        if missing or unexpected:
+            raise SystemExit(f'--init does not match the model: missing {missing[:4]} unexpected {unexpected[:4]}')
+        print(json.dumps(dict(event='init', path=a.init, step_of_source=sd.get('step'))), flush=True)
+        del sd
     if ck:
         sd = torch.load(ck[-1], map_location='cpu', weights_only=False, mmap=True)
         model.load_state_dict(sd['model']); om.load_state_dict(sd['om']); oa.load_state_dict(sd['oa']); reels.load_state(sd['reels']); step = sd['step']
