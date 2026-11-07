@@ -12,6 +12,7 @@ from keyframe_eval_kvfast import KVEngine
 
 @torch.no_grad()
 def generate_kv(model, c, enc_ids, prompts, max_new, stop, decode, batch=64):
+    torch.backends.cuda.enable_cudnn_sdp(False)      # cuDNN has no engine for this masked prefill on B300
     engine = KVEngine(model, c)
     order = sorted(range(len(prompts)), key=lambda i: len(prompts[i]))
     out = [''] * len(prompts)

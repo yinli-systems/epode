@@ -29,7 +29,7 @@ order = sorted(range(len(segs)), key=lambda i: len(segs[i][2]))
 score = collections.defaultdict(dict); t0 = time.time(); i = 0
 with torch.inference_mode():
     while i < len(order):
-        L = len(segs[order[min(i + 255, len(order) - 1)]][2]); n = max(1, min(256, 65536 // L)); part = order[i:i + n]; i += n
+        L = len(segs[order[min(i + 255, len(order) - 1)]][2]); n = max(1, min(256, 12288 // L)); part = order[i:i + n]; i += n   # logits are the memory cost, and this shares a GPU with training
         L = max(len(segs[j][2]) for j in part)
         x = torch.full((len(part), L), tok.pad_token_id or 0, dtype=torch.long, device='cuda'); m = torch.zeros_like(x)
         for r, j in enumerate(part):
