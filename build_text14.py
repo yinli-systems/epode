@@ -14,6 +14,23 @@ import build_reels_v12 as B
 
 DOL = 'allenai__dolma3_dolmino_mix-100B-1125/data/ingredient1-'
 MCQ = re.compile(r'^Question:.+\nA\. .+\nB\. .+\nC\. .+\nD\. .+\n\nAnswer: [ABCD]\s*$', re.S)
+MCQ_PARTS = re.compile(r'^Question:\s*(.+?)\nA\. (.+?)\nB\. (.+?)\nC\. (.+?)\nD\. (.+?)\n\nAnswer: ([ABCD])\s*$', re.S)
+
+
+def to_mmlu(text, cloze):
+    """Flashcard -> the exact MMLU letter or cloze template eval_kf12 scores (header without a subject)."""
+    m = MCQ_PARTS.match(text)
+    if not m:
+        return None
+    q, opts, gold = m.group(1).strip(), [m.group(i).strip() for i in range(2, 6)], 'ABCD'.index(m.group(6))
+    if len(set(opts)) < 4:
+        return None
+    if cloze:
+        return f'The following are questions.\n\nQuestion: {q}\nAnswer: {opts[gold]}'
+    return 'The following are multiple choice questions (with answers).\n\n' + q + '\n' + '\n'.join(f'{"ABCD"[i]}. {o}' for i, o in enumerate(opts)) + f'\nAnswer: {"ABCD"[gold]}'
+
+
+TRANSFORM = dict(fc_mmlu=lambda s: to_mmlu(s, False), fc_mmlu_cf=lambda s: to_mmlu(s, True))
 # Conservative: only terms that almost never occur in educational text. Matched on lowercase word boundaries.
 ADULT = re.compile(r'\b(porn\w*|xxx|nsfw|blowjob|orgasm\w*|hentai|camgirl\w*|escort service|nude pics|onlyfans|milf)\b')
 SPAM = re.compile(r'\b(click here|buy now|free shipping|casino|viagra|cialis|payday loan)\b')
@@ -21,6 +38,8 @@ SPAM = re.compile(r'\b(click here|buy now|free shipping|casino|viagra|cialis|pay
 # domain: (glob under raw, check, min characters, crawled)
 SPEC = dict(
     mcq_flashcards=(DOL + 'reddit_to_flashcards/**/*.zst', 'mcq', 80, False),
+    fc_mmlu=(DOL + 'reddit_to_flashcards/**/*.zst', 'mcq', 80, False),
+    fc_mmlu_cf=(DOL + 'reddit_to_flashcards/**/*.zst', 'mcq', 80, False),
     synth_qa=(DOL + 'nemotron-synth-qa/**/*.zst', None, 400, True),
     wiki_rcqa=(DOL + 'wiki_to_rcqa-part*/**/*.zst', None, 300, False),
     flan=(DOL + 'dolmino_1-flan/**/*.zst', None, 200, False),
@@ -88,7 +107,11 @@ def run(job):
                     stats['not_chinese'] += 1; continue
                 if crawled and bad_crawl(text, stats):
                     continue
-                if B.accept(text, stats, seen):
+                if B.accept(text, stats, seen):          # decontaminate the plain item, before any template header is added
+                    if domain in TRANSFORM:
+                        text = TRANSFORM[domain](text)
+                        if text is None:
+                            stats['format'] += 1; continue
                     texts.append(text)
                 if len(texts) >= 256:
                     B.flush(texts, stream, hashes, stats)
