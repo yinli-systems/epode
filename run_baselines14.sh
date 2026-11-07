@@ -7,7 +7,7 @@ R=/opt/keyframe-v12-20261106; cd "$R"
 LIST=$1; PAR=${2:-4}; PART=${3:-0}; PARTS=${4:-1}
 OUT=$R/runs14/baselines; mkdir -p $OUT/claims $OUT/logs
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace PYTHONUNBUFFERED=1
-export HF_HOME=/opt/hfcache14 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 TOKENIZERS_PARALLELISM=false
+export KF_MEM_FRAC=$(python3 -c "print(round(0.92/$PAR,3))") HF_HOME=/opt/hfcache14 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 TOKENIZERS_PARALLELISM=false
 unset HF_TOKEN HUGGING_FACE_HUB_TOKEN
 PY=/opt/omni-tide-20261102/.venv/bin/python
 mine=$(awk -v p=$PART -v n=$PARTS 'NF && $1 !~ /^#/ && (NR - 1) % n == p {print $1}' "$LIST")

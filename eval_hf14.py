@@ -23,7 +23,7 @@ GEN = '/opt/omni-tide-20261102/data/keyframe_genevalset_v2.json'
 CODE = '/opt/omni-tide-20261102/data/codeset.json'
 HELDOUT = '/opt/keyframe-v12-20261106/tok/heldout'
 SEQ = 4096
-BUDGET = 65536          # tokens per scoring batch
+BUDGET = 16384          # tokens per scoring batch; halved on OOM
 torch.backends.cuda.enable_cudnn_sdp(False)   # cuDNN has no engine for masked SDPA on B300 (sm_103); use flash / efficient kernels
 
 
@@ -36,6 +36,7 @@ class LM:
         self.start = t.bos_token_id if t.bos_token_id is not None else t.eos_token_id
         self.pad = t.pad_token_id if t.pad_token_id is not None else self.start
         self.ctx = min(SEQ, getattr(self.model.config, 'max_position_embeddings', SEQ) or SEQ)
+        self.budget, self.gen_batch = BUDGET, 64
 
     def enc(self, s):
         return self.tok(s, add_special_tokens=False)['input_ids']
@@ -45,42 +46,65 @@ class LM:
 
     @torch.inference_mode()
     def logprobs(self, segs):
-        """segs: (ids, start). Sum of log p(ids[t]) for t >= start, batched by length."""
+        """segs: (ids, start). Sum of log p(ids[t]) for t >= start, batched by length; the batch halves on OOM."""
         out = [0.0] * len(segs)
         order = sorted(range(len(segs)), key=lambda i: len(segs[i][0]))
         i = 0
         while i < len(order):
             L = len(segs[order[min(i + 1023, len(order) - 1)]][0])
-            part = order[i:i + max(1, min(1024, BUDGET // max(L, 1)))]; i += len(part)
-            L = max(len(segs[j][0]) for j in part)
-            x = torch.full((len(part), L), self.pad, dtype=torch.long, device='cuda'); m = torch.zeros_like(x)
-            for r, j in enumerate(part):
-                ids = segs[j][0]; x[r, :len(ids)] = torch.tensor(ids, device='cuda'); m[r, :len(ids)] = 1
-            logits = self.model(input_ids=x, attention_mask=m).logits
-            for r, j in enumerate(part):
-                ids, st = segs[j]
-                t = torch.tensor(ids[st:], device='cuda')
-                lp = torch.log_softmax(logits[r, st - 1:len(ids) - 1].float(), -1)
-                out[j] = float(lp.gather(1, t[:, None]).sum())
-            del logits
+            part = order[i:i + max(1, min(1024, self.budget // max(L, 1)))]
+            try:
+                self._score(segs, part, out)
+            except torch.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if self.budget <= 512:
+                    raise
+                self.budget //= 2
+                continue
+            i += len(part)
         return out
 
+    def _score(self, segs, part, out):
+        L = max(len(segs[j][0]) for j in part)
+        x = torch.full((len(part), L), self.pad, dtype=torch.long, device='cuda'); m = torch.zeros_like(x)
+        for r, j in enumerate(part):
+            ids = segs[j][0]; x[r, :len(ids)] = torch.tensor(ids, device='cuda'); m[r, :len(ids)] = 1
+        logits = self.model(input_ids=x, attention_mask=m, use_cache=False).logits
+        for r, j in enumerate(part):
+            ids, st = segs[j]
+            t = torch.tensor(ids[st:], device='cuda')
+            lp = torch.log_softmax(logits[r, st - 1:len(ids) - 1].float(), -1)
+            out[j] = float(lp.gather(1, t[:, None]).sum())
+        del logits
+
     @torch.inference_mode()
-    def generate(self, prompts, max_new, stop, batch=64):
-        """Greedy, left-padded; each output is cut at the first stop string, as in eval_kf12."""
+    def generate(self, prompts, max_new, stop):
+        """Greedy, left-padded; each output is cut at the first stop string, as in eval_kf12. The batch halves on OOM."""
         outs = [None] * len(prompts)
         order = sorted(range(len(prompts)), key=lambda i: -len(prompts[i]))
-        for s in range(0, len(order), batch):
-            part = order[s:s + batch]
-            L = max(len(prompts[j]) for j in part)
-            x = torch.full((len(part), L), self.pad, dtype=torch.long, device='cuda'); m = torch.zeros_like(x)
-            for r, j in enumerate(part):
-                p = prompts[j]; x[r, L - len(p):] = torch.tensor(p, device='cuda'); m[r, L - len(p):] = 1
-            g = self.model.generate(input_ids=x, attention_mask=m, max_new_tokens=max_new, do_sample=False,
-                                    pad_token_id=self.pad, eos_token_id=self.tok.eos_token_id, stop_strings=[stop], tokenizer=self.tok)
-            for r, j in enumerate(part):
-                outs[j] = self.decode(g[r, L:].tolist()).split(stop)[0]
+        s = 0
+        while s < len(order):
+            part = order[s:s + self.gen_batch]
+            try:
+                self._gen(prompts, part, max_new, stop, outs)
+            except torch.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if self.gen_batch <= 1:
+                    raise
+                self.gen_batch //= 2
+                continue
+            s += len(part)
         return outs
+
+    def _gen(self, prompts, part, max_new, stop, outs):
+        L = max(len(prompts[j]) for j in part)
+        x = torch.full((len(part), L), self.pad, dtype=torch.long, device='cuda'); m = torch.zeros_like(x)
+        for r, j in enumerate(part):
+            p = prompts[j]; x[r, L - len(p):] = torch.tensor(p, device='cuda'); m[r, L - len(p):] = 1
+        g = self.model.generate(input_ids=x, attention_mask=m, max_new_tokens=max_new, do_sample=False,
+                                pad_token_id=self.pad, eos_token_id=self.tok.eos_token_id, stop_strings=[stop], tokenizer=self.tok)
+        for r, j in enumerate(part):
+            outs[j] = self.decode(g[r, L:].tolist()).split(stop)[0]
 
 
 def eval_mc(lm, per_task):
@@ -135,9 +159,11 @@ def run_tests(lines):
 
 def eval_humaneval(lm, n):
     items = json.load(open(CODE))['humaneval'][:n]
-    outs = lm.generate([[lm.start] + lm.enc(i['prompt']) for i in items], 384, '\ndef ')
+    # Prompts end in a newline; split there, BPE tokenizers that merge newline+indent make some models stop at once,
+    # so trailing whitespace is stripped, as in bigcode-evaluation-harness. eval_kf12 --he-strip does the same for v13.
+    outs = lm.generate([[lm.start] + lm.enc(i['prompt'].rstrip()) for i in items], 384, '\ndef ')
     trim = lambda o: re.split(r'\n(?:if __name__|print\(|class |#)', o)[0]
-    return run_tests([json.dumps(dict(uid=i['task_id'], code=i['prompt'] + trim(o), tests=[i['test'] + f"\ncheck({i['entry_point']})", 'assert True', 'assert True'])) for o, i in zip(outs, items)])
+    return run_tests([json.dumps(dict(uid=i['task_id'], code=i['prompt'].rstrip() + trim(o), tests=[i['test'] + f"\ncheck({i['entry_point']})", 'assert True', 'assert True'])) for o, i in zip(outs, items)])
 
 
 def eval_mbpp(lm, n):
@@ -156,9 +182,12 @@ def main():
     ap.add_argument('--tasks', default='mc,bpb,gsm8k,humaneval,mbpp')
     a = ap.parse_args()
     t0 = time.time()
+    frac = float(os.environ.get('KF_MEM_FRAC', '0') or 0)
+    if frac:                              # several evals share one GPU: each OOMs alone instead of starving the others
+        torch.cuda.set_per_process_memory_fraction(frac)
     lm = LM(a.model)
     tasks = a.tasks.split(',')
-    res = dict(model=a.model, params=sum(p.numel() for p in lm.model.parameters()), protocol='v13')
+    res = dict(model=a.model, params=sum(p.numel() for p in lm.model.parameters()), protocol='v13', humaneval_prompt='rstrip')
     if 'mc' in tasks:
         res['mc'] = eval_mc(lm, a.mc)
     if 'bpb' in tasks:
@@ -167,6 +196,8 @@ def main():
         if name in tasks:
             res[name] = fn(lm, n)
     res['seconds'] = round(time.time() - t0)
+    if os.path.exists(a.out) and set(tasks) != {'mc', 'bpb', 'gsm8k', 'humaneval', 'mbpp'}:
+        res = {**json.load(open(a.out)), **{k: v for k, v in res.items() if k != 'seconds'}}
     json.dump(res, open(a.out, 'w'), indent=1)
     print('HF_EVAL', json.dumps(res), flush=True)
 

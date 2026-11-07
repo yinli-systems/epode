@@ -175,11 +175,15 @@ def eval_math(model, c, enc, decode, n):
     return round(100 * ok / max(1, len(items)), 2)
 
 
+HE_STRIP = False   # --he-strip: strip trailing whitespace from prompts, the protocol eval_hf14.py uses for public models
+
+
 def eval_humaneval(model, c, enc, decode, n):
     items = json.load(open(CODE))['humaneval'][:n]
-    outs = generate(model, c, enc, [[K.EOT] + enc(i['prompt']) for i in items], 384, '\ndef ', decode)
+    pr = [i['prompt'].rstrip() if HE_STRIP else i['prompt'] for i in items]
+    outs = generate(model, c, enc, [[K.EOT] + enc(p) for p in pr], 384, '\ndef ', decode)
     trim = lambda o: re.split(r'\n(?:if __name__|print\(|class |#)', o)[0]
-    lines = [json.dumps(dict(uid=i['task_id'], code=i['prompt'] + trim(o), tests=[i['test'] + f"\ncheck({i['entry_point']})", 'assert True', 'assert True'])) for o, i in zip(outs, items)]
+    lines = [json.dumps(dict(uid=i['task_id'], code=p + trim(o), tests=[i['test'] + f"\ncheck({i['entry_point']})", 'assert True', 'assert True'])) for o, i, p in zip(outs, items, pr)]
     with mp.get_context('spawn').Pool(8) as pool:
         res = pool.map(pt_exec.run, lines)
     return round(100 * sum(s == 'pass' for _, s in res) / max(1, len(res)), 2)
@@ -201,7 +205,10 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--ckpt', required=True); ap.add_argument('--cfg', required=True); ap.add_argument('--tokenizer', required=True)
     ap.add_argument('--out', required=True); ap.add_argument('--heldout', default='/opt/keyframe-v12-20261106/tok/heldout'); ap.add_argument('--mc', type=int, default=400)
     ap.add_argument('--docs', type=int, default=300); ap.add_argument('--gsm', type=int, default=128); ap.add_argument('--mbpp', type=int, default=100); ap.add_argument('--math', type=int, default=100); ap.add_argument('--humaneval', type=int, default=164); ap.add_argument('--tasks', default='mc,bpb,gsm8k,mbpp')
+    ap.add_argument('--he-strip', action='store_true')
     a = ap.parse_args()
+    global HE_STRIP
+    HE_STRIP = a.he_strip
     t0 = time.time()
     backend.configure_performance(True); backend.enable_fa4()
     tok = KF.load_tokenizer(a.tokenizer)
