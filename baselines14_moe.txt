@@ -1,0 +1,7 @@
+# Small public MoE models. No major lab has released a base MoE under 1B total parameters; these are the closest.
+ibm-granite/granite-3.1-1b-a400m-base
+ibm-granite/granite-3.0-1b-a400m-base
+utter-project/EuroMoE-2.6B-A0.6B-2512
+ibm-granite/granite-3.1-3b-a800m-base
+LiquidAI/LFM2-8B-A1B
+ibm-research/moe-7b-1b-active-shared-experts

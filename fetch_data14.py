@@ -8,7 +8,7 @@ usage: fetch_data14.py --out /workspace/keyframe_v12_20261106/raw14 [--plan] [--
 """
 import argparse, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
-from huggingface_hub import HfApi, hf_hub_download
+from huggingface_hub import HfApi
 
 DOLMINO = 'allenai/dolma3_dolmino_mix-100B-1125'
 # name: (repo, path prefixes, why)
@@ -51,18 +51,30 @@ def files(api, repo, prefixes):
 
 
 def get(job):
+    """Plain HTTPS download to .part, then rename. hf_hub_download's lock and metadata files cost about a second per
+    file on /workspace, which made 58K small files crawl at 4 MB/s; a direct stream does not."""
+    import requests
     repo, path, size, out = job
     dest = os.path.join(out, repo.replace('/', '__'), path)
     if os.path.exists(dest) and os.path.getsize(dest) == size:
         return 0
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    url = f'https://huggingface.co/datasets/{repo}/resolve/main/{path}'
     for attempt in range(5):
         try:
-            hf_hub_download(repo, path, repo_type='dataset', local_dir=os.path.join(out, repo.replace('/', '__')), token=False)
+            with requests.get(url, stream=True, timeout=60) as r:
+                r.raise_for_status()
+                with open(dest + '.part', 'wb') as f:
+                    for chunk in r.iter_content(1 << 22):
+                        f.write(chunk)
+            if os.path.getsize(dest + '.part') != size:
+                raise IOError(f'size {os.path.getsize(dest + ".part")} != {size}')
+            os.replace(dest + '.part', dest)
             return size
         except Exception as e:
             if attempt == 4:
                 print('FAILED', repo, path, type(e).__name__, str(e)[:120], flush=True)
-            time.sleep(10 * (attempt + 1))
+            time.sleep(5 * (attempt + 1))
     return 0
 
 
@@ -70,6 +82,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True); ap.add_argument('--plan', action='store_true')
     ap.add_argument('--only', default=''); ap.add_argument('--workers', type=int, default=8)
+    ap.add_argument('--part', type=int, default=0); ap.add_argument('--parts', type=int, default=1)
     a = ap.parse_args()
     os.environ['HF_HUB_DISABLE_IMPLICIT_TOKEN'] = '1'
     api, jobs, total = HfApi(), [], 0
@@ -90,6 +103,7 @@ if __name__ == '__main__':
     print(f'PLAN total {total:.1f} GB in {len(jobs)} files', flush=True)
     if a.plan:
         sys.exit()
+    jobs = jobs[a.part::a.parts]
     t0, done = time.time(), 0
     with ThreadPoolExecutor(a.workers) as pool:
         for i, n in enumerate(pool.map(get, jobs)):
