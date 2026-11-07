@@ -1,6 +1,7 @@
 #!/bin/bash
 # v13 500M text MoE on two pods. Usage: KF_WORKER=0|1 launch_text13.sh smoke|bench|stable|decay [micro]
 R=/opt/keyframe-v12-20261106; cd "$R"
+ulimit -n 524288    # edu_zh alone has over 5000 memory-mapped reel files
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace PYTHONUNBUFFERED=1 TORCHINDUCTOR_CACHE_DIR=$R/.inductor13 OMP_NUM_THREADS=8 KF_OUTER_STATE=$R/runs13/outer_state KF_OUTER_SAVE=500
 PY=/opt/omni-tide-20261102/.venv/bin/python
 STEPS=${KF_STEPS:-20000}; DECAY=$((STEPS/5)); END=$((STEPS-DECAY)); W=${KF_WORKER:-0}; MICRO=${2:-32}; ACC=$((256/MICRO))
