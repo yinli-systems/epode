@@ -178,9 +178,10 @@ def eval_math(model, c, enc, decode, n):
 HE_STRIP = False   # --he-strip: strip trailing whitespace from prompts, the protocol eval_hf14.py uses for public models
 
 
-def eval_humaneval(model, c, enc, decode, n):
+def eval_humaneval(model, c, enc, decode, n, strip=None):
     items = json.load(open(CODE))['humaneval'][:n]
-    pr = [i['prompt'].rstrip() if HE_STRIP else i['prompt'] for i in items]
+    strip = HE_STRIP if strip is None else strip
+    pr = [i['prompt'].rstrip() if strip else i['prompt'] for i in items]
     outs = generate(model, c, enc, [[K.EOT] + enc(p) for p in pr], 384, '\ndef ', decode)
     trim = lambda o: re.split(r'\n(?:if __name__|print\(|class |#)', o)[0]
     lines = [json.dumps(dict(uid=i['task_id'], code=p + trim(o), tests=[i['test'] + f"\ncheck({i['entry_point']})", 'assert True', 'assert True'])) for o, i, p in zip(outs, items, pr)]
@@ -223,7 +224,9 @@ def main():
             res['mc'] = eval_mc(model, c, enc, a.mc)
         if 'bpb' in tasks:
             res['bpb'] = eval_bpb(model, c, enc, a.heldout, a.docs)
-        for name, fn, n in (('gsm8k', eval_gsm, a.gsm), ('math500', eval_math, a.math), ('humaneval', eval_humaneval, a.humaneval), ('mbpp', eval_mbpp, a.mbpp)):
+        # humaneval_raw / humaneval_rstrip: both prompt rules, since each one penalizes some tokenizers
+        for name, fn, n in (('gsm8k', eval_gsm, a.gsm), ('math500', eval_math, a.math), ('humaneval', eval_humaneval, a.humaneval), ('mbpp', eval_mbpp, a.mbpp),
+                            ('humaneval_raw', lambda *x: eval_humaneval(*x, strip=False), a.humaneval), ('humaneval_rstrip', lambda *x: eval_humaneval(*x, strip=True), a.humaneval)):
             if name in tasks:
                 res[name] = fn(model, c, enc, decode, n)
     res['seconds'] = round(time.time() - t0)

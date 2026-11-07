@@ -157,13 +157,14 @@ def run_tests(lines):
     return round(100 * sum(s == 'pass' for _, s in res) / max(1, len(res)), 2)
 
 
-def eval_humaneval(lm, n):
+def eval_humaneval(lm, n, strip=True):
     items = json.load(open(CODE))['humaneval'][:n]
+    prompt = (lambda s: s.rstrip()) if strip else (lambda s: s)
     # Prompts end in a newline; split there, BPE tokenizers that merge newline+indent make some models stop at once,
     # so trailing whitespace is stripped, as in bigcode-evaluation-harness. eval_kf12 --he-strip does the same for v13.
-    outs = lm.generate([[lm.start] + lm.enc(i['prompt'].rstrip()) for i in items], 384, '\ndef ')
+    outs = lm.generate([[lm.start] + lm.enc(prompt(i['prompt'])) for i in items], 384, '\ndef ')
     trim = lambda o: re.split(r'\n(?:if __name__|print\(|class |#)', o)[0]
-    return run_tests([json.dumps(dict(uid=i['task_id'], code=i['prompt'].rstrip() + trim(o), tests=[i['test'] + f"\ncheck({i['entry_point']})", 'assert True', 'assert True'])) for o, i in zip(outs, items)])
+    return run_tests([json.dumps(dict(uid=i['task_id'], code=prompt(i['prompt']) + trim(o), tests=[i['test'] + f"\ncheck({i['entry_point']})", 'assert True', 'assert True'])) for o, i in zip(outs, items)])
 
 
 def eval_mbpp(lm, n):
@@ -192,11 +193,12 @@ def main():
         res['mc'] = eval_mc(lm, a.mc)
     if 'bpb' in tasks:
         res['bpb'] = eval_bpb(lm, a.docs)
-    for name, fn, n in (('gsm8k', eval_gsm, a.gsm), ('humaneval', eval_humaneval, a.humaneval), ('mbpp', eval_mbpp, a.mbpp)):
+    for name, fn, n in (('gsm8k', eval_gsm, a.gsm), ('humaneval', eval_humaneval, a.humaneval), ('mbpp', eval_mbpp, a.mbpp),
+                        ('humaneval_raw', lambda lm, n: eval_humaneval(lm, n, strip=False), a.humaneval), ('humaneval_rstrip', eval_humaneval, a.humaneval)):
         if name in tasks:
             res[name] = fn(lm, n)
     res['seconds'] = round(time.time() - t0)
-    if os.path.exists(a.out) and set(tasks) != {'mc', 'bpb', 'gsm8k', 'humaneval', 'mbpp'}:
+    if os.path.exists(a.out) and not {'mc', 'bpb', 'gsm8k', 'mbpp'} <= set(tasks):
         res = {**json.load(open(a.out)), **{k: v for k, v in res.items() if k != 'seconds'}}
     json.dump(res, open(a.out, 'w'), indent=1)
     print('HF_EVAL', json.dumps(res), flush=True)
