@@ -1,0 +1,42 @@
+[
+ {
+  "p": "Question: What is the capital of Australia?\nAnswer:",
+  "stop": "\n\nQuestion:"
+ },
+ {
+  "p": "Question: Why do we have seasons on Earth?\nAnswer:",
+  "stop": "\n\nQuestion:"
+ },
+ {
+  "p": "Question: Explain what a neural network is in simple terms.\nAnswer:",
+  "stop": "\n\nQuestion:"
+ },
+ {
+  "p": "The following are multiple choice questions (with answers) about high school biology.\n\nWhich organelle is the site of cellular respiration?\nA. Nucleus\nB. Mitochondrion\nC. Ribosome\nD. Golgi apparatus\nAnswer:",
+  "stop": "\n"
+ },
+ {
+  "p": "The following are multiple choice questions (with answers) about high school physics.\n\nA car accelerates from rest at 2 m/s^2 for 5 seconds. What is its final speed?\nA. 2 m/s\nB. 5 m/s\nC. 10 m/s\nD. 25 m/s\nAnswer:",
+  "stop": "\n"
+ },
+ {
+  "p": "Question: Tom has 3 boxes with 12 apples each. He gives away 10 apples. How many apples does he have left?\nAnswer:",
+  "stop": "\n\nQuestion:"
+ },
+ {
+  "p": "Question: Write a Python function that returns the largest number in a list.\nAnswer:\n```python\n",
+  "stop": "```"
+ },
+ {
+  "p": "问题：中国的首都是哪里？\n答案：",
+  "stop": "\n\n"
+ },
+ {
+  "p": "问题：请简单解释什么是光合作用。\n答案：",
+  "stop": "\n\n"
+ },
+ {
+  "p": "User: Can you give me three tips for staying focused while studying?\nAssistant:",
+  "stop": "\nUser:"
+ }
+]
