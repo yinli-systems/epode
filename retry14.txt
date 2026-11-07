@@ -1,0 +1,5 @@
+PleIAs/Baguettotron
+baidu/ERNIE-4.5-0.3B-Base-PT
+LiquidAI/LFM2.5-230M-Base
+utter-project/EuroMoE-2.6B-A0.6B-2512
+tiiuae/Falcon-H1-1.5B-Base

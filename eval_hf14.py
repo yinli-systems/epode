@@ -33,7 +33,7 @@ class LM:
         self.tok = AutoTokenizer.from_pretrained(name, token=False)
         self.model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16, token=False).cuda().eval()
         t = self.tok
-        self.start = t.bos_token_id if t.bos_token_id is not None else t.eos_token_id
+        self.start = next((i for i in (t.bos_token_id, t.eos_token_id, t.pad_token_id) if i is not None), 0)   # some tokenizers define none
         self.pad = t.pad_token_id if t.pad_token_id is not None else self.start
         self.ctx = min(SEQ, getattr(self.model.config, 'max_position_embeddings', SEQ) or SEQ)
         self.budget, self.gen_batch = BUDGET, 64
