@@ -25,4 +25,8 @@ p = torch.nn.Parameter(torch.ones(8, 8)); p.grad = torch.randn(8, 8); before = p
 o2 = NorMuon([p], lr=.01, wd=.5, orthogonalize=ns); o2.step()
 step = (p.detach() - before)
 assert 0.002 < step.pow(2).mean().sqrt() < 0.01, step.pow(2).mean().sqrt()
+sd = o.state_dict()
+o3 = NorMuon([W, F], lr=.02, wd=0., orthogonalize=ns); o3.load_state_dict(sd)
+o3.zero_grad(); ((W - T).pow(2).mean() + (F - T2).pow(2).mean()).backward(); o3.step()
+assert o3.state[W]['buf'].dtype == torch.bfloat16 and o3.state[W]['v'].dtype == torch.float32
 print('PASS normuon loss', round(l0, 4), '->', round(l.item(), 5), 'state rows', o.state[F]['v'].shape)

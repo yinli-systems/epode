@@ -11,6 +11,11 @@ class NorMuon(torch.optim.Optimizer):
         super().__init__(params, dict(lr=lr, momentum=momentum, beta2=beta2, wd=wd))
         s.orthogonalize = orthogonalize
 
+    def load_state_dict(s, state_dict):
+        super().load_state_dict(state_dict)      # casts every state tensor to the parameter dtype
+        for st in s.state.values():
+            st['buf'] = st['buf'].bfloat16()
+
     @torch.no_grad()
     def step(s):
         for g in s.param_groups:
