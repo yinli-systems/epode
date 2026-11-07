@@ -1,0 +1,31 @@
+{
+ "ckpt": "/tmp/ev13_19000.pt",
+ "mc": {
+  "arc_challenge": 31.74,
+  "arc_easy": 58.12,
+  "boolq": 58.26,
+  "ceval": 25.63,
+  "ceval_cf": 27.79,
+  "hellaswag": 41.52,
+  "mmlu": 25.6,
+  "mmlu_cf": 31.15,
+  "openbookqa": 32.2,
+  "piqa": 67.19,
+  "sciq": 84.7,
+  "winogrande": 53.12,
+  "avg8": 53.36
+ },
+ "bpb": {
+  "code_doc": 1.0961,
+  "code_py": 0.4865,
+  "edu_en": 0.8486,
+  "math": 0.7289,
+  "math_web": 0.6854,
+  "wiki_en": 0.9128,
+  "wiki_zh": 2.0891
+ },
+ "gsm8k": 7.5,
+ "humaneval": 9.76,
+ "mbpp": 4.5,
+ "seconds": 233
+}
