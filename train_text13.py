@@ -31,7 +31,12 @@ def main():
     ap.add_argument('--save-every', type=int, default=1000); ap.add_argument('--seed', type=int, default=20261106)
     ap.add_argument('--outer-every', type=int, default=0); ap.add_argument('--outer-dir', default=''); ap.add_argument('--worker-id', type=int, default=0); ap.add_argument('--num-workers', type=int, default=1)
     ap.add_argument('--resume', action='store_true'); ap.add_argument('--share-gpu', action='store_true'); ap.add_argument('--no-save', action='store_true')
+    ap.add_argument('--fp8', default='', help='dense, moe or dense,moe: forward and input-gradient GEMMs in FP8; weight gradients stay BF16')
     a = ap.parse_args()
+    for part in filter(None, a.fp8.split(',')):
+        if part not in K.FP8:
+            raise SystemExit(f'unknown --fp8 part {part}')
+        K.FP8[part] = True
     ck = sorted(glob.glob(f'{a.out}/step_*.pt'))
     if ck and not a.resume:
         raise SystemExit('Output has checkpoints; pass --resume or choose a new directory')
