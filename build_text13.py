@@ -23,9 +23,11 @@ def plain(r):
 def edu_score(r):
     m = r.get('metadata')
     for src in (r, m if isinstance(m, dict) else {}):
-        for k in ('score', 'fasttext_score', 'edu_score', 'fineweb_edu_score', 'int_score'):
+        for k in ('edu_score', 'score', 'fineweb_edu_score', 'int_score'):
             if src.get(k) is not None:
                 return float(src[k])
+        if src.get('fw_edu_scores'):
+            return sum(src['fw_edu_scores']) / len(src['fw_edu_scores'])
     return None
 
 
@@ -35,8 +37,8 @@ SPEC = dict(wiki13=('finewiki/data/enwiki/*.parquet', plain, None, 600),
             tutorial13=('finephrase/tutorial/**/*.parquet', rollout, 3.0, 800),
             mathsyn13=('finephrase/math/**/*.parquet', rollout, 3.0, 400),
             table13=('finephrase/table/**/*.parquet', rollout, 3.2, 500),
-            dclm13=('dclm-edu/data/**/*.parquet', plain, 3.2, 500),
-            pdf13=('finepdfs-edu/data/eng_Latn/*.parquet', plain, 2.1, 1000),
+            dclm13=('dclm-edu/data/**/*.parquet', plain, 2.75, 500),
+            pdf13=('finepdfs-edu/data/eng_Latn/**/*.parquet', plain, 2.1, 1000),
             fwedu13=('smollm-corpus/fineweb-edu-dedup/*.parquet', plain, 3.5, 500),
             cosmo13=('smollm-corpus/cosmopedia-v2/*.parquet', plain, None, 500),
             finemath13=('finemath/finemath-4plus/*.parquet', plain, None, 300),
@@ -56,7 +58,7 @@ def run(job):
     with open(target + '.tmp', 'wb') as stream:
         f = pq.ParquetFile(path)
         have = f.schema_arrow.names
-        cols = [c for c in ('text', 'rollout_results', 'score', 'int_score', 'metadata', 'fasttext_score', 'edu_score', 'fineweb_edu_score') if c in have]
+        cols = [c for c in ('text', 'rollout_results', 'score', 'int_score', 'metadata', 'edu_score', 'fineweb_edu_score', 'fw_edu_scores') if c in have]
         for batch in f.iter_batches(batch_size=512, columns=cols):
             for r in batch.to_pylist():
                 if min_score is not None:
