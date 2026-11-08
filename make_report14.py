@@ -249,7 +249,7 @@ LABELED = {'SmolLM2-360M', 'LFM2-350M', 'Qwen3-0.6B', 'h2o-danube3-500m', 'Qwen2
 SHORT = lambda k: k.split('__')[-1].replace('-Base', '').replace('-base', '').replace('-Pretrain', '')
 
 
-def budget_rows(base, ours_scores):
+def budget_rows(base, ours_scores, extra=()):
     """(name, compute FLOPs = 6 * active params * tokens, tokens, active, avg8, mmlu, moe, ours) for every model with a stated budget."""
     B = json.load(open('reports/data/train_budget.json'))
     rows = []
@@ -259,6 +259,8 @@ def budget_rows(base, ours_scores):
     for name, m in B['ours'].items():
         a8, mm = ours_scores[name]
         rows.append((name, 6 * m['active'] * m['tokens'], m['tokens'], m['active'], a8, mm, True, True))
+    for name, tok, act, a8, mm in extra:          # 1B checkpoints evaluated so far
+        rows.append((name, 6 * act * tok, tok, act, a8, mm, True, True))
     return rows
 
 
@@ -313,7 +315,12 @@ def main():
     chart_1b(T, D)
     mm_end = next(r['mmlu'] for r in rows if r['stage'] == 'v13' and r['step'] == 20000)
     mm_final = [r for r in rows if r['stage'] == 'mid2'][-1]['mmlu']
-    brows = budget_rows(base, {'Keyframe 500M (final)': (final, mm_final), 'Keyframe 500M (pretrain only)': (v13_end, mm_end)})
+    ev1b = sorted(glob.glob('reports/v14_1b_eval/step_*.json'), key=lambda f: int(os.path.basename(f)[5:-5]))
+    extra = []
+    if ev1b:
+        f = ev1b[-1]; st = int(os.path.basename(f)[5:-5]); d = json.load(open(f))
+        extra.append((f'Keyframe 1B step {st} (in progress)', st * 2.0972e6, 0.311e9, d['mc']['avg8'], d['mc']['mmlu']))
+    brows = budget_rows(base, {'Keyframe 500M (final)': (final, mm_final), 'Keyframe 500M (pretrain only)': (v13_end, mm_end)}, extra)
     chart_budget(brows)
     ours = next(r for r in brows if r[0] == 'Keyframe 500M (final)')
     with open('reports/data/budget_table.md', 'w') as f:
