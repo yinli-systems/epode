@@ -302,6 +302,51 @@ def chart_budget(rows):
           'Every model scored by our harness on identical items; budgets as stated by the authors; models without a stated token count are left out')
 
 
+def evals_1b():
+    out = []
+    for f in glob.glob('reports/v14_1b_eval/step_*.json'):
+        s = int(os.path.basename(f)[5:-5]); r = json.load(open(f))
+        out.append(dict(step=s, tok=s * 2.0972e-3, **r['mc'], gsm8k=r.get('gsm8k'), mbpp=r.get('mbpp'), he=r.get('humaneval_raw')))
+    return sorted(out, key=lambda r: r['tok'])
+
+
+def chart_1b_scores(base):
+    """1B scores against tokens, with the 500M (v13 pretraining) at the same token counts and Pythia-1B at a matched checkpoint."""
+    e1, e5 = evals_1b(), [r for r in evals_500m() if r['stage'] == 'v13']
+    py = base.get('EleutherAI__pythia-1b@step14000', {})
+    refs = [('LFM2-1.2B (10T tok)', 'LiquidAI__LFM2-1.2B'), ('granite-3.0-1b-a400m (10T)', 'ibm-granite__granite-3.0-1b-a400m-base'),
+            ('Pythia-1B final (300B)', 'EleutherAI__pythia-1b')]
+    specs = [('avg8', 'avg8', (44, 68)), ('mmlu', 'MMLU (5-shot letter)', (20, 58)), ('gsm8k', 'GSM8K', (0, 55)), ('he', 'HumanEval pass@1 (raw prompt)', (0, 25))]
+    body, xmax = [], 52
+    for i, (key, title, yr) in enumerate(specs):
+        p = Panel(body, 70 + (i % 2) * 470, 95 + (i // 2) * 270, 400, 190, (0, xmax), yr, title=title)
+        p.frame(xt=[0, 10, 20, 30, 40, 50])
+        for j, (label, k) in enumerate(refs):
+            v = base.get(k, {}).get('humaneval_raw' if key == 'he' else key)
+            if key == 'he' and v is None:
+                v = base.get(k, {}).get('humaneval')
+            if v is not None and yr[0] <= v <= yr[1]:
+                yy = p.Y(v)
+                body.append(f'<line x1="{p.x}" x2="{p.x + p.w}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{GRAY}" stroke-width="1.2" stroke-dasharray="{("5 4", "2 3", "8 3")[j]}"/>')
+                body.append(f'<text x="{p.x + p.w - 4}" y="{yy - 4:.1f}" font-size="10" fill="{INK2}" text-anchor="end">{esc(label)} {v:.1f}</text>')
+        p5 = [(r['tok'], r.get(key)) for r in e5 if r.get(key) is not None and r['tok'] <= xmax]
+        p.line(p5, C2, 1.6); p.points(p5, C2, 2.5)
+        p1 = [(r['tok'], r.get(key)) for r in e1 if r.get(key) is not None]
+        p.line(p1, C1, 2.2); p.points(p1, C1, 3.5)
+        if p1:
+            p.label(p1[-1][0], p1[-1][1], f'{p1[-1][1]:.1f}', dx=8, dy=4, weight='650')
+        pv = py.get('humaneval_raw' if key == 'he' else key)
+        if pv is not None:
+            X, Y = p.X(29.36), p.Y(pv)
+            body.append(f'<rect x="{X - 5:.1f}" y="{Y - 5:.1f}" width="10" height="10" fill="{GRAY}" stroke="{SURF}" stroke-width="2"/>')
+    legend(body, 70, 95 + 2 * 270 - 32, [(C1, 'Keyframe 1B (in progress)', None), (C2, 'Keyframe 500M v13 pretraining', None)])
+    body.append(f'<rect x="490" y="{95 + 2 * 270 - 37}" width="10" height="10" fill="{GRAY}"/>')
+    body.append(f'<text x="506" y="{95 + 2 * 270 - 28}" font-size="11" fill="{INK2}">Pythia-1B at step 14000 (29.4B tokens)</text>')
+    body.append(f'<text x="70" y="{95 + 2 * 270 - 10}" font-size="11" fill="{INK2}">Dashed: public 1B-class models, fully trained, scored with the same harness.</text>')
+    write('1b_scores.svg', 960, 95 + 2 * 270 + 5, body, '1B MoE: benchmark scores against training tokens',
+          'Same items and prompts for every model; x = training tokens (B), both DiLoCo workers combined')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     D = json.load(open('reports/data/train_500m.json'))
@@ -313,6 +358,7 @@ def main():
     final = [r for r in rows if r['stage'] == 'mid2'][-1]['avg8']
     chart_baselines(base, [('Keyframe 500M, mid 2 (ours)', final), ('Keyframe 500M, pretrain only (ours)', v13_end)])
     chart_1b(T, D)
+    chart_1b_scores(base)
     mm_end = next(r['mmlu'] for r in rows if r['stage'] == 'v13' and r['step'] == 20000)
     mm_final = [r for r in rows if r['stage'] == 'mid2'][-1]['mmlu']
     ev1b = sorted(glob.glob('reports/v14_1b_eval/step_*.json'), key=lambda f: int(os.path.basename(f)[5:-5]))

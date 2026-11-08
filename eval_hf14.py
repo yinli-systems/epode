@@ -30,8 +30,10 @@ torch.backends.cuda.enable_cudnn_sdp(False)   # cuDNN has no engine for masked S
 class LM:
     def __init__(self, name):
         from transformers import AutoModelForCausalLM, AutoTokenizer
-        self.tok = AutoTokenizer.from_pretrained(name, token=False)
-        self.model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16, token=False).cuda().eval()
+        name, _, rev = name.partition('@')          # "org/model@step14000" loads that branch (Pythia intermediate checkpoints)
+        kw = dict(revision=rev) if rev else {}
+        self.tok = AutoTokenizer.from_pretrained(name, token=False, **kw)
+        self.model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16, token=False, **kw).cuda().eval()
         t = self.tok
         self.start = next((i for i in (t.bos_token_id, t.eos_token_id, t.pad_token_id) if i is not None), 0)   # some tokenizers define none
         self.pad = t.pad_token_id if t.pad_token_id is not None else self.start
