@@ -244,6 +244,62 @@ def chart_1b(T, D500):
           f'config A: d1280, 16 layers, 48 experts top-4, 1.12B total / 311M active; two DiLoCo workers; latest step {T["w0"][-1][0]}')
 
 
+LABELED = {'SmolLM2-360M', 'LFM2-350M', 'Qwen3-0.6B', 'h2o-danube3-500m', 'Qwen2.5-0.5B', 'pythia-410m', 'SmolLM2-135M',
+           'OLMoE-1B-7B-0125', 'Qwen3-1.7B', 'Baguettotron', 'granite-3.0-1b-a400m', 'TinyLlama_v1.1', 'OLMo-2-0425-1B'}
+SHORT = lambda k: k.split('__')[-1].replace('-Base', '').replace('-base', '').replace('-Pretrain', '')
+
+
+def budget_rows(base, ours_scores):
+    """(name, compute FLOPs = 6 * active params * tokens, tokens, active, avg8, mmlu, moe, ours) for every model with a stated budget."""
+    B = json.load(open('reports/data/train_budget.json'))
+    rows = []
+    for k, m in B['models'].items():
+        if k in base and base[k].get('avg8') is not None:
+            rows.append((SHORT(k), 6 * m['active'] * m['tokens'], m['tokens'], m['active'], base[k]['avg8'], base[k]['mmlu'], m['moe'], False))
+    for name, m in B['ours'].items():
+        a8, mm = ours_scores[name]
+        rows.append((name, 6 * m['active'] * m['tokens'], m['tokens'], m['active'], a8, mm, True, True))
+    return rows
+
+
+def chart_budget(rows):
+    """avg8 and MMLU against training compute, log x. Two panels, one axis each; ours in orange, MoE as diamonds."""
+    body = []
+    lx = lambda v: math.log10(v)
+    xr = (19.3, 23.3)
+    for i, (key, title, yr) in enumerate((('avg8', 'avg8 vs training compute', (44, 70)), ('mmlu', 'MMLU vs training compute', (20, 64)))):
+        p = Panel(body, 80 + i * 520, 95, 440, 400, xr, yr, title=title, xlabel='training compute, FLOPs (6 x active params x tokens, log scale)',
+                  ylabel=key)
+        p.frame(xt=[20, 21, 22, 23])
+        labels = []
+        for name, flops, tok, act, a8, mm, moe, mine in rows:
+            v = a8 if key == 'avg8' else mm
+            X, Y = p.X(lx(flops)), p.Y(v)
+            col = C2 if mine else C1
+            if moe:
+                body.append(f'<path d="M{X:.1f},{Y - 6:.1f} L{X + 6:.1f},{Y:.1f} L{X:.1f},{Y + 6:.1f} L{X - 6:.1f},{Y:.1f} Z" fill="{col}" stroke="{SURF}" stroke-width="2"/>')
+            else:
+                body.append(f'<circle cx="{X:.1f}" cy="{Y:.1f}" r="5" fill="{col}" stroke="{SURF}" stroke-width="2"/>')
+            if mine or name in LABELED:
+                labels.append([Y, X, f'{name} {v:.1f}', mine])
+        labels.sort()                      # nudge labels apart vertically, keep them right of their point
+        placed = []
+        for lab in labels:
+            y = lab[0]
+            for py, px in placed:
+                if abs(px - lab[1]) < 170 and abs(py - y) < 12:
+                    y = py + 12
+            placed.append((y, lab[1]))
+            anchor, dx = ('end', -9) if lab[1] > p.x + p.w - 120 else ('start', 9)
+            body.append(f'<text x="{lab[1] + dx:.1f}" y="{y + 4:.1f}" font-size="10" fill="{INK if lab[3] else INK2}" '
+                        f'font-weight="{650 if lab[3] else 400}" text-anchor="{anchor}">{esc(lab[2])}</text>')
+    body = [b.replace('>20<', '>1e20<').replace('>21<', '>1e21<').replace('>22<', '>1e22<').replace('>23<', '>1e23<') if 'text-anchor="middle"' in b else b for b in body]
+    legend(body, 80, 545, [(C2, 'Keyframe (ours)', None), (C1, 'public base model', None)])
+    body.append(f'<text x="420" y="549" font-size="11" fill="{INK2}">circle: dense; diamond: MoE (compute uses active parameters)</text>')
+    write('budget_vs_score.svg', 1060, 570, body, 'Capability per training budget',
+          'Every model scored by our harness on identical items; budgets as stated by the authors; models without a stated token count are left out')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     D = json.load(open('reports/data/train_500m.json'))
@@ -255,6 +311,18 @@ def main():
     final = [r for r in rows if r['stage'] == 'mid2'][-1]['avg8']
     chart_baselines(base, [('Keyframe 500M, mid 2 (ours)', final), ('Keyframe 500M, pretrain only (ours)', v13_end)])
     chart_1b(T, D)
+    mm_end = next(r['mmlu'] for r in rows if r['stage'] == 'v13' and r['step'] == 20000)
+    mm_final = [r for r in rows if r['stage'] == 'mid2'][-1]['mmlu']
+    brows = budget_rows(base, {'Keyframe 500M (final)': (final, mm_final), 'Keyframe 500M (pretrain only)': (v13_end, mm_end)})
+    chart_budget(brows)
+    ours = next(r for r in brows if r[0] == 'Keyframe 500M (final)')
+    with open('reports/data/budget_table.md', 'w') as f:
+        f.write('| Model | Active params | Tokens | Compute (FLOPs) | x our compute | avg8 | MMLU |\n|---|---:|---:|---:|---:|---:|---:|\n')
+        for name, fl, tok, act, a8, mm, moe, mine in sorted(brows, key=lambda r: r[1]):
+            tk = f'{tok / 1e12:g}T' if tok >= 1e12 else f'{tok / 1e9:.1f}B'
+            nm = f'**{name}**' if mine else name + (' (MoE)' if moe else '')
+            f.write(f'| {nm} | {act / 1e6:.0f}M | {tk} | {fl:.2e} | {fl / ours[1]:.0f}x | {a8:.2f} | {mm:.2f} |\n')
+    print(open('reports/data/budget_table.md').read())
 
 
 if __name__ == '__main__':

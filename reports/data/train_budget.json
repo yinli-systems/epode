@@ -1,0 +1,32 @@
+{
+ "_note": "Pretraining tokens as stated by the authors (model cards / reports); active = parameters used per token incl. embeddings (dense: total). Models whose authors do not state a token count are left out.",
+ "models": {
+  "HuggingFaceTB__SmolLM2-135M": {"tokens": 2.0e12, "active": 0.1345e9, "moe": false, "src": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M"},
+  "HuggingFaceTB__SmolLM2-360M": {"tokens": 4.0e12, "active": 0.3618e9, "moe": false, "src": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M"},
+  "HuggingFaceTB__SmolLM2-1.7B": {"tokens": 11.0e12, "active": 1.711e9, "moe": false, "src": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B"},
+  "LiquidAI__LFM2-350M": {"tokens": 10.0e12, "active": 0.3545e9, "moe": false, "src": "https://huggingface.co/LiquidAI/LFM2-350M"},
+  "LiquidAI__LFM2-700M": {"tokens": 10.0e12, "active": 0.7425e9, "moe": false, "src": "https://huggingface.co/LiquidAI/LFM2-700M"},
+  "LiquidAI__LFM2-1.2B": {"tokens": 10.0e12, "active": 1.170e9, "moe": false, "src": "https://huggingface.co/LiquidAI/LFM2-1.2B"},
+  "LiquidAI__LFM2.5-230M-Base": {"tokens": 28.0e12, "active": 0.2297e9, "moe": false, "src": "https://huggingface.co/LiquidAI/LFM2.5-230M-Base"},
+  "Qwen__Qwen3-0.6B-Base": {"tokens": 36.0e12, "active": 0.596e9, "moe": false, "src": "https://qwen.ai/blog?id=qwen3"},
+  "Qwen__Qwen3-1.7B-Base": {"tokens": 36.0e12, "active": 1.721e9, "moe": false, "src": "https://qwen.ai/blog?id=qwen3"},
+  "Qwen__Qwen2.5-0.5B": {"tokens": 18.0e12, "active": 0.494e9, "moe": false, "src": "https://qwen.ai/blog?id=qwen3"},
+  "Qwen__Qwen2.5-1.5B": {"tokens": 18.0e12, "active": 1.544e9, "moe": false, "src": "https://qwen.ai/blog?id=qwen3"},
+  "allenai__OLMo-2-0425-1B": {"tokens": 4.05e12, "active": 1.485e9, "moe": false, "src": "https://huggingface.co/allenai/OLMo-2-0425-1B"},
+  "allenai__OLMoE-1B-7B-0125": {"tokens": 5.033e12, "active": 1.3e9, "moe": true, "src": "https://huggingface.co/allenai/OLMoE-1B-7B-0125"},
+  "amd__AMD-OLMo-1B": {"tokens": 1.3e12, "active": 1.177e9, "moe": false, "src": "https://huggingface.co/amd/AMD-OLMo"},
+  "TinyLlama__TinyLlama_v1.1": {"tokens": 2.0e12, "active": 1.100e9, "moe": false, "src": "https://huggingface.co/TinyLlama/TinyLlama_v1.1"},
+  "h2oai__h2o-danube3-500m-base": {"tokens": 4.0e12, "active": 0.514e9, "moe": false, "src": "https://arxiv.org/abs/2407.09276"},
+  "ibm-granite__granite-3.0-1b-a400m-base": {"tokens": 10.0e12, "active": 0.4e9, "moe": true, "src": "https://huggingface.co/ibm-granite/granite-3.0-1b-a400m-base"},
+  "ibm-granite__granite-3.1-1b-a400m-base": {"tokens": 10.5e12, "active": 0.4e9, "moe": true, "src": "https://huggingface.co/ibm-granite/granite-3.1-1b-a400m-base"},
+  "ibm-granite__granite-4.0-1b-base": {"tokens": 15.0e12, "active": 1.632e9, "moe": false, "src": "https://huggingface.co/ibm-granite/granite-4.0-1b-base"},
+  "ibm-granite__granite-4.0-350m-base": {"tokens": 15.0e12, "active": 0.352e9, "moe": false, "src": "https://huggingface.co/ibm-granite/granite-4.0-350m-base"},
+  "PleIAs__Baguettotron": {"tokens": 0.2e12, "active": 0.321e9, "moe": false, "src": "https://huggingface.co/PleIAs/Baguettotron"},
+  "EleutherAI__pythia-410m": {"tokens": 0.2999e12, "active": 0.405e9, "moe": false, "src": "https://huggingface.co/EleutherAI/pythia-410m"},
+  "EleutherAI__pythia-1b": {"tokens": 0.2999e12, "active": 1.012e9, "moe": false, "src": "https://huggingface.co/EleutherAI/pythia-1b"}
+ },
+ "ours": {
+  "Keyframe 500M (final)": {"tokens": 47.2e9, "active": 0.169e9, "total": 0.491e9, "moe": true},
+  "Keyframe 500M (pretrain only)": {"tokens": 41.9e9, "active": 0.169e9, "total": 0.491e9, "moe": true}
+ }
+}

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="570" viewBox="0 0 1060 570" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="1060" height="570" fill="#fcfcfb"/>
+<text x="24" y="28" font-size="16" font-weight="650" fill="#0b0b0b">Capability per training budget</text>
+<text x="24" y="47" font-size="12" fill="#52514e">Every model scored by our harness on identical items; budgets as stated by the authors; models without a stated token count are left out</text>
+<text x="80" y="85" font-size="13" font-weight="600" fill="#0b0b0b">avg8 vs training compute</text>
+<line x1="80" x2="520" y1="402.7" y2="402.7" stroke="#e6e5e1" stroke-width="1"/>
+<text x="74" y="406.7" font-size="11" fill="#7a7974" text-anchor="end">50</text>
+<line x1="80" x2="520" y1="248.8" y2="248.8" stroke="#e6e5e1" stroke-width="1"/>
+<text x="74" y="252.8" font-size="11" fill="#7a7974" text-anchor="end">60</text>
+<line x1="80" x2="520" y1="95.0" y2="95.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="74" y="99.0" font-size="11" fill="#7a7974" text-anchor="end">70</text>
+<text x="157.0" y="511" font-size="11" fill="#7a7974" text-anchor="middle">1e20</text>
+<text x="267.0" y="511" font-size="11" fill="#7a7974" text-anchor="middle">1e21</text>
+<text x="377.0" y="511" font-size="11" fill="#7a7974" text-anchor="middle">1e22</text>
+<text x="487.0" y="511" font-size="11" fill="#7a7974" text-anchor="middle">1e23</text>
+<line x1="80" x2="520" y1="495" y2="495" stroke="#bdbcb7" stroke-width="1"/>
+<text x="300.0" y="527" font-size="11" fill="#52514e" text-anchor="middle">training compute, FLOPs (6 x active params x tokens, log scale)</text>
+<text x="42" y="295.0" font-size="11" fill="#52514e" text-anchor="middle" transform="rotate(-90 42 295.0)">avg8</text>
+<circle cx="289.9" cy="351.8" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="370.3" cy="250.1" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="492.8" cy="127.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="413.1" cy="264.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="448.4" cy="199.6" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="470.1" cy="160.7" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="441.5" cy="347.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="499.1" cy="245.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="549.7" cy="131.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="457.0" cy="289.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="511.4" cy="167.8" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="438.3" cy="165.9" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M442.3,91.2 L448.3,97.2 L442.3,103.2 L436.3,97.2 Z" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="372.9" cy="236.1" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="390.3" cy="427.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="387.0" cy="336.8" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M418.8,224.7 L424.8,230.7 L418.8,236.7 L412.8,230.7 Z" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M421.2,231.9 L427.2,237.9 L421.2,243.9 L415.2,237.9 Z" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="505.4" cy="283.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="432.1" cy="457.9" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="221.4" cy="403.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="251.9" cy="408.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="295.6" cy="364.4" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M121.8,257.6 L127.8,263.6 L121.8,269.6 L115.8,263.6 Z" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M116.1,341.2 L122.1,347.2 L116.1,353.2 L110.1,347.2 Z" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<text x="433.3" y="101.2" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">OLMoE-1B-7B-0125 69.9</text>
+<text x="540.7" y="135.2" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">Qwen3-1.7B 67.7</text>
+<text x="429.3" y="169.9" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">OLMo-2-0425-1B 65.4</text>
+<text x="409.8" y="234.7" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">granite-3.0-1b-a400m 61.2</text>
+<text x="490.1" y="249.2" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">Qwen3-0.6B 60.2</text>
+<text x="379.3" y="261.2" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">SmolLM2-360M 59.9</text>
+<text x="130.8" y="267.6" font-size="10" fill="#0b0b0b" font-weight="650" text-anchor="start">Keyframe 500M (final) 59.0</text>
+<text x="404.1" y="273.2" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">LFM2-350M 59.0</text>
+<text x="448.0" y="293.5" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">Qwen2.5-0.5B 57.4</text>
+<text x="396.0" y="340.8" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">h2o-danube3-500m 54.3</text>
+<text x="125.1" y="351.2" font-size="10" fill="#0b0b0b" font-weight="650" text-anchor="start">Keyframe 500M (pretrain only) 53.6</text>
+<text x="298.9" y="355.8" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">SmolLM2-135M 53.3</text>
+<text x="230.4" y="407.0" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">Baguettotron 50.0</text>
+<text x="260.9" y="419.0" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">pythia-410m 49.6</text>
+<text x="399.3" y="431.2" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">TinyLlama_v1.1 48.4</text>
+<text x="600" y="85" font-size="13" font-weight="600" fill="#0b0b0b">MMLU vs training compute</text>
+<line x1="600" x2="1040" y1="495.0" y2="495.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="594" y="499.0" font-size="11" fill="#7a7974" text-anchor="end">20</text>
+<line x1="600" x2="1040" y1="404.1" y2="404.1" stroke="#e6e5e1" stroke-width="1"/>
+<text x="594" y="408.1" font-size="11" fill="#7a7974" text-anchor="end">30</text>
+<line x1="600" x2="1040" y1="313.2" y2="313.2" stroke="#e6e5e1" stroke-width="1"/>
+<text x="594" y="317.2" font-size="11" fill="#7a7974" text-anchor="end">40</text>
+<line x1="600" x2="1040" y1="222.3" y2="222.3" stroke="#e6e5e1" stroke-width="1"/>
+<text x="594" y="226.3" font-size="11" fill="#7a7974" text-anchor="end">50</text>
+<line x1="600" x2="1040" y1="131.4" y2="131.4" stroke="#e6e5e1" stroke-width="1"/>
+<text x="594" y="135.4" font-size="11" fill="#7a7974" text-anchor="end">60</text>
+<text x="677.0" y="511" font-size="11" fill="#7a7974" text-anchor="middle">1e20</text>
+<text x="787.0" y="511" font-size="11" fill="#7a7974" text-anchor="middle">1e21</text>
+<text x="897.0" y="511" font-size="11" fill="#7a7974" text-anchor="middle">1e22</text>
+<text x="1007.0" y="511" font-size="11" fill="#7a7974" text-anchor="middle">1e23</text>
+<line x1="600" x2="1040" y1="495" y2="495" stroke="#bdbcb7" stroke-width="1"/>
+<text x="820.0" y="527" font-size="11" fill="#52514e" text-anchor="middle">training compute, FLOPs (6 x active params x tokens, log scale)</text>
+<text x="562" y="295.0" font-size="11" fill="#52514e" text-anchor="middle" transform="rotate(-90 562 295.0)">mmlu</text>
+<circle cx="809.9" cy="454.1" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="890.3" cy="437.3" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1012.8" cy="230.9" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="933.1" cy="273.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="968.4" cy="207.3" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="990.1" cy="183.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="961.5" cy="309.1" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1019.1" cy="205.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1069.7" cy="124.1" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="977.0" cy="237.3" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1031.4" cy="130.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="958.3" cy="333.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M962.3,188.5 L968.3,194.5 L962.3,200.5 L956.3,194.5 Z" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="892.9" cy="442.3" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="910.3" cy="451.8" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="907.0" cy="445.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M938.8,425.8 L944.8,431.8 L938.8,437.8 L932.8,431.8 Z" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M941.2,427.6 L947.2,433.6 L941.2,439.6 L935.2,433.6 Z" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1025.4" cy="261.4" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="952.1" cy="419.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="741.4" cy="430.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="771.9" cy="455.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="815.6" cy="455.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M641.8,339.0 L647.8,345.0 L641.8,351.0 L635.8,345.0 Z" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M636.1,430.4 L642.1,436.4 L636.1,442.4 L630.1,436.4 Z" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<text x="1060.7" y="128.1" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">Qwen3-1.7B 60.8</text>
+<text x="953.3" y="198.5" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">OLMoE-1B-7B-0125 53.0</text>
+<text x="1010.1" y="210.5" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">Qwen3-0.6B 51.9</text>
+<text x="968.0" y="241.3" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">Qwen2.5-0.5B 48.4</text>
+<text x="924.1" y="277.2" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">LFM2-350M 44.4</text>
+<text x="949.3" y="337.2" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">OLMo-2-0425-1B 37.8</text>
+<text x="650.8" y="349.0" font-size="10" fill="#0b0b0b" font-weight="650" text-anchor="start">Keyframe 500M (final) 36.5</text>
+<text x="750.4" y="434.0" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">Baguettotron 27.1</text>
+<text x="929.8" y="435.8" font-size="10" fill="#52514e" font-weight="400" text-anchor="end">granite-3.0-1b-a400m 26.9</text>
+<text x="645.1" y="446.0" font-size="10" fill="#0b0b0b" font-weight="650" text-anchor="start">Keyframe 500M (pretrain only) 26.4</text>
+<text x="899.3" y="447.8" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">SmolLM2-360M 26.4</text>
+<text x="916.0" y="459.8" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">h2o-danube3-500m 25.4</text>
+<text x="919.3" y="471.8" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">TinyLlama_v1.1 24.8</text>
+<text x="818.9" y="483.8" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">SmolLM2-135M 24.5</text>
+<text x="780.9" y="495.8" font-size="10" fill="#52514e" font-weight="400" text-anchor="start">pythia-410m 24.4</text>
+<line x1="80" x2="102" y1="545" y2="545" stroke="#eb6834" stroke-width="2.5"/>
+<text x="108" y="549" font-size="11" fill="#52514e">Keyframe (ours)</text>
+<line x1="250" x2="272" y1="545" y2="545" stroke="#2a78d6" stroke-width="2.5"/>
+<text x="278" y="549" font-size="11" fill="#52514e">public base model</text>
+<text x="420" y="549" font-size="11" fill="#52514e">circle: dense; diamond: MoE (compute uses active parameters)</text>
+</svg>
