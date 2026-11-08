@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="413" viewBox="0 0 960 413" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="960" height="413" fill="#fcfcfb"/>
+<text x="24" y="28" font-size="16" font-weight="650" fill="#0b0b0b">500M class: our 500M MoE against public models up to 0.55B parameters</text>
+<text x="24" y="47" font-size="12" fill="#52514e">Scored by our harness with identical items and prompts; total parameters (incl. embeddings) in parentheses; sorted by avg8</text>
+<text x="300" y="70" font-size="13" font-weight="600" fill="#0b0b0b">avg8</text>
+<line x1="300.0" x2="300.0" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="300.0" y="367" font-size="10" fill="#7a7974" text-anchor="middle">44</text>
+<line x1="341.7" x2="341.7" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="341.7" y="367" font-size="10" fill="#7a7974" text-anchor="middle">48</text>
+<line x1="383.3" x2="383.3" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="383.3" y="367" font-size="10" fill="#7a7974" text-anchor="middle">52</text>
+<line x1="425.0" x2="425.0" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="425.0" y="367" font-size="10" fill="#7a7974" text-anchor="middle">56</text>
+<line x1="466.7" x2="466.7" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="466.7" y="367" font-size="10" fill="#7a7974" text-anchor="middle">60</text>
+<line x1="508.3" x2="508.3" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="508.3" y="367" font-size="10" fill="#7a7974" text-anchor="middle">64</text>
+<line x1="550.0" x2="550.0" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="550.0" y="367" font-size="10" fill="#7a7974" text-anchor="middle">68</text>
+<rect x="300" y="84" width="165.8" height="13" rx="3" fill="#2a78d6"/>
+<text x="470.8" y="95" font-size="10" fill="#52514e">59.9</text>
+<rect x="300" y="105" width="156.7" height="13" rx="3" fill="#eb6834"/>
+<text x="461.7" y="116" font-size="10" fill="#52514e">59.0</text>
+<rect x="300" y="126" width="156.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="461.0" y="137" font-size="10" fill="#52514e">59.0</text>
+<rect x="300" y="147" width="152.7" height="13" rx="3" fill="#2a78d6"/>
+<text x="457.7" y="158" font-size="10" fill="#52514e">58.7</text>
+<rect x="300" y="168" width="139.2" height="13" rx="3" fill="#2a78d6"/>
+<text x="444.2" y="179" font-size="10" fill="#52514e">57.4</text>
+<rect x="300" y="189" width="125.1" height="13" rx="3" fill="#2a78d6"/>
+<text x="430.1" y="200" font-size="10" fill="#52514e">56.0</text>
+<rect x="300" y="210" width="107.1" height="13" rx="3" fill="#2a78d6"/>
+<text x="412.1" y="221" font-size="10" fill="#52514e">54.3</text>
+<rect x="300" y="231" width="100.2" height="13" rx="3" fill="#2a78d6"/>
+<text x="405.2" y="242" font-size="10" fill="#52514e">53.6</text>
+<rect x="300" y="252" width="100.1" height="13" rx="3" fill="#eb6834"/>
+<text x="405.1" y="263" font-size="10" fill="#52514e">53.6</text>
+<rect x="300" y="273" width="97.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="402.0" y="284" font-size="10" fill="#52514e">53.3</text>
+<rect x="300" y="294" width="62.3" height="13" rx="3" fill="#2a78d6"/>
+<text x="367.3" y="305" font-size="10" fill="#52514e">50.0</text>
+<rect x="300" y="315" width="58.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="363.5" y="326" font-size="10" fill="#52514e">49.6</text>
+<rect x="300" y="336" width="25.1" height="13" rx="3" fill="#2a78d6"/>
+<text x="330.1" y="347" font-size="10" fill="#52514e">46.4</text>
+<text x="650" y="70" font-size="13" font-weight="600" fill="#0b0b0b">MMLU</text>
+<line x1="650.0" x2="650.0" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="650.0" y="367" font-size="10" fill="#7a7974" text-anchor="middle">20</text>
+<line x1="689.5" x2="689.5" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="689.5" y="367" font-size="10" fill="#7a7974" text-anchor="middle">26</text>
+<line x1="728.9" x2="728.9" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="728.9" y="367" font-size="10" fill="#7a7974" text-anchor="middle">32</text>
+<line x1="768.4" x2="768.4" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="768.4" y="367" font-size="10" fill="#7a7974" text-anchor="middle">38</text>
+<line x1="807.9" x2="807.9" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="807.9" y="367" font-size="10" fill="#7a7974" text-anchor="middle">44</text>
+<line x1="847.4" x2="847.4" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="847.4" y="367" font-size="10" fill="#7a7974" text-anchor="middle">50</text>
+<line x1="886.8" x2="886.8" y1="80" y2="353" stroke="#e6e5e1"/>
+<text x="886.8" y="367" font-size="10" fill="#7a7974" text-anchor="middle">56</text>
+<rect x="650" y="84" width="41.8" height="13" rx="3" fill="#2a78d6"/>
+<text x="696.8" y="95" font-size="10" fill="#52514e">26.4</text>
+<rect x="650" y="105" width="108.6" height="13" rx="3" fill="#eb6834"/>
+<text x="763.6" y="116" font-size="10" fill="#52514e">36.5</text>
+<rect x="650" y="126" width="160.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="815.5" y="137" font-size="10" fill="#52514e">44.4</text>
+<rect x="650" y="147" width="223.4" height="13" rx="3" fill="#2a78d6"/>
+<text x="878.4" y="158" font-size="10" fill="#52514e">54.0</text>
+<rect x="650" y="168" width="186.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="841.5" y="179" font-size="10" fill="#52514e">48.4</text>
+<rect x="650" y="189" width="129.9" height="13" rx="3" fill="#2a78d6"/>
+<text x="784.9" y="200" font-size="10" fill="#52514e">39.8</text>
+<rect x="650" y="210" width="35.9" height="13" rx="3" fill="#2a78d6"/>
+<text x="690.9" y="221" font-size="10" fill="#52514e">25.4</text>
+<rect x="650" y="231" width="134.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="789.5" y="242" font-size="10" fill="#52514e">40.5</text>
+<rect x="650" y="252" width="42.4" height="13" rx="3" fill="#eb6834"/>
+<text x="697.4" y="263" font-size="10" fill="#52514e">26.4</text>
+<rect x="650" y="273" width="29.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="684.6" y="284" font-size="10" fill="#52514e">24.5</text>
+<rect x="650" y="294" width="47.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="702.0" y="305" font-size="10" fill="#52514e">27.1</text>
+<rect x="650" y="315" width="28.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="683.6" y="326" font-size="10" fill="#52514e">24.4</text>
+<rect x="650" y="336" width="54.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="709.6" y="347" font-size="10" fill="#52514e">28.3</text>
+<text x="290" y="95" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">SmolLM2-360M  (0.36B)</text>
+<text x="290" y="116" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="650">Keyframe 500M, final (ours)</text>
+<text x="290" y="137" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">LFM2-350M  (0.35B)</text>
+<text x="290" y="158" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">Hunyuan-0.5B-Pretrain  (0.54B)</text>
+<text x="290" y="179" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">Qwen2.5-0.5B  (0.49B)</text>
+<text x="290" y="200" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">ERNIE-4.5-0.3B-Base-PT  (0.36B)</text>
+<text x="290" y="221" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">h2o-danube3-500m-base  (0.51B)</text>
+<text x="290" y="242" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">LFM2.5-230M-Base  (0.23B)</text>
+<text x="290" y="263" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="650">Keyframe 500M, pretrain only (ours)</text>
+<text x="290" y="284" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">SmolLM2-135M  (0.13B)</text>
+<text x="290" y="305" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">Baguettotron  (0.32B)</text>
+<text x="290" y="326" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">pythia-410m  (0.41B)</text>
+<text x="290" y="347" font-size="11" fill="#0b0b0b" text-anchor="end" font-weight="400">granite-4.0-350m-base  (0.35B)</text>
+<line x1="300" x2="322" y1="391" y2="391" stroke="#2a78d6" stroke-width="2.5"/>
+<text x="328" y="395" font-size="11" fill="#52514e">public base model</text>
+<line x1="470" x2="492" y1="391" y2="391" stroke="#eb6834" stroke-width="2.5"/>
+<text x="498" y="395" font-size="11" fill="#52514e">Keyframe (ours)</text>
+</svg>

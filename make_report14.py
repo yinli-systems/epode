@@ -167,7 +167,7 @@ def evals_500m():
     return sorted(rows, key=lambda r: r['tok'])
 
 
-REF = [('SmolLM2-360M', 'HuggingFaceTB__SmolLM2-360M'), ('Qwen3-0.6B-Base', 'Qwen__Qwen3-0.6B-Base'), ('LFM2-350M', 'LiquidAI__LFM2-350M')]
+REF = [('SmolLM2-360M', 'HuggingFaceTB__SmolLM2-360M'), ('Qwen2.5-0.5B', 'Qwen__Qwen2.5-0.5B'), ('LFM2-350M', 'LiquidAI__LFM2-350M')]
 
 
 def chart_500m_scores(D, base):
@@ -183,7 +183,8 @@ def chart_500m_scores(D, base):
         ref_key = {'he': 'humaneval_raw'}.get(key, key)
         refs = []
         for label, k in REF[:2]:
-            v = base.get(k, {}).get(ref_key) if key != 'he' else base.get(k, {}).get('humaneval_raw') or base.get(k, {}).get('humaneval')
+            bk = base.get(k, {})
+            v = bk.get(ref_key) if key != 'he' else max([x for x in (bk.get('humaneval_raw'), bk.get('humaneval_rstrip'), bk.get('humaneval')) if x is not None], default=None)
             if v is not None:
                 refs.append((v, label))
         refs.sort(reverse=True)
@@ -199,26 +200,31 @@ def chart_500m_scores(D, base):
           'Same items, prompts and scoring for every checkpoint and every reference model')
 
 
-def chart_baselines(base, ours):
-    rows = [(v['avg8'], k.split('__')[-1], v.get('params') or 0, False) for k, v in base.items() if v.get('avg8') is not None and (v.get('params') or 0) < 2.0e9]
-    rows += [(v, name, 0, True) for name, v in ours]
+def chart_baselines(base, ours, max_params, fname, title):
+    """avg8 and MMLU bars for every public model at or under max_params total parameters, plus ours; one order (avg8)."""
+    rows = [(v['avg8'], v['mmlu'], k.split('__')[-1], v.get('params') or 0, False) for k, v in base.items()
+            if v.get('avg8') is not None and '@' not in k and 0 < (v.get('params') or 0) <= max_params]
+    rows += [(a8, mm, name, 0, True) for name, a8, mm in ours]
     rows.sort(key=lambda r: -r[0])
-    body, bh, x0, w = [], 19, 250, 560
-    lo, hi = 40, 72
-    X = lambda v: x0 + (v - lo) / (hi - lo) * w
-    for t in range(lo, hi + 1, 5):
-        body.append(f'<line x1="{X(t):.1f}" x2="{X(t):.1f}" y1="70" y2="{70 + len(rows) * bh}" stroke="{GRID}"/>')
-        body.append(f'<text x="{X(t):.1f}" y="{84 + len(rows) * bh}" font-size="11" fill="{MUTED}" text-anchor="middle">{t}</text>')
-    for i, (v, name, params, mine) in enumerate(rows):
-        y = 70 + i * bh
-        col = C2 if mine else C1
-        body.append(f'<rect x="{x0}" y="{y + 3}" width="{X(v) - x0:.1f}" height="{bh - 6}" rx="3" fill="{col}"/>')
-        pl = f'  ({params / 1e9:.2f}B)' if params else ''
-        body.append(f'<text x="{x0 - 8}" y="{y + bh - 5}" font-size="11" fill="{INK}" text-anchor="end" font-weight="{650 if mine else 400}">{esc(name + pl)}</text>')
-        body.append(f'<text x="{X(v) + 5:.1f}" y="{y + bh - 5}" font-size="11" fill="{INK2}">{v:.2f}</text>')
-    legend(body, x0, 104 + len(rows) * bh, [(C1, 'public base model', None), (C2, 'ours', None)])
-    write('baselines_avg8.svg', 900, 125 + len(rows) * bh, body, 'avg8 against public base models under 2B parameters',
-          'All scored by our harness with identical items and prompts; parameter counts in parentheses (total, including embeddings)')
+    body, bh = [], 21
+    cols = [(0, 'avg8', 300, 44, 68), (1, 'MMLU', 650, 20, 58)]
+    for ci, label, x0, lo, hi in cols:
+        w = 250
+        X = lambda v, x0=x0, lo=lo, hi=hi: x0 + (max(v, lo) - lo) / (hi - lo) * w
+        body.append(f'<text x="{x0}" y="70" font-size="13" font-weight="600" fill="{INK}">{label}</text>')
+        for t in range(lo, hi + 1, 4 if label == 'avg8' else 6):
+            body.append(f'<line x1="{X(t):.1f}" x2="{X(t):.1f}" y1="80" y2="{80 + len(rows) * bh}" stroke="{GRID}"/>')
+            body.append(f'<text x="{X(t):.1f}" y="{94 + len(rows) * bh}" font-size="10" fill="{MUTED}" text-anchor="middle">{t}</text>')
+        for i, r in enumerate(rows):
+            v, y, mine = r[ci], 80 + i * bh, r[4]
+            body.append(f'<rect x="{x0}" y="{y + 4}" width="{X(v) - x0:.1f}" height="{bh - 8}" rx="3" fill="{C2 if mine else C1}"/>')
+            body.append(f'<text x="{X(v) + 5:.1f}" y="{y + bh - 6}" font-size="10" fill="{INK2}">{v:.1f}</text>')
+    for i, r in enumerate(rows):
+        pl = f'  ({r[3] / 1e9:.2f}B)' if r[3] else ''
+        body.append(f'<text x="{290}" y="{80 + i * bh + bh - 6}" font-size="11" fill="{INK}" text-anchor="end" font-weight="{650 if r[4] else 400}">{esc(r[2] + pl)}</text>')
+    legend(body, 300, 118 + len(rows) * bh, [(C1, 'public base model', None), (C2, 'Keyframe (ours)', None)])
+    write(fname, 960, 140 + len(rows) * bh, body, title,
+          'Scored by our harness with identical items and prompts; total parameters (incl. embeddings) in parentheses; sorted by avg8')
 
 
 def chart_1b(T, D500):
@@ -254,7 +260,7 @@ def budget_rows(base, ours_scores, extra=()):
     B = json.load(open('reports/data/train_budget.json'))
     rows = []
     for k, m in B['models'].items():
-        if k in base and base[k].get('avg8') is not None:
+        if k in base and base[k].get('avg8') is not None and (base[k].get('params') or 0) <= 1.2e9:
             rows.append((SHORT(k), 6 * m['active'] * m['tokens'], m['tokens'], m['active'], base[k]['avg8'], base[k]['mmlu'], m['moe'], False))
     for name, m in B['ours'].items():
         a8, mm = ours_scores[name]
@@ -314,7 +320,7 @@ def chart_1b_scores(base):
     """1B scores against tokens, with the 500M (v13 pretraining) at the same token counts and Pythia-1B at a matched checkpoint."""
     e1, e5 = evals_1b(), [r for r in evals_500m() if r['stage'] == 'v13']
     py = base.get('EleutherAI__pythia-1b@step14000', {})
-    refs = [('LFM2-1.2B (10T tok)', 'LiquidAI__LFM2-1.2B'), ('granite-3.0-1b-a400m (10T)', 'ibm-granite__granite-3.0-1b-a400m-base'),
+    refs = [('LFM2-1.2B (10T tok)', 'LiquidAI__LFM2-1.2B'), ('MiniCPM5-1B', 'openbmb__MiniCPM5-1B'),
             ('Pythia-1B final (300B)', 'EleutherAI__pythia-1b')]
     specs = [('avg8', 'avg8', (44, 68)), ('mmlu', 'MMLU (5-shot letter)', (20, 58)), ('gsm8k', 'GSM8K', (0, 55)), ('he', 'HumanEval pass@1 (raw prompt)', (0, 25))]
     body, xmax = [], 52
@@ -322,9 +328,8 @@ def chart_1b_scores(base):
         p = Panel(body, 70 + (i % 2) * 470, 95 + (i // 2) * 270, 400, 190, (0, xmax), yr, title=title)
         p.frame(xt=[0, 10, 20, 30, 40, 50])
         for j, (label, k) in enumerate(refs):
-            v = base.get(k, {}).get('humaneval_raw' if key == 'he' else key)
-            if key == 'he' and v is None:
-                v = base.get(k, {}).get('humaneval')
+            bk = base.get(k, {})
+            v = max([x for x in (bk.get('humaneval_raw'), bk.get('humaneval_rstrip'), bk.get('humaneval')) if x is not None], default=None) if key == 'he' else bk.get(key)
             if v is not None and yr[0] <= v <= yr[1]:
                 yy = p.Y(v)
                 body.append(f'<line x1="{p.x}" x2="{p.x + p.w}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="{GRAY}" stroke-width="1.2" stroke-dasharray="{("5 4", "2 3", "8 3")[j]}"/>')
@@ -356,7 +361,16 @@ def main():
     rows = evals_500m()
     v13_end = next(r['avg8'] for r in rows if r['stage'] == 'v13' and r['step'] == 20000)
     final = [r for r in rows if r['stage'] == 'mid2'][-1]['avg8']
-    chart_baselines(base, [('Keyframe 500M, mid 2 (ours)', final), ('Keyframe 500M, pretrain only (ours)', v13_end)])
+    mm_v13 = next(r['mmlu'] for r in rows if r['stage'] == 'v13' and r['step'] == 20000)
+    mm_fin = [r for r in rows if r['stage'] == 'mid2'][-1]['mmlu']
+    chart_baselines(base, [('Keyframe 500M, final (ours)', final, mm_fin), ('Keyframe 500M, pretrain only (ours)', v13_end, mm_v13)],
+                    0.55e9, 'baselines_500m.svg', '500M class: our 500M MoE against public models up to 0.55B parameters')
+    e1 = evals_1b()
+    best = max(e1, key=lambda r: r['avg8']); last = e1[-1]
+    ours1 = [(f'Keyframe 1B, step {best["step"]} (ours)', best['avg8'], best['mmlu'])]
+    if last['step'] != best['step']:
+        ours1.append((f'Keyframe 1B, step {last["step"]} (ours)', last['avg8'], last['mmlu']))
+    chart_baselines(base, ours1, 1.2e9, 'baselines_1b.svg', '1B class: our 1B MoE (in progress) against public models up to 1.2B parameters')
     chart_1b(T, D)
     chart_1b_scores(base)
     mm_end = next(r['mmlu'] for r in rows if r['stage'] == 'v13' and r['step'] == 20000)

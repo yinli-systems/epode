@@ -22,8 +22,8 @@
 <line x1="70" x2="470" y1="285" y2="285" stroke="#bdbcb7" stroke-width="1"/>
 <line x1="70" x2="470" y1="113.0" y2="113.0" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="5 4"/>
 <text x="466" y="109.0" font-size="10" fill="#52514e" text-anchor="end">LFM2-1.2B (10T tok) 65.7</text>
-<line x1="70" x2="470" y1="149.0" y2="149.0" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="2 3"/>
-<text x="466" y="145.0" font-size="10" fill="#52514e" text-anchor="end">granite-3.0-1b-a400m (10T) 61.2</text>
+<line x1="70" x2="470" y1="165.4" y2="165.4" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="2 3"/>
+<text x="466" y="161.4" font-size="10" fill="#52514e" text-anchor="end">MiniCPM5-1B 59.1</text>
 <line x1="70" x2="470" y1="217.8" y2="217.8" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="8 3"/>
 <text x="466" y="213.8" font-size="10" fill="#52514e" text-anchor="end">Pythia-1B final (300B) 52.5</text>
 <path d="M102.3,250.5 L134.5,240.8 L199.0,230.1 L223.2,229.1 L239.4,225.5 L263.6,217.1 L279.7,219.0 L295.8,220.6 L320.0,215.3 L328.1,219.4 L336.2,215.9 L344.2,210.4 L360.4,218.3 L376.5,210.9 L392.6,208.9" fill="none" stroke="#eb6834" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
@@ -68,8 +68,8 @@
 <line x1="540" x2="940" y1="285" y2="285" stroke="#bdbcb7" stroke-width="1"/>
 <line x1="540" x2="940" y1="113.5" y2="113.5" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="5 4"/>
 <text x="936" y="109.5" font-size="10" fill="#52514e" text-anchor="end">LFM2-1.2B (10T tok) 54.3</text>
-<line x1="540" x2="940" y1="250.2" y2="250.2" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="2 3"/>
-<text x="936" y="246.2" font-size="10" fill="#52514e" text-anchor="end">granite-3.0-1b-a400m (10T) 26.9</text>
+<line x1="540" x2="940" y1="113.0" y2="113.0" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="2 3"/>
+<text x="936" y="109.0" font-size="10" fill="#52514e" text-anchor="end">MiniCPM5-1B 54.4</text>
 <line x1="540" x2="940" y1="263.0" y2="263.0" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="8 3"/>
 <text x="936" y="259.0" font-size="10" fill="#52514e" text-anchor="end">Pythia-1B final (300B) 24.4</text>
 <path d="M572.3,256.8 L604.5,266.2 L669.0,264.2 L693.2,259.8 L709.4,254.2 L733.6,259.2 L749.7,252.8 L765.8,261.8 L790.0,250.2 L798.1,256.5 L806.2,251.0 L814.2,250.0 L830.4,252.5 L846.5,257.0 L862.6,252.8" fill="none" stroke="#eb6834" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
@@ -112,8 +112,8 @@
 <line x1="70" x2="470" y1="555" y2="555" stroke="#bdbcb7" stroke-width="1"/>
 <line x1="70" x2="470" y1="377.1" y2="377.1" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="5 4"/>
 <text x="466" y="373.1" font-size="10" fill="#52514e" text-anchor="end">LFM2-1.2B (10T tok) 51.5</text>
-<line x1="70" x2="470" y1="485.0" y2="485.0" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="2 3"/>
-<text x="466" y="481.0" font-size="10" fill="#52514e" text-anchor="end">granite-3.0-1b-a400m (10T) 20.2</text>
+<line x1="70" x2="470" y1="421.1" y2="421.1" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="2 3"/>
+<text x="466" y="417.1" font-size="10" fill="#52514e" text-anchor="end">MiniCPM5-1B 38.8</text>
 <line x1="70" x2="470" y1="551.5" y2="551.5" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="8 3"/>
 <text x="466" y="547.5" font-size="10" fill="#52514e" text-anchor="end">Pythia-1B final (300B) 1.0</text>
 <path d="M102.3,548.1 L134.5,548.1 L199.0,543.8 L223.2,542.9 L239.4,544.6 L263.6,535.1 L279.7,533.4 L295.8,540.3 L320.0,538.6 L328.1,538.6 L336.2,540.3 L344.2,539.5 L360.4,534.3 L376.5,529.1 L392.6,523.9" fill="none" stroke="#eb6834" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
@@ -162,8 +162,6 @@
 <line x1="540" x2="940" y1="555" y2="555" stroke="#bdbcb7" stroke-width="1"/>
 <line x1="540" x2="940" y1="494.7" y2="494.7" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="5 4"/>
 <text x="936" y="490.7" font-size="10" fill="#52514e" text-anchor="end">LFM2-1.2B (10T tok) 7.9</text>
-<line x1="540" x2="940" y1="555.0" y2="555.0" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="2 3"/>
-<text x="936" y="551.0" font-size="10" fill="#52514e" text-anchor="end">granite-3.0-1b-a400m (10T) 0.0</text>
 <line x1="540" x2="940" y1="522.5" y2="522.5" stroke="#9a9994" stroke-width="1.2" stroke-dasharray="8 3"/>
 <text x="936" y="518.5" font-size="10" fill="#52514e" text-anchor="end">Pythia-1B final (300B) 4.3</text>
 <path d="M572.3,531.8 L604.5,513.3 L669.0,508.6 L693.2,494.7 L709.4,499.4 L733.6,476.2 L749.7,494.7 L765.8,466.9 L790.0,485.5 L798.1,480.8 L806.2,480.8 L814.2,476.2 L830.4,485.5 L846.5,480.8 L862.6,476.2" fill="none" stroke="#eb6834" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
