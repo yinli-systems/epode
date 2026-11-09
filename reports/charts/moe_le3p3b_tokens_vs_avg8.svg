@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="660" viewBox="0 0 1080 660" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="1080" height="660" fill="#fcfcfb"/>
+<text x="24" y="32" font-size="19" font-weight="700" fill="#0b0b0b">MoE models up to 3.3B: avg8 vs tokens trained</text>
+<text x="24" y="54" font-size="12.5" fill="#52514e">Keyframe E06 matches the best public MoE in this class (granite-3.1-3b-a800m) with about 89x fewer training tokens</text>
+<text x="24" y="72" font-size="11.5" fill="#7a7974">Same harness, same items for every model. Marker area = active parameters per token.</text>
+<line x1="90" x2="850" y1="506.9" y2="506.9" stroke="#e6e5e1"/>
+<text x="82" y="510.9" font-size="11" fill="#7a7974" text-anchor="end">58</text>
+<line x1="90" x2="850" y1="440.8" y2="440.8" stroke="#e6e5e1"/>
+<text x="82" y="444.8" font-size="11" fill="#7a7974" text-anchor="end">60</text>
+<line x1="90" x2="850" y1="374.6" y2="374.6" stroke="#e6e5e1"/>
+<text x="82" y="378.6" font-size="11" fill="#7a7974" text-anchor="end">62</text>
+<line x1="90" x2="850" y1="308.5" y2="308.5" stroke="#e6e5e1"/>
+<text x="82" y="312.5" font-size="11" fill="#7a7974" text-anchor="end">64</text>
+<line x1="90" x2="850" y1="242.3" y2="242.3" stroke="#e6e5e1"/>
+<text x="82" y="246.3" font-size="11" fill="#7a7974" text-anchor="end">66</text>
+<line x1="90" x2="850" y1="176.2" y2="176.2" stroke="#e6e5e1"/>
+<text x="82" y="180.2" font-size="11" fill="#7a7974" text-anchor="end">68</text>
+<line x1="90" x2="850" y1="110.0" y2="110.0" stroke="#e6e5e1"/>
+<text x="82" y="114.0" font-size="11" fill="#7a7974" text-anchor="end">70</text>
+<line x1="83.8" x2="83.8" y1="110" y2="540" stroke="#e6e5e1"/>
+<text x="83.8" y="558" font-size="11" fill="#7a7974" text-anchor="middle">30B</text>
+<line x1="225.7" x2="225.7" y1="110" y2="540" stroke="#e6e5e1"/>
+<text x="225.7" y="558" font-size="11" fill="#7a7974" text-anchor="middle">100B</text>
+<line x1="355.2" x2="355.2" y1="110" y2="540" stroke="#e6e5e1"/>
+<text x="355.2" y="558" font-size="11" fill="#7a7974" text-anchor="middle">300B</text>
+<line x1="497.1" x2="497.1" y1="110" y2="540" stroke="#e6e5e1"/>
+<text x="497.1" y="558" font-size="11" fill="#7a7974" text-anchor="middle">1T</text>
+<line x1="626.6" x2="626.6" y1="110" y2="540" stroke="#e6e5e1"/>
+<text x="626.6" y="558" font-size="11" fill="#7a7974" text-anchor="middle">3T</text>
+<line x1="768.6" x2="768.6" y1="110" y2="540" stroke="#e6e5e1"/>
+<text x="768.6" y="558" font-size="11" fill="#7a7974" text-anchor="middle">10T</text>
+<line x1="90" x2="850" y1="540" y2="540" stroke="#bdbcb7"/>
+<text x="470.0" y="580" font-size="12" fill="#52514e" text-anchor="middle">tokens trained (log scale)</text>
+<text x="40" y="325.0" font-size="12" fill="#52514e" text-anchor="middle" transform="rotate(-90 40 325.0)">avg8 (8 zero-shot tasks, %)</text>
+<rect x="117.7" y="110" width="138.9" height="430" fill="#eb6834" fill-opacity="0.06"/>
+<text x="187.2" y="126" font-size="10.5" fill="#eb6834" text-anchor="middle" font-weight="600">Keyframe budget: 47-112B tokens</text>
+<line x1="255.1" x2="752.6" y1="149.8" y2="149.8" stroke="#52514e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<line x1="255.1" x2="255.1" y1="144.8" y2="154.8" stroke="#52514e" stroke-width="1.2"/>
+<line x1="752.6" x2="752.6" y1="144.8" y2="154.8" stroke="#52514e" stroke-width="1.2"/>
+<text x="503.8" y="141.8" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="650">89x fewer tokens, +0.20 avg8</text>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#eb6834"/></marker></defs>
+<path d="M240.6,251.8 C264.6,222.8 279.1,222.8 253.1,191.8" fill="none" stroke="#eb6834" stroke-width="2" marker-end="url(#ah)"/>
+<text x="287.1" y="236.8" font-size="11" fill="#eb6834" font-weight="600">mid-training +4.2B tokens: +2.60</text>
+<circle cx="768.6" cy="186.4" r="16.5" fill="#2a78d6" fill-opacity="0.55" stroke="#fcfcfb" stroke-width="2"/>
+<text x="746.6" y="190.4" font-size="11.5" fill="#52514e" font-weight="500" text-anchor="end">granite-3.1-3b-a800m <tspan font-weight="700">67.69</tspan></text>
+<text x="746.6" y="204.4" font-size="10.5" fill="#7a7974" text-anchor="end">0.80B active / 3.3B total, 10T tok</text>
+<circle cx="768.6" cy="401.7" r="12.8" fill="#2a78d6" fill-opacity="0.55" stroke="#fcfcfb" stroke-width="2"/>
+<text x="750.6" y="397.7" font-size="11.5" fill="#52514e" font-weight="500" text-anchor="end">granite-3.0-1b-a400m <tspan font-weight="700">61.18</tspan></text>
+<text x="750.6" y="411.7" font-size="10.5" fill="#7a7974" text-anchor="end">0.40B active / 1.3B total, 10T tok</text>
+<circle cx="768.6" cy="417.3" r="12.8" fill="#2a78d6" fill-opacity="0.55" stroke="#fcfcfb" stroke-width="2"/>
+<text x="750.6" y="431.3" font-size="11.5" fill="#52514e" font-weight="500" text-anchor="end">granite-3.1-1b-a400m <tspan font-weight="700">60.71</tspan></text>
+<text x="750.6" y="445.3" font-size="10.5" fill="#7a7974" text-anchor="end">0.40B active / 1.3B total, 10T tok</text>
+<circle cx="137.2" cy="472.5" r="9.7" fill="#eb6834" fill-opacity="0.92" stroke="#fcfcfb" stroke-width="2"/>
+<text x="153.2" y="476.5" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Keyframe 500M <tspan font-weight="700">59.04</tspan></text>
+<text x="153.2" y="490.5" font-size="10.5" fill="#7a7974" text-anchor="start">0.17B active / 0.5B total, 47B tok</text>
+<circle cx="153.5" cy="335.6" r="11.8" fill="#eb6834" fill-opacity="0.92" stroke="#fcfcfb" stroke-width="2"/>
+<text x="171.5" y="339.6" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Keyframe 1B <tspan font-weight="700">63.18</tspan></text>
+<text x="171.5" y="353.6" font-size="10.5" fill="#7a7974" text-anchor="start">0.31B active / 1.1B total, 54B tok</text>
+<circle cx="234.6" cy="265.8" r="17.0" fill="#eb6834" fill-opacity="0.92" stroke="#fcfcfb" stroke-width="2"/>
+<text x="256.6" y="271.8" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Keyframe E06 (start) <tspan font-weight="700">65.29</tspan></text>
+<text x="256.6" y="285.8" font-size="10.5" fill="#7a7974" text-anchor="start">0.87B active / 3.3B total, 108B tok</text>
+<circle cx="239.1" cy="179.8" r="17.0" fill="#eb6834" fill-opacity="0.92" stroke="#fcfcfb" stroke-width="2"/>
+<text x="265.1" y="181.8" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Keyframe E06 + mid-training <tspan font-weight="700">67.89</tspan></text>
+<text x="265.1" y="195.8" font-size="10.5" fill="#7a7974" text-anchor="start">0.87B active / 3.3B total, 112B tok</text>
+<circle cx="888" cy="120" r="7" fill="#eb6834"/><text x="902" y="124" font-size="12" fill="#0b0b0b" font-weight="650">Keyframe (ours)</text>
+<circle cx="888" cy="146" r="7" fill="#2a78d6" fill-opacity="0.55"/><text x="902" y="150" font-size="12" fill="#52514e">public MoE base model</text>
+<text x="880" y="186" font-size="11.5" fill="#52514e" font-weight="600">active params</text>
+<circle cx="896" cy="212.0" r="10.2" fill="none" stroke="#9a9994" stroke-width="1.5"/>
+<text x="920" y="216.0" font-size="11" fill="#52514e">0.2B</text>
+<circle cx="896" cy="244.5" r="12.8" fill="none" stroke="#9a9994" stroke-width="1.5"/>
+<text x="920" y="248.5" font-size="11" fill="#52514e">0.4B</text>
+<circle cx="896" cy="282.1" r="17.0" fill="none" stroke="#9a9994" stroke-width="1.5"/>
+<text x="920" y="286.1" font-size="11" fill="#52514e">0.87B</text>
+<text x="24" y="626" font-size="10.5" fill="#7a7974">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. E06 + mid-training = weight average of steps 1000 and 2000.</text>
+<text x="24" y="641" font-size="10.5" fill="#7a7974">Tokens: authors' stated budgets; E06 = 107.8B pretraining tokens (round-84 checkpoint) + 4.2B mid-training. EuroMoE-2.6B-A0.6B (avg8 57.26) is left out: no stated token count.</text>
+</svg>
