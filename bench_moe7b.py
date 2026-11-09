@@ -84,6 +84,9 @@ def main():
     if os.environ.get('KF_FUSED_SWIGLU'):
         import moe14
         moe14.install()
+    if os.environ.get('KF_PERF17'):
+        import perf17
+        perf17.install()
     base = json.load(open(a.cfg)); res = dict(env={k: v for k, v in os.environ.items() if k.startswith('KF_')}, micro=a.micro, shapes={})
     for sh in a.shapes.split(','):
         n, ff, k = map(int, sh.split('x'))
