@@ -1,0 +1,34 @@
+{
+ "ckpt": "/opt/e06soup/soup_1000_2000.pt",
+ "model": "keyframe-e06-3.3b-moe",
+ "protocol": "v13",
+ "decoder": "kv",
+ "mc": {
+  "arc_challenge": 46.67,
+  "arc_easy": 73.99,
+  "boolq": 77.58,
+  "ceval": 32.99,
+  "ceval_cf": 32.32,
+  "hellaswag": 68.62,
+  "mmlu": 49.35,
+  "mmlu_cf": 39.5,
+  "openbookqa": 39.6,
+  "piqa": 76.66,
+  "sciq": 95.5,
+  "winogrande": 64.48,
+  "avg8": 67.89
+ },
+ "bpb": {
+  "code_doc": 0.9155,
+  "code_py": 0.4583,
+  "edu_en": 0.764,
+  "math": 0.6341,
+  "math_web": 0.579,
+  "wiki_en": 0.7855,
+  "wiki_zh": 1.3536
+ },
+ "gsm8k": 48.5,
+ "mbpp": 28.0,
+ "humaneval_raw": 31.1,
+ "humaneval_rstrip": 23.78,
+ "seconds": 637

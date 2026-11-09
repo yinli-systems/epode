@@ -1,0 +1,34 @@
+{
+ "ckpt": "runs14/e06mid16x2/model_0001500.pt",
+ "model": "keyframe-e06-3.3b-moe",
+ "protocol": "v13",
+ "decoder": "kv",
+ "mc": {
+  "arc_challenge": 45.56,
+  "arc_easy": 73.44,
+  "boolq": 76.54,
+  "ceval": 33.28,
+  "ceval_cf": 33.51,
+  "hellaswag": 68.74,
+  "mmlu": 48.8,
+  "mmlu_cf": 38.85,
+  "openbookqa": 39.8,
+  "piqa": 76.22,
+  "sciq": 95.1,
+  "winogrande": 62.67,
+  "avg8": 67.26
+ },
+ "bpb": {
+  "code_doc": 0.9211,
+  "code_py": 0.4649,
+  "edu_en": 0.7692,
+  "math": 0.6422,
+  "math_web": 0.5886,
+  "wiki_en": 0.794,
+  "wiki_zh": 1.3737
+ },
+ "gsm8k": 42.0,
+ "mbpp": 30.0,
+ "humaneval_raw": 28.66,
+ "humaneval_rstrip": 23.17,
+ "seconds": 485

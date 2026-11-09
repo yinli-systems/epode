@@ -1,0 +1,34 @@
+{
+ "ckpt": "/opt/e06/final.pt",
+ "model": "keyframe-e06-3.3b-moe",
+ "protocol": "v13",
+ "decoder": "kv",
+ "mc": {
+  "arc_challenge": 46.93,
+  "arc_easy": 76.05,
+  "boolq": 72.29,
+  "ceval": 32.17,
+  "ceval_cf": 33.21,
+  "hellaswag": 58.28,
+  "mmlu": 45.45,
+  "mmlu_cf": 41.05,
+  "openbookqa": 38.2,
+  "piqa": 74.54,
+  "sciq": 95.5,
+  "winogrande": 60.54,
+  "avg8": 65.29
+ },
+ "bpb": {
+  "code_doc": 0.9126,
+  "code_py": 0.4421,
+  "edu_en": 0.7432,
+  "math": 0.609,
+  "math_web": 0.5485,
+  "wiki_en": 0.7449,
+  "wiki_zh": 1.2612
+ },
+ "gsm8k": 43.0,
+ "mbpp": 15.0,
+ "humaneval_raw": 34.76,
+ "humaneval_rstrip": 7.32,
+ "seconds": 376
