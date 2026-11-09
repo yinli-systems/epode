@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 926" width="1120" height="926" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<style>
+ .bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.t3{fill:#8a8984}.grid{stroke:#e6e5e0}.bar{fill:#b9b8b2}
+ .ours{fill:#2a78d6}.ours1{fill:#8db6ea}.hl{fill:#eaf2fc}
+ @media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.t3{fill:#8f8e86}.grid{stroke:#33332f}
+  .bar{fill:#5c5b56}.ours{fill:#3987e5}.ours1{fill:#2b5f9e}.hl{fill:#1f2a38}}
+</style>
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="bar"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fcfcfb" stroke-width="2.2" opacity=".85"/></pattern></defs>
+<rect width="1120" height="926" class="bg"/>
+<text x="24" y="34" font-size="19" font-weight="650" class="t1">Our 1B MoE vs every public model up to 1.4B parameters</text>
+<text x="24" y="56" font-size="12.5" class="t2">Same eval protocol for every model. avg8 = mean of ARC-C, ARC-E, BoolQ, HellaSwag, OBQA, PIQA, SciQ, WinoGrande.</text>
+<text x="24" y="74" font-size="12.5" class="t2">Hatched = post-trained checkpoint (SFT/DPO/RL, per its model card); all others are base models. Sorted by avg8.</text>
+<text x="372" y="108" font-size="11" class="t3" text-anchor="end">params</text>
+<text x="432" y="108" font-size="11" class="t3" text-anchor="end">tokens</text>
+<text x="492" y="108" font-size="12" font-weight="600" class="t1">avg8</text>
+<text x="830" y="108" font-size="12" font-weight="600" class="t1">MMLU (5-shot letter)</text>
+<line x1="492.0" y1="116" x2="492.0" y2="856" class="grid"/><text x="492.0" y="872" font-size="10.5" class="t3" text-anchor="middle">40</text>
+<line x1="542.0" y1="116" x2="542.0" y2="856" class="grid"/><text x="542.0" y="872" font-size="10.5" class="t3" text-anchor="middle">45</text>
+<line x1="592.0" y1="116" x2="592.0" y2="856" class="grid"/><text x="592.0" y="872" font-size="10.5" class="t3" text-anchor="middle">50</text>
+<line x1="642.0" y1="116" x2="642.0" y2="856" class="grid"/><text x="642.0" y="872" font-size="10.5" class="t3" text-anchor="middle">55</text>
+<line x1="692.0" y1="116" x2="692.0" y2="856" class="grid"/><text x="692.0" y="872" font-size="10.5" class="t3" text-anchor="middle">60</text>
+<line x1="742.0" y1="116" x2="742.0" y2="856" class="grid"/><text x="742.0" y="872" font-size="10.5" class="t3" text-anchor="middle">65</text>
+<line x1="792.0" y1="116" x2="792.0" y2="856" class="grid"/><text x="792.0" y="872" font-size="10.5" class="t3" text-anchor="middle">70</text>
+<line x1="830.0" y1="116" x2="830.0" y2="856" class="grid"/><text x="830.0" y="872" font-size="10.5" class="t3" text-anchor="middle">20</text>
+<line x1="903.3" y1="116" x2="903.3" y2="856" class="grid"/><text x="903.3" y="872" font-size="10.5" class="t3" text-anchor="middle">35</text>
+<line x1="976.7" y1="116" x2="976.7" y2="856" class="grid"/><text x="976.7" y="872" font-size="10.5" class="t3" text-anchor="middle">50</text>
+<line x1="1050.0" y1="116" x2="1050.0" y2="856" class="grid"/><text x="1050.0" y="872" font-size="10.5" class="t3" text-anchor="middle">65</text>
+<text x="24" y="137.5" font-size="12.5" font-weight="400" class="t1">LFM2-1.2B  · post-trained</text>
+<text x="372" y="137.5" font-size="11.5" class="t2" text-anchor="end">1.17B</text>
+<text x="432" y="137.5" font-size="11.5" class="t2" text-anchor="end">10T</text>
+<rect x="492" y="123" width="257.3" height="20" rx="4" fill="url(#hatch)"><title>LFM2-1.2B: 65.73</title></rect>
+<text x="754.3" y="137.5" font-size="11.5" font-weight="400" class="t1">65.73</text>
+<rect x="830" y="123" width="167.7" height="20" rx="4" fill="url(#hatch)"><title>LFM2-1.2B: 54.30</title></rect>
+<text x="1002.7" y="137.5" font-size="11.5" font-weight="400" class="t1">54.30</text>
+<text x="24" y="169.5" font-size="12.5" font-weight="400" class="t1">LFM2-700M  · post-trained</text>
+<text x="372" y="169.5" font-size="11.5" class="t2" text-anchor="end">0.74B</text>
+<text x="432" y="169.5" font-size="11.5" class="t2" text-anchor="end">10T</text>
+<rect x="492" y="155" width="232.0" height="20" rx="4" fill="url(#hatch)"><title>LFM2-700M: 63.20</title></rect>
+<text x="729.0" y="169.5" font-size="11.5" font-weight="400" class="t1">63.20</text>
+<rect x="830" y="155" width="154.7" height="20" rx="4" fill="url(#hatch)"><title>LFM2-700M: 51.65</title></rect>
+<text x="989.7" y="169.5" font-size="11.5" font-weight="400" class="t1">51.65</text>
+<rect x="16" y="181" width="1088" height="32" rx="5" class="hl"/>
+<text x="24" y="201.5" font-size="12.5" font-weight="650" class="t1">Ours 1B MoE · after mid-training (final)</text>
+<text x="372" y="201.5" font-size="11.5" class="t2" text-anchor="end">1.12B</text>
+<text x="432" y="201.5" font-size="11.5" class="t2" text-anchor="end">54B</text>
+<rect x="492" y="187" width="231.8" height="20" rx="4" class="ours"><title>Ours 1B MoE · after mid-training (final): 63.18</title></rect>
+<text x="728.8" y="201.5" font-size="11.5" font-weight="650" class="t1">63.18</text>
+<rect x="830" y="187" width="112.7" height="20" rx="4" class="ours"><title>Ours 1B MoE · after mid-training (final): 43.05</title></rect>
+<text x="947.7" y="201.5" font-size="11.5" font-weight="650" class="t1">43.05</text>
+<rect x="16" y="213" width="1088" height="32" rx="5" class="hl"/>
+<text x="24" y="233.5" font-size="12.5" font-weight="650" class="t1">Ours 1B MoE · end of pretraining (step 24000)</text>
+<text x="372" y="233.5" font-size="11.5" class="t2" text-anchor="end">1.12B</text>
+<text x="432" y="233.5" font-size="11.5" class="t2" text-anchor="end">50B</text>
+<rect x="492" y="219" width="216.2" height="20" rx="4" class="ours1"><title>Ours 1B MoE · end of pretraining (step 24000): 61.62</title></rect>
+<text x="713.2" y="233.5" font-size="11.5" font-weight="650" class="t1">61.62</text>
+<rect x="830" y="219" width="103.2" height="20" rx="4" class="ours1"><title>Ours 1B MoE · end of pretraining (step 24000): 41.10</title></rect>
+<text x="938.2" y="233.5" font-size="11.5" font-weight="650" class="t1">41.10</text>
+<text x="24" y="265.5" font-size="12.5" font-weight="400" class="t1">granite-3.0-1b-a400m-base</text>
+<text x="372" y="265.5" font-size="11.5" class="t2" text-anchor="end">1.33B</text>
+<text x="432" y="265.5" font-size="11.5" class="t2" text-anchor="end">10T</text>
+<rect x="492" y="251" width="211.8" height="20" rx="4" class="bar"><title>granite-3.0-1b-a400m-base: 61.18</title></rect>
+<text x="708.8" y="265.5" font-size="11.5" font-weight="400" class="t1">61.18</text>
+<rect x="830" y="251" width="34.0" height="20" rx="4" class="bar"><title>granite-3.0-1b-a400m-base: 26.95</title></rect>
+<text x="869.0" y="265.5" font-size="11.5" font-weight="400" class="t1">26.95</text>
+<text x="24" y="297.5" font-size="12.5" font-weight="400" class="t1">Qwen3.5-0.8B-Base</text>
+<text x="372" y="297.5" font-size="11.5" class="t2" text-anchor="end">0.75B</text>
+<text x="432" y="297.5" font-size="11.5" class="t2" text-anchor="end">—</text>
+<rect x="492" y="283" width="210.9" height="20" rx="4" class="bar"><title>Qwen3.5-0.8B-Base: 61.09</title></rect>
+<text x="707.9" y="297.5" font-size="11.5" font-weight="400" class="t1">61.09</text>
+<rect x="830" y="283" width="155.7" height="20" rx="4" class="bar"><title>Qwen3.5-0.8B-Base: 51.85</title></rect>
+<text x="990.7" y="297.5" font-size="11.5" font-weight="400" class="t1">51.85</text>
+<text x="24" y="329.5" font-size="12.5" font-weight="400" class="t1">AMD-OLMo-1B</text>
+<text x="372" y="329.5" font-size="11.5" class="t2" text-anchor="end">1.18B</text>
+<text x="432" y="329.5" font-size="11.5" class="t2" text-anchor="end">1.3T</text>
+<rect x="492" y="315" width="208.3" height="20" rx="4" class="bar"><title>AMD-OLMo-1B: 60.83</title></rect>
+<text x="705.3" y="329.5" font-size="11.5" font-weight="400" class="t1">60.83</text>
+<rect x="830" y="315" width="28.4" height="20" rx="4" class="bar"><title>AMD-OLMo-1B: 25.80</title></rect>
+<text x="863.4" y="329.5" font-size="11.5" font-weight="400" class="t1">25.80</text>
+<text x="24" y="361.5" font-size="12.5" font-weight="400" class="t1">granite-3.1-1b-a400m-base</text>
+<text x="372" y="361.5" font-size="11.5" class="t2" text-anchor="end">1.33B</text>
+<text x="432" y="361.5" font-size="11.5" class="t2" text-anchor="end">10T</text>
+<rect x="492" y="347" width="207.1" height="20" rx="4" class="bar"><title>granite-3.1-1b-a400m-base: 60.71</title></rect>
+<text x="704.1" y="361.5" font-size="11.5" font-weight="400" class="t1">60.71</text>
+<rect x="830" y="347" width="33.0" height="20" rx="4" class="bar"><title>granite-3.1-1b-a400m-base: 26.75</title></rect>
+<text x="868.0" y="361.5" font-size="11.5" font-weight="400" class="t1">26.75</text>
+<text x="24" y="393.5" font-size="12.5" font-weight="400" class="t1">Qwen3-0.6B-Base</text>
+<text x="372" y="393.5" font-size="11.5" class="t2" text-anchor="end">0.60B</text>
+<text x="432" y="393.5" font-size="11.5" class="t2" text-anchor="end">36T</text>
+<rect x="492" y="379" width="202.4" height="20" rx="4" class="bar"><title>Qwen3-0.6B-Base: 60.24</title></rect>
+<text x="699.4" y="393.5" font-size="11.5" font-weight="400" class="t1">60.24</text>
+<rect x="830" y="379" width="155.7" height="20" rx="4" class="bar"><title>Qwen3-0.6B-Base: 51.85</title></rect>
+<text x="990.7" y="393.5" font-size="11.5" font-weight="400" class="t1">51.85</text>
+<text x="24" y="425.5" font-size="12.5" font-weight="400" class="t1">SmolLM2-360M</text>
+<text x="372" y="425.5" font-size="11.5" class="t2" text-anchor="end">0.36B</text>
+<text x="432" y="425.5" font-size="11.5" class="t2" text-anchor="end">4T</text>
+<rect x="492" y="411" width="199.2" height="20" rx="4" class="bar"><title>SmolLM2-360M: 59.92</title></rect>
+<text x="696.2" y="425.5" font-size="11.5" font-weight="400" class="t1">59.92</text>
+<rect x="830" y="411" width="31.0" height="20" rx="4" class="bar"><title>SmolLM2-360M: 26.35</title></rect>
+<text x="866.0" y="425.5" font-size="11.5" font-weight="400" class="t1">26.35</text>
+<text x="24" y="457.5" font-size="12.5" font-weight="400" class="t1">MiniCPM5-1B  · post-trained</text>
+<text x="372" y="457.5" font-size="11.5" class="t2" text-anchor="end">1.08B</text>
+<text x="432" y="457.5" font-size="11.5" class="t2" text-anchor="end">—</text>
+<rect x="492" y="443" width="191.1" height="20" rx="4" fill="url(#hatch)"><title>MiniCPM5-1B: 59.11</title></rect>
+<text x="688.1" y="457.5" font-size="11.5" font-weight="400" class="t1">59.11</text>
+<rect x="830" y="443" width="168.2" height="20" rx="4" fill="url(#hatch)"><title>MiniCPM5-1B: 54.40</title></rect>
+<text x="1003.2" y="457.5" font-size="11.5" font-weight="400" class="t1">54.40</text>
+<text x="24" y="489.5" font-size="12.5" font-weight="400" class="t1">LFM2-350M  · post-trained</text>
+<text x="372" y="489.5" font-size="11.5" class="t2" text-anchor="end">0.35B</text>
+<text x="432" y="489.5" font-size="11.5" class="t2" text-anchor="end">10T</text>
+<rect x="492" y="475" width="189.8" height="20" rx="4" fill="url(#hatch)"><title>LFM2-350M: 58.98</title></rect>
+<text x="686.8" y="489.5" font-size="11.5" font-weight="400" class="t1">58.98</text>
+<rect x="830" y="475" width="119.3" height="20" rx="4" fill="url(#hatch)"><title>LFM2-350M: 44.40</title></rect>
+<text x="954.3" y="489.5" font-size="11.5" font-weight="400" class="t1">44.40</text>
+<text x="24" y="521.5" font-size="12.5" font-weight="400" class="t1">Hunyuan-0.5B-Pretrain</text>
+<text x="372" y="521.5" font-size="11.5" class="t2" text-anchor="end">0.54B</text>
+<text x="432" y="521.5" font-size="11.5" class="t2" text-anchor="end">—</text>
+<rect x="492" y="507" width="186.6" height="20" rx="4" class="bar"><title>Hunyuan-0.5B-Pretrain: 58.66</title></rect>
+<text x="683.6" y="521.5" font-size="11.5" font-weight="400" class="t1">58.66</text>
+<rect x="830" y="507" width="166.0" height="20" rx="4" class="bar"><title>Hunyuan-0.5B-Pretrain: 53.95</title></rect>
+<text x="1001.0" y="521.5" font-size="11.5" font-weight="400" class="t1">53.95</text>
+<text x="24" y="553.5" font-size="12.5" font-weight="400" class="t1">Qwen2.5-0.5B</text>
+<text x="372" y="553.5" font-size="11.5" class="t2" text-anchor="end">0.49B</text>
+<text x="432" y="553.5" font-size="11.5" class="t2" text-anchor="end">18T</text>
+<rect x="492" y="539" width="173.6" height="20" rx="4" class="bar"><title>Qwen2.5-0.5B: 57.36</title></rect>
+<text x="670.6" y="553.5" font-size="11.5" font-weight="400" class="t1">57.36</text>
+<rect x="830" y="539" width="138.6" height="20" rx="4" class="bar"><title>Qwen2.5-0.5B: 48.35</title></rect>
+<text x="973.6" y="553.5" font-size="11.5" font-weight="400" class="t1">48.35</text>
+<text x="24" y="585.5" font-size="12.5" font-weight="400" class="t1">ERNIE-4.5-0.3B-Base-PT</text>
+<text x="372" y="585.5" font-size="11.5" class="t2" text-anchor="end">0.36B</text>
+<text x="432" y="585.5" font-size="11.5" class="t2" text-anchor="end">—</text>
+<rect x="492" y="571" width="160.1" height="20" rx="4" class="bar"><title>ERNIE-4.5-0.3B-Base-PT: 56.01</title></rect>
+<text x="657.1" y="585.5" font-size="11.5" font-weight="400" class="t1">56.01</text>
+<rect x="830" y="571" width="96.6" height="20" rx="4" class="bar"><title>ERNIE-4.5-0.3B-Base-PT: 39.75</title></rect>
+<text x="931.6" y="585.5" font-size="11.5" font-weight="400" class="t1">39.75</text>
+<text x="24" y="617.5" font-size="12.5" font-weight="400" class="t1">h2o-danube3-500m-base</text>
+<text x="372" y="617.5" font-size="11.5" class="t2" text-anchor="end">0.51B</text>
+<text x="432" y="617.5" font-size="11.5" class="t2" text-anchor="end">4T</text>
+<rect x="492" y="603" width="142.8" height="20" rx="4" class="bar"><title>h2o-danube3-500m-base: 54.28</title></rect>
+<text x="639.8" y="617.5" font-size="11.5" font-weight="400" class="t1">54.28</text>
+<rect x="830" y="603" width="26.6" height="20" rx="4" class="bar"><title>h2o-danube3-500m-base: 25.45</title></rect>
+<text x="861.6" y="617.5" font-size="11.5" font-weight="400" class="t1">25.45</text>
+<text x="24" y="649.5" font-size="12.5" font-weight="400" class="t1">LFM2.5-230M-Base</text>
+<text x="372" y="649.5" font-size="11.5" class="t2" text-anchor="end">0.23B</text>
+<text x="432" y="649.5" font-size="11.5" class="t2" text-anchor="end">28T</text>
+<rect x="492" y="635" width="136.2" height="20" rx="4" class="bar"><title>LFM2.5-230M-Base: 53.62</title></rect>
+<text x="633.2" y="649.5" font-size="11.5" font-weight="400" class="t1">53.62</text>
+<rect x="830" y="635" width="100.0" height="20" rx="4" class="bar"><title>LFM2.5-230M-Base: 40.45</title></rect>
+<text x="935.0" y="649.5" font-size="11.5" font-weight="400" class="t1">40.45</text>
+<text x="24" y="681.5" font-size="12.5" font-weight="400" class="t1">SmolLM2-135M</text>
+<text x="372" y="681.5" font-size="11.5" class="t2" text-anchor="end">0.13B</text>
+<text x="432" y="681.5" font-size="11.5" class="t2" text-anchor="end">2T</text>
+<rect x="492" y="667" width="133.1" height="20" rx="4" class="bar"><title>SmolLM2-135M: 53.31</title></rect>
+<text x="630.1" y="681.5" font-size="11.5" font-weight="400" class="t1">53.31</text>
+<rect x="830" y="667" width="22.0" height="20" rx="4" class="bar"><title>SmolLM2-135M: 24.50</title></rect>
+<text x="857.0" y="681.5" font-size="11.5" font-weight="400" class="t1">24.50</text>
+<text x="24" y="713.5" font-size="12.5" font-weight="400" class="t1">pythia-1b</text>
+<text x="372" y="713.5" font-size="11.5" class="t2" text-anchor="end">1.01B</text>
+<text x="432" y="713.5" font-size="11.5" class="t2" text-anchor="end">300B</text>
+<rect x="492" y="699" width="124.9" height="20" rx="4" class="bar"><title>pythia-1b: 52.49</title></rect>
+<text x="621.9" y="713.5" font-size="11.5" font-weight="400" class="t1">52.49</text>
+<rect x="830" y="699" width="21.5" height="20" rx="4" class="bar"><title>pythia-1b: 24.40</title></rect>
+<text x="856.5" y="713.5" font-size="11.5" font-weight="400" class="t1">24.40</text>
+<text x="24" y="745.5" font-size="12.5" font-weight="400" class="t1">Baguettotron</text>
+<text x="372" y="745.5" font-size="11.5" class="t2" text-anchor="end">0.32B</text>
+<text x="432" y="745.5" font-size="11.5" class="t2" text-anchor="end">200B</text>
+<rect x="492" y="731" width="99.8" height="20" rx="4" class="bar"><title>Baguettotron: 49.98</title></rect>
+<text x="596.8" y="745.5" font-size="11.5" font-weight="400" class="t1">49.98</text>
+<rect x="830" y="731" width="35.0" height="20" rx="4" class="bar"><title>Baguettotron: 27.15</title></rect>
+<text x="870.0" y="745.5" font-size="11.5" font-weight="400" class="t1">27.15</text>
+<text x="24" y="777.5" font-size="12.5" font-weight="400" class="t1">pythia-410m</text>
+<text x="372" y="777.5" font-size="11.5" class="t2" text-anchor="end">0.41B</text>
+<text x="432" y="777.5" font-size="11.5" class="t2" text-anchor="end">300B</text>
+<rect x="492" y="763" width="96.2" height="20" rx="4" class="bar"><title>pythia-410m: 49.62</title></rect>
+<text x="593.2" y="777.5" font-size="11.5" font-weight="400" class="t1">49.62</text>
+<rect x="830" y="763" width="21.3" height="20" rx="4" class="bar"><title>pythia-410m: 24.35</title></rect>
+<text x="856.3" y="777.5" font-size="11.5" font-weight="400" class="t1">24.35</text>
+<text x="24" y="809.5" font-size="12.5" font-weight="400" class="t1">TinyLlama_v1.1</text>
+<text x="372" y="809.5" font-size="11.5" class="t2" text-anchor="end">1.10B</text>
+<text x="432" y="809.5" font-size="11.5" class="t2" text-anchor="end">2T</text>
+<rect x="492" y="795" width="84.1" height="20" rx="4" class="bar"><title>TinyLlama_v1.1: 48.41</title></rect>
+<text x="581.1" y="809.5" font-size="11.5" font-weight="400" class="t1">48.41</text>
+<rect x="830" y="795" width="23.2" height="20" rx="4" class="bar"><title>TinyLlama_v1.1: 24.75</title></rect>
+<text x="858.2" y="809.5" font-size="11.5" font-weight="400" class="t1">24.75</text>
+<text x="24" y="841.5" font-size="12.5" font-weight="400" class="t1">granite-4.0-350m-base</text>
+<text x="372" y="841.5" font-size="11.5" class="t2" text-anchor="end">0.35B</text>
+<text x="432" y="841.5" font-size="11.5" class="t2" text-anchor="end">15T</text>
+<rect x="492" y="827" width="64.1" height="20" rx="4" class="bar"><title>granite-4.0-350m-base: 46.41</title></rect>
+<text x="561.1" y="841.5" font-size="11.5" font-weight="400" class="t1">46.41</text>
+<rect x="830" y="827" width="40.6" height="20" rx="4" class="bar"><title>granite-4.0-350m-base: 28.30</title></rect>
+<text x="875.6" y="841.5" font-size="11.5" font-weight="400" class="t1">28.30</text>
+<text x="24" y="904" font-size="11.5" class="t2">Ours: 1.12B total, 0.31B active per token, about 50B pretraining tokens + 4.2B mid-training. Token counts are as stated by each model's authors; — = not stated.</text>
+</svg>
