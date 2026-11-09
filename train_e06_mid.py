@@ -37,8 +37,20 @@ class Prefetch:
     def __init__(self, reels, micro, eot, depth=4):
         import queue, threading
         self.reels, self.micro, self.eot = reels, micro, eot
-        self.q = queue.Queue(maxsize=depth)
+        self.q = queue.Queue(maxsize=depth); self.halt = threading.Event()
         self.t = threading.Thread(target=self.run, daemon=True); self.t.start()
+
+    def close(self):
+        """Stop and join the producer before interpreter exit: a daemon thread killed inside a torch call aborts the
+        process ('terminate called without an active exception', exit 134 after step 2000 of e06mid16x2)."""
+        import queue
+        self.halt.set()
+        while self.t.is_alive():
+            try:
+                self.q.get(timeout=0.5)               # unblock a producer waiting on a full queue
+            except queue.Empty:
+                pass
+            self.t.join(timeout=0.5)
 
     def run(self):
         try:
@@ -47,7 +59,7 @@ class Prefetch:
             self.q.put(e)
 
     def _run(self):
-        while True:
+        while not self.halt.is_set():
             rr = self.reels.next(self.micro)                # pinned int64 [micro, seq + 1]
             rows = rr[:, :-1].numpy(); b, t = rows.shape
             bounds = []
@@ -190,6 +202,8 @@ def main():
             torch.save(dict(model=model.state_dict(), cfg=meta.get('cfg'), rope=meta.get('rope'), step=step, mode='mid',
                             om=om.state_dict(), oa=oa.state_dict(), reels=reels.state()), f'{a.out}/step_{step:07d}.pt.tmp')
             os.replace(f'{a.out}/step_{step:07d}.pt.tmp', f'{a.out}/step_{step:07d}.pt')
+    if pre:
+        pre.close()
     emit(dict(event='done', step=step))
 
 
