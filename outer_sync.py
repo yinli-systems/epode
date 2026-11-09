@@ -29,9 +29,13 @@ class OuterSync:
         os.makedirs(state_dir, exist_ok=True)
         s.np_ = sum(t.numel() for t in s.p); s.state_dir = state_dir; s.saver = None
         s.save_every = int(os.environ.get('KF_OUTER_SAVE', '500'))
-        if step:
+        if step and os.path.exists(s.state_path(step)):
             st = torch.load(s.state_path(step), map_location='cpu'); s.theta, s.m, s.round = st['theta'], st['m'], st['round']
         else:
+            # no outer state for this step (a new phase starting off a sync boundary, e.g. decay at step 19200 in a fresh
+            # exchange dir): start a new outer loop from worker 0's current weights, as at step 0
+            if step:
+                emit(dict(event='outer_fresh_start', step=step))
             s.theta, s.m, s.round = s.flat(), torch.zeros(s.np_), 0
             s.share_start()
 
@@ -64,8 +68,12 @@ class OuterSync:
             if time.time() - t0 > s.timeout:
                 raise TimeoutError('DiLoCo start weights did not arrive')
             time.sleep(1)
-        start = np.fromfile(path, dtype=np.float32)
-        if hashlib.sha256(start.tobytes()).hexdigest() != open(mark).read().strip():
+        for attempt in range(30):         # /workspace is eventually consistent: full size can appear before the bytes do
+            start = np.fromfile(path, dtype=np.float32)
+            if hashlib.sha256(start.tobytes()).hexdigest() == open(mark).read().strip():
+                break
+            time.sleep(10)
+        else:
             raise RuntimeError('DiLoCo start weights failed their hash check')
         s.theta = torch.from_numpy(start); s.load(s.theta)
 

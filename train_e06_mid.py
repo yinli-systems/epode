@@ -4,6 +4,7 @@
 Same loop as train_text13.py (NorMuon trunk, bf16 shadow weights, FA4, fused CE, router-bias balancing, optional DiLoCo),
 with what E06 needs: its own loader (restores the RoPE metadata), EOT 100257 with the backend's document masks,
 uint32 reels from retok14_cl100k.py, and the untied head trained by AdamW beside the embedding.
+Env KF_E06_FP8=dense,moe turns on the model's FP8 compute path; KF_E06_TIME=1 logs a per-phase step breakdown.
 E06 final.pt is already an SFT checkpoint, so the defaults are conservative: peak 3e-4, short warmup, linear decay to 0.
 usage: train_e06_mid.py --init /opt/e06/final.pt --reels /opt/data14/reels_cl --mix "a=.1,..." --steps 2000 --out runs14/e06mid
 """
@@ -25,6 +26,45 @@ kf12_reels.DTYPE, kf12_reels.EXT = np.uint32, 'u32'
 def clients():
     q = subprocess.run(['nvidia-smi', '--query-compute-apps=pid', '--format=csv,noheader'], capture_output=True, text=True, timeout=20, check=True)
     return {int(x) for x in q.stdout.split()} - {os.getpid()}
+
+
+class Prefetch:
+    """Background producer of training micro-batches. The CPU work per micro-batch (reel reads into pinned memory and
+    the document-boundary offsets FA4 needs) runs here, ahead of the GPU; the training loop only issues non-blocking
+    copies. Without it, backend.masks_from_cpu's synchronous torch.tensor(..., device='cuda') waits for all queued GPU
+    work every micro-batch and the 2.6 s/step of CPU work cannot overlap with compute.
+    The reels state saved in a checkpoint is up to `depth` micro-batches ahead of what was trained (a resume skips them)."""
+    def __init__(self, reels, micro, eot, depth=4):
+        import queue, threading
+        self.reels, self.micro, self.eot = reels, micro, eot
+        self.q = queue.Queue(maxsize=depth)
+        self.t = threading.Thread(target=self.run, daemon=True); self.t.start()
+
+    def run(self):
+        try:
+            self._run()
+        except BaseException as e:                          # hand the error to the training loop instead of hanging it
+            self.q.put(e)
+
+    def _run(self):
+        while True:
+            rr = self.reels.next(self.micro)                # pinned int64 [micro, seq + 1]
+            rows = rr[:, :-1].numpy(); b, t = rows.shape
+            bounds = []
+            for i in range(b):
+                st = np.unique(np.concatenate(([0], np.flatnonzero(rows[i] == self.eot), [t])))
+                bounds.extend((i * t + st[:-1]).tolist())
+            bounds.append(b * t)
+            off = np.asarray(bounds, dtype=np.int32)
+            self.q.put((rr, torch.from_numpy(off).pin_memory(), int(np.diff(off).max())))
+
+    def get(self, c):
+        item = self.q.get()
+        if isinstance(item, BaseException):
+            raise RuntimeError('data prefetch thread failed') from item
+        rr, off, max_seq = item
+        cu = off.cuda(non_blocking=True)
+        return rr, (backend.VarlenMask(cu, max_seq, c.window), backend.VarlenMask(cu, max_seq, 0))
 
 
 def keep_present(root, mix):
@@ -54,6 +94,9 @@ def main():
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     torch.backends.cuda.matmul.allow_tf32 = True; torch._dynamo.config.recompile_limit = 64
     K.EOT = EOT
+    for part in filter(None, os.environ.get('KF_E06_FP8', '').split(',')):    # 'dense', 'moe': FP8 rowwise e4m3 compute
+        K.FP8[part] = True                                                  # (fwd + input grads; weight grads bf16)
+    timing = os.environ.get('KF_E06_TIME') == '1'                           # per-phase step breakdown in the log
     backend.configure_performance(True); backend.enable_fa4()
     K.newton_schulz = torch.compile(K.newton_schulz, dynamic=True)
     model, c, meta = load_model(a.init, 4096)
@@ -76,6 +119,7 @@ def main():
     mix = keep_present(a.reels, a.mix)
     reels = MixedReels(a.reels, mix, c.seq, a.seed + 100003 * a.worker_id)
     step = 0
+    pre = None
     if ck:
         sd = torch.load(ck[-1], map_location='cpu', weights_only=False, mmap=True)
         model.load_state_dict(sd['model']); om.load_state_dict(sd['om']); oa.load_state_dict(sd['oa']); reels.load_state(sd['reels']); step = sd['step']
@@ -88,22 +132,46 @@ def main():
               params=sum(p.numel() for p in model.parameters()), pool=reels.tokens))
     outer = OuterSync(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every, step=step, emit=emit) if a.outer_every else None
     t0, seen = time.time(), 0
+    if os.environ.get('KF_E06_PREFETCH', '1') == '1':
+        pre = Prefetch(reels, a.micro, EOT)
     while step < (a.stop_step or a.steps):
         f = lr_factor(step, a.steps, a.warmup, 'wsd', 0, a.steps - a.warmup)
         for g, b in zip(groups, base):
             g['lr'] = b * f
-        total = torch.zeros((), device='cuda')
+        total = torch.zeros((), device='cuda'); td = 0.0
+        if timing:
+            torch.cuda.synchronize(); tp0 = time.time()
         with shadow.on(train=True):
             for _ in range(a.accum):
-                rr = reels.next(a.micro)
-                x, y = rr[:, :-1].cuda(non_blocking=True), rr[:, 1:].cuda(non_blocking=True)
+                t_ = time.time()
+                if pre:
+                    rr, mk = pre.get(c)
+                    g = rr.cuda(non_blocking=True)           # one contiguous pinned copy, then slice on the GPU
+                    x, y = g[:, :-1].contiguous(), g[:, 1:].contiguous()
+                else:
+                    rr = reels.next(a.micro)
+                    x, y = rr[:, :-1].cuda(non_blocking=True), rr[:, 1:].cuda(non_blocking=True)
+                    mk = backend.masks_from_cpu(rr[:, :-1].numpy(), c)
+                td += time.time() - t_
                 with torch.autocast('cuda', dtype=torch.bfloat16):
-                    loss, aux = model(x, y, backend.masks_from_cpu(rr[:, :-1].numpy(), c))
+                    loss, aux = model(x, y, mk)
                 (loss / a.accum + aux / a.accum).backward()
                 total += loss.detach() / a.accum
+        if timing:
+            torch.cuda.synchronize(); tp1 = time.time()
         gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        om.step(); oa.step(); backend.clear_head_cache()
+        if timing:
+            torch.cuda.synchronize(); tp2 = time.time()
+        om.step()
+        if timing:
+            torch.cuda.synchronize(); tp3 = time.time()
+        oa.step(); backend.clear_head_cache()
         om.zero_grad(set_to_none=True); oa.zero_grad(set_to_none=True)
+        if timing:
+            torch.cuda.synchronize(); tp4 = time.time()
+            if step % 10 == 9:
+                emit(dict(step=step + 1, timing=dict(fwd_bwd=round(tp1 - tp0, 3), data_cpu=round(td, 3), clip=round(tp2 - tp1, 3),
+                                                      muon=round(tp3 - tp2, 3), adamw=round(tp4 - tp3, 3))))
         with torch.no_grad():
             loads = torch.stack([m.load for m in moes])
             for m in moes:
