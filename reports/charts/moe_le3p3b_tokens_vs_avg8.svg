@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="660" viewBox="0 0 1080 660" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
 <rect width="1080" height="660" fill="#fcfcfb"/>
 <text x="24" y="32" font-size="19" font-weight="700" fill="#0b0b0b">MoE models up to 3.3B: avg8 vs tokens trained</text>
-<text x="24" y="54" font-size="12.5" fill="#52514e">Keyframe E06 matches the best public MoE in this class (granite-3.1-3b-a800m) with about 89x fewer training tokens</text>
+<text x="24" y="54" font-size="12.5" fill="#52514e">Epode Canto matches the best public MoE in this class (granite-3.1-3b-a800m) with about 89x fewer training tokens</text>
 <text x="24" y="72" font-size="11.5" fill="#7a7974">Same harness, same items for every model. Marker area = active parameters per token.</text>
 <line x1="90" x2="850" y1="506.9" y2="506.9" stroke="#e6e5e1"/>
 <text x="82" y="510.9" font-size="11" fill="#7a7974" text-anchor="end">58</text>
@@ -33,7 +33,7 @@
 <text x="470.0" y="580" font-size="12" fill="#52514e" text-anchor="middle">tokens trained (log scale)</text>
 <text x="40" y="325.0" font-size="12" fill="#52514e" text-anchor="middle" transform="rotate(-90 40 325.0)">avg8 (8 zero-shot tasks, %)</text>
 <rect x="117.7" y="110" width="138.9" height="430" fill="#eb6834" fill-opacity="0.06"/>
-<text x="187.2" y="126" font-size="10.5" fill="#eb6834" text-anchor="middle" font-weight="600">Keyframe budget: 47-112B tokens</text>
+<text x="187.2" y="126" font-size="10.5" fill="#eb6834" text-anchor="middle" font-weight="600">Epode budget: 47-112B tokens</text>
 <line x1="255.1" x2="752.6" y1="149.8" y2="149.8" stroke="#52514e" stroke-width="1.2" stroke-dasharray="4 3"/>
 <line x1="255.1" x2="255.1" y1="144.8" y2="154.8" stroke="#52514e" stroke-width="1.2"/>
 <line x1="752.6" x2="752.6" y1="144.8" y2="154.8" stroke="#52514e" stroke-width="1.2"/>
@@ -51,18 +51,18 @@
 <text x="750.6" y="431.3" font-size="11.5" fill="#52514e" font-weight="500" text-anchor="end">granite-3.1-1b-a400m <tspan font-weight="700">60.71</tspan></text>
 <text x="750.6" y="445.3" font-size="10.5" fill="#7a7974" text-anchor="end">0.40B active / 1.3B total, 10T tok</text>
 <circle cx="137.2" cy="472.5" r="9.7" fill="#eb6834" fill-opacity="0.92" stroke="#fcfcfb" stroke-width="2"/>
-<text x="153.2" y="476.5" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Keyframe 500M <tspan font-weight="700">59.04</tspan></text>
+<text x="153.2" y="476.5" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Epode Note 0.5B <tspan font-weight="700">59.04</tspan></text>
 <text x="153.2" y="490.5" font-size="10.5" fill="#7a7974" text-anchor="start">0.17B active / 0.5B total, 47B tok</text>
 <circle cx="153.5" cy="335.6" r="11.8" fill="#eb6834" fill-opacity="0.92" stroke="#fcfcfb" stroke-width="2"/>
-<text x="171.5" y="339.6" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Keyframe 1B <tspan font-weight="700">63.18</tspan></text>
+<text x="171.5" y="339.6" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Epode Verse 1B <tspan font-weight="700">63.18</tspan></text>
 <text x="171.5" y="353.6" font-size="10.5" fill="#7a7974" text-anchor="start">0.31B active / 1.1B total, 54B tok</text>
 <circle cx="234.6" cy="265.8" r="17.0" fill="#eb6834" fill-opacity="0.92" stroke="#fcfcfb" stroke-width="2"/>
-<text x="256.6" y="271.8" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Keyframe E06 (start) <tspan font-weight="700">65.29</tspan></text>
+<text x="256.6" y="271.8" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Canto before mid-training <tspan font-weight="700">65.29</tspan></text>
 <text x="256.6" y="285.8" font-size="10.5" fill="#7a7974" text-anchor="start">0.87B active / 3.3B total, 108B tok</text>
 <circle cx="239.1" cy="179.8" r="17.0" fill="#eb6834" fill-opacity="0.92" stroke="#fcfcfb" stroke-width="2"/>
-<text x="265.1" y="181.8" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Keyframe E06 + mid-training <tspan font-weight="700">67.89</tspan></text>
+<text x="265.1" y="181.8" font-size="12.5" fill="#0b0b0b" font-weight="700" text-anchor="start">Epode Canto 3.3B <tspan font-weight="700">67.89</tspan></text>
 <text x="265.1" y="195.8" font-size="10.5" fill="#7a7974" text-anchor="start">0.87B active / 3.3B total, 112B tok</text>
-<circle cx="888" cy="120" r="7" fill="#eb6834"/><text x="902" y="124" font-size="12" fill="#0b0b0b" font-weight="650">Keyframe (ours)</text>
+<circle cx="888" cy="120" r="7" fill="#eb6834"/><text x="902" y="124" font-size="12" fill="#0b0b0b" font-weight="650">Epode (ours)</text>
 <circle cx="888" cy="146" r="7" fill="#2a78d6" fill-opacity="0.55"/><text x="902" y="150" font-size="12" fill="#52514e">public MoE base model</text>
 <text x="880" y="186" font-size="11.5" fill="#52514e" font-weight="600">active params</text>
 <circle cx="896" cy="212.0" r="10.2" fill="none" stroke="#9a9994" stroke-width="1.5"/>
@@ -71,6 +71,6 @@
 <text x="920" y="248.5" font-size="11" fill="#52514e">0.4B</text>
 <circle cx="896" cy="282.1" r="17.0" fill="none" stroke="#9a9994" stroke-width="1.5"/>
 <text x="920" y="286.1" font-size="11" fill="#52514e">0.87B</text>
-<text x="24" y="626" font-size="10.5" fill="#7a7974">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. E06 (start) = the released E06 checkpoint, which had a short SFT stage; E06 + mid-training = weight average of steps 1000 and 2000.</text>
-<text x="24" y="641" font-size="10.5" fill="#7a7974">Tokens: authors' stated budgets; E06 = 107.8B pretraining tokens (round-84 checkpoint) + 4.2B mid-training. EuroMoE-2.6B-A0.6B (avg8 57.26) is left out: no stated token count.</text>
+<text x="24" y="626" font-size="10.5" fill="#7a7974">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. Canto before mid-training = the released E06 checkpoint, which had a short SFT stage; Epode Canto = weight average of steps 1000 and 2000.</text>
+<text x="24" y="641" font-size="10.5" fill="#7a7974">Tokens: authors' stated budgets; Epode Canto = 107.8B pretraining tokens (round-84 checkpoint) + 4.2B mid-training. EuroMoE-2.6B-A0.6B (avg8 57.26) is left out: no stated token count.</text>
 </svg>

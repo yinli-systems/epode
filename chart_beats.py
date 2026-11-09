@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Larger public base models that a Keyframe model outscores on avg8.
+"""Larger public base models that an Epode model outscores on avg8.
 
 Only models with MORE total parameters than ours and a LOWER avg8 are shown (final released checkpoints only, no
 intermediate training checkpoints). x = total parameters (log), y = avg8 from our harness on identical items
@@ -19,8 +19,8 @@ POOL = [(k.split('__')[1].replace('-Base', '').replace('-base', '').replace('-Pr
 POOL += [('Llama-3.2-1B', 1.236e9, 61.6, 9e12)]
 EXTRA_TOK = {'granite-3.0-1b-a400m': 10e12, 'granite-3.1-1b-a400m': 10e12}
 
-OURS = {'500m': ('Keyframe 500M', 0.491e9, 0.169e9, 47.2e9, 59.04),
-        '1b': ('Keyframe 1B', 1.1e9, 0.311e9, 54.2e9, 63.18)}
+OURS = {'500m': ('Epode Note 0.5B', 0.491e9, 0.169e9, 47.2e9, 59.04),
+        '1b': ('Epode Verse 1B', 1.1e9, 0.311e9, 54.2e9, 63.18)}
 
 
 def tok(t):

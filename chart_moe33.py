@@ -21,10 +21,10 @@ PTS = [
     ('granite-3.1-3b-a800m', 10e12, 0.80e9, 3.30e9, B['ibm-granite__granite-3.1-3b-a800m-base']['avg8'], False),
     ('granite-3.0-1b-a400m', 10e12, 0.40e9, 1.33e9, B['ibm-granite__granite-3.0-1b-a400m-base']['avg8'], False),
     ('granite-3.1-1b-a400m', 10e12, 0.40e9, 1.33e9, B['ibm-granite__granite-3.1-1b-a400m-base']['avg8'], False),
-    ('Keyframe 500M', 47.2e9, 0.169e9, 0.49e9, 59.04, True),
-    ('Keyframe 1B', 54.2e9, 0.311e9, 1.1e9, 63.18, True),
-    ('Keyframe E06 (start)', E06_PRE, 0.87e9, 3.30e9, BASE, True),
-    ('Keyframe E06 + mid-training', E06_PRE + MID, 0.87e9, 3.30e9, SOUP, True),
+    ('Epode Note 0.5B', 47.2e9, 0.169e9, 0.49e9, 59.04, True),
+    ('Epode Verse 1B', 54.2e9, 0.311e9, 1.1e9, 63.18, True),
+    ('Canto before mid-training', E06_PRE, 0.87e9, 3.30e9, BASE, True),
+    ('Epode Canto 3.3B', E06_PRE + MID, 0.87e9, 3.30e9, SOUP, True),
 ]
 
 W, H = 1080, 660
@@ -37,7 +37,7 @@ R = lambda act: 4 + 13 * math.sqrt(act / 0.87e9)          # marker area proporti
 s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {FONT}>',
      f'<rect width="{W}" height="{H}" fill="{SURF}"/>',
      f'<text x="24" y="32" font-size="19" font-weight="700" fill="{INK}">MoE models up to 3.3B: avg8 vs tokens trained</text>',
-     f'<text x="24" y="54" font-size="12.5" fill="{INK2}">Keyframe E06 matches the best public MoE in this class (granite-3.1-3b-a800m) '
+     f'<text x="24" y="54" font-size="12.5" fill="{INK2}">Epode Canto matches the best public MoE in this class (granite-3.1-3b-a800m) '
      f'with about {10e12 / (E06_PRE + MID):.0f}x fewer training tokens</text>',
      f'<text x="24" y="72" font-size="11.5" fill="{MUTED}">Same harness, same items for every model. Marker area = active parameters per token.</text>']
 a = s.append
@@ -55,7 +55,7 @@ a(f'<text x="{px - 50}" y="{py + ph / 2}" font-size="12" fill="{INK2}" text-anch
 
 # shaded "our token budget" band
 a(f'<rect x="{X(4e10):.1f}" y="{py}" width="{X(1.3e11) - X(4e10):.1f}" height="{ph}" fill="{C2}" fill-opacity="0.06"/>')
-a(f'<text x="{(X(4e10) + X(1.3e11)) / 2:.1f}" y="{py + 16}" font-size="10.5" fill="{C2}" text-anchor="middle" font-weight="600">Keyframe budget: 47-112B tokens</text>')
+a(f'<text x="{(X(4e10) + X(1.3e11)) / 2:.1f}" y="{py + 16}" font-size="10.5" fill="{C2}" text-anchor="middle" font-weight="600">Epode budget: 47-112B tokens</text>')
 
 # gap annotation: E06 final vs granite-3.1-3b at 10T
 g = PTS[0]; e = PTS[-1]
@@ -77,8 +77,8 @@ a(f'<text x="{x1 + 48:.1f}" y="{(y0 + y1) / 2 + 14:.1f}" font-size="11" fill="{C
 # markers: public first, ours on top
 LAB = {  # dx, dy, anchor
     'granite-3.1-3b-a800m': (-22, 4, 'end'), 'granite-3.0-1b-a400m': (-18, -4, 'end'), 'granite-3.1-1b-a400m': (-18, 14, 'end'),
-    'Keyframe 500M': (16, 4, 'start'), 'Keyframe 1B': (18, 4, 'start'),
-    'Keyframe E06 (start)': (22, 6, 'start'), 'Keyframe E06 + mid-training': (26, 2, 'start')}
+    'Epode Note 0.5B': (16, 4, 'start'), 'Epode Verse 1B': (18, 4, 'start'),
+    'Canto before mid-training': (22, 6, 'start'), 'Epode Canto 3.3B': (26, 2, 'start')}
 for name, tok, act, tot, v, mine in sorted(PTS, key=lambda p: p[5]):
     cx, cy, r = X(tok), Y(v), R(act)
     if mine:
@@ -96,7 +96,7 @@ for name, tok, act, tot, v, mine in sorted(PTS, key=lambda p: p[5]):
 
 # legend (right column)
 lx, ly = px + pw + 30, py + 10
-a(f'<circle cx="{lx + 8}" cy="{ly}" r="7" fill="{C2}"/><text x="{lx + 22}" y="{ly + 4}" font-size="12" fill="{INK}" font-weight="650">Keyframe (ours)</text>')
+a(f'<circle cx="{lx + 8}" cy="{ly}" r="7" fill="{C2}"/><text x="{lx + 22}" y="{ly + 4}" font-size="12" fill="{INK}" font-weight="650">Epode (ours)</text>')
 a(f'<circle cx="{lx + 8}" cy="{ly + 26}" r="7" fill="{C1}" fill-opacity="0.55"/><text x="{lx + 22}" y="{ly + 30}" font-size="12" fill="{INK2}">public MoE base model</text>')
 a(f'<text x="{lx}" y="{ly + 66}" font-size="11.5" fill="{INK2}" font-weight="600">active params</text>')
 yy = ly + 92
@@ -107,8 +107,8 @@ for act in (0.2e9, 0.4e9, 0.87e9):
     yy += 2 * r + 12
 
 a(f'<text x="24" y="{H - 34}" font-size="10.5" fill="{MUTED}">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. '
-  f'E06 (start) = the released E06 checkpoint, which had a short SFT stage; E06 + mid-training = weight average of steps 1000 and 2000.</text>')
-a(f'<text x="24" y="{H - 19}" font-size="10.5" fill="{MUTED}">Tokens: authors\' stated budgets; E06 = 107.8B pretraining tokens (round-84 checkpoint) + 4.2B mid-training. '
+  f'Canto before mid-training = the released E06 checkpoint, which had a short SFT stage; Epode Canto = weight average of steps 1000 and 2000.</text>')
+a(f'<text x="24" y="{H - 19}" font-size="10.5" fill="{MUTED}">Tokens: authors\' stated budgets; Epode Canto = 107.8B pretraining tokens (round-84 checkpoint) + 4.2B mid-training. '
   f'EuroMoE-2.6B-A0.6B (avg8 57.26) is left out: no stated token count.</text>')
 a('</svg>')
 open('reports/charts/moe_le3p3b_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
