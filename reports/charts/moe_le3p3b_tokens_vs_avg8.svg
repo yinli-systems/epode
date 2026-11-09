@@ -71,6 +71,6 @@
 <text x="920" y="248.5" font-size="11" fill="#52514e">0.4B</text>
 <circle cx="896" cy="282.1" r="17.0" fill="none" stroke="#9a9994" stroke-width="1.5"/>
 <text x="920" y="286.1" font-size="11" fill="#52514e">0.87B</text>
-<text x="24" y="626" font-size="10.5" fill="#7a7974">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. E06 + mid-training = weight average of steps 1000 and 2000.</text>
+<text x="24" y="626" font-size="10.5" fill="#7a7974">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. E06 (start) = the released E06 checkpoint, which had a short SFT stage; E06 + mid-training = weight average of steps 1000 and 2000.</text>
 <text x="24" y="641" font-size="10.5" fill="#7a7974">Tokens: authors' stated budgets; E06 = 107.8B pretraining tokens (round-84 checkpoint) + 4.2B mid-training. EuroMoE-2.6B-A0.6B (avg8 57.26) is left out: no stated token count.</text>
 </svg>

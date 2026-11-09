@@ -7,6 +7,7 @@ y = avg8 from our harness on identical items (reports/data/baselines14.json), or
 same item set) for models we have not re-run. Token counts are the authors' stated pretraining budgets.
 The gray step line is the public frontier: the best avg8 any public model reached at or below that compute.
 Left out: models with no stated token count (Qwen3.5-0.8B/2B, MiniCPM5-1B, Hunyuan-0.5B, ERNIE-4.5-0.3B, EuroMoE-2.6B),
+LFM2-350M/700M/1.2B (released only post-trained with SFT + DPO, not base models),
 and Falcon3-1B/3B, which were pruned and distilled from Falcon3-7B so their own token count understates their compute.
 Output: reports/charts/le3b_compute_vs_avg8.svg
 usage: chart_le3b_compute.py
@@ -20,10 +21,11 @@ SOUP = json.load(open('reports/e06_mid16_eval/soup_1000_2000.json'))['mc']['avg8
 START = json.load(open('reports/e06_mid16_eval/baseline.json'))['mc']['avg8']
 
 # public models: (short name, active params, tokens, avg8)
+POST_TRAINED = {'LiquidAI__LFM2-350M', 'LiquidAI__LFM2-700M', 'LiquidAI__LFM2-1.2B'}   # released only as SFT+DPO checkpoints
 PUB = []
 for k, m in T.items():
     v = B.get(k, {})
-    if v.get('avg8') is not None and (v.get('params') or 0) <= 3.5e9:
+    if k not in POST_TRAINED and v.get('avg8') is not None and (v.get('params') or 0) <= 3.5e9:
         PUB.append((k.split('__')[1].replace('-Base', '').replace('-base', '').replace('-Pretrain', ''), m['active'], m['tokens'], v['avg8']))
 PUB.append(('granite-3.1-3b-a800m', 0.80e9, 10e12, B['ibm-granite__granite-3.1-3b-a800m-base']['avg8']))
 # unibench-only models (avg8 from keyframe-dailies UNIBENCH.md; tokens from each model card)
@@ -38,7 +40,7 @@ OURS = [('Keyframe 500M', 0.169e9, 47.2e9, 59.04), ('Keyframe 1B', 0.311e9, 54.2
 E06_START = (0.87e9, 107.8e9, START)
 C = lambda act, tok: 6 * act * tok
 
-W, H = 1100, 700
+W, H = 1100, 716
 px, py, pw, ph = 96, 118, 800, 470
 xr, yr = (19.2, 23.75), (45, 75)
 X = lambda c: px + (math.log10(c) - xr[0]) / (xr[1] - xr[0]) * pw
@@ -122,10 +124,12 @@ a(f'<circle cx="{lx + 6}" cy="{ly}" r="8" fill="{C2}"/><text x="{lx + 22}" y="{l
 a(f'<circle cx="{lx + 6}" cy="{ly + 24}" r="4.5" fill="{C1}" fill-opacity="0.45"/><text x="{lx + 22}" y="{ly + 28}" font-size="12" fill="{INK2}">public base models ({len(PUB)})</text>')
 a(f'<circle cx="{lx + 6}" cy="{ly + 46}" r="6" fill="none" stroke="{C2}" stroke-width="1.4"/><text x="{lx + 22}" y="{ly + 50}" font-size="11.5" fill="{INK2}">cheapest public model with the same score</text>')
 
-a(f'<text x="28" y="{H - 38}" font-size="10.5" fill="{MUTED}">avg8 = HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. Token counts as stated by the authors; '
+a(f'<text x="28" y="{H - 54}" font-size="10.5" fill="{MUTED}">avg8 = HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. Token counts as stated by the authors; '
   f'Keyframe E06 = 107.8B pretraining + 4.2B mid-training tokens.</text>')
-a(f'<text x="28" y="{H - 22}" font-size="10.5" fill="{MUTED}">Left out: models with no stated token count (Qwen3.5-0.8B/2B, MiniCPM5-1B, Hunyuan-0.5B, ERNIE-4.5-0.3B, EuroMoE-2.6B) '
+a(f'<text x="28" y="{H - 38}" font-size="10.5" fill="{MUTED}">Left out: models with no stated token count (Qwen3.5-0.8B/2B, MiniCPM5-1B, Hunyuan-0.5B, ERNIE-4.5-0.3B, EuroMoE-2.6B) '
   f'and Falcon3-1B/3B (distilled from a 7B teacher).</text>')
+a(f'<text x="28" y="{H - 22}" font-size="10.5" fill="{MUTED}">Also left out: LFM2-350M/700M/1.2B, released only as post-trained (SFT + DPO) checkpoints. '
+  f'Keyframe E06 starts from its released checkpoint, which had a short SFT stage.</text>')
 a('</svg>')
 open('reports/charts/le3b_compute_vs_avg8.svg', 'w').write('\n'.join(s))
 for (n, act, tok, v), r in zip(OURS, ratios):

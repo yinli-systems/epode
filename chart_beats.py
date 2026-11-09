@@ -14,7 +14,8 @@ from make_report14 import C1, C2, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT
 B = json.load(open('reports/data/baselines14.json'))
 T = json.load(open('reports/data/train_budget.json'))['models']
 POOL = [(k.split('__')[1].replace('-Base', '').replace('-base', '').replace('-Pretrain', '').replace('_v1.1', ' v1.1'),
-         v['params'], v['avg8'], T.get(k, {}).get('tokens')) for k, v in B.items() if v.get('avg8') and v.get('params') and '@' not in k]
+         v['params'], v['avg8'], T.get(k, {}).get('tokens')) for k, v in B.items() if v.get('avg8') and v.get('params') and '@' not in k
+        and k not in ('LiquidAI__LFM2-350M', 'LiquidAI__LFM2-700M', 'LiquidAI__LFM2-1.2B')]   # post-trained, not base
 POOL += [('Llama-3.2-1B', 1.236e9, 61.6, 9e12)]
 EXTRA_TOK = {'granite-3.0-1b-a400m': 10e12, 'granite-3.1-1b-a400m': 10e12}
 

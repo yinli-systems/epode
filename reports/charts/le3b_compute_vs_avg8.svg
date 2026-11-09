@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
-<rect width="1100" height="700" fill="#fcfcfb"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="716" viewBox="0 0 1100 716" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="1100" height="716" fill="#fcfcfb"/>
 <text x="28" y="36" font-size="21" font-weight="700" fill="#0b0b0b">Same score, a fraction of the compute</text>
 <text x="28" y="60" font-size="13.5" fill="#52514e">Every base model up to 3.5B parameters. Public models needed 39-223x more training compute to reach the avg8 each Keyframe model reaches.</text>
 <text x="28" y="80" font-size="12" fill="#7a7974">Training compute = 6 x active parameters x training tokens. All scores from one harness on identical items.</text>
@@ -35,9 +35,6 @@
 <circle cx="577.5" cy="354.3" r="4.5" fill="#2a78d6" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
 <text x="585.5" y="366.3" font-size="10.5" fill="#7a7974" text-anchor="start">SmolLM2-360M</text>
 <circle cx="773.4" cy="229.4" r="4.5" fill="#2a78d6" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
-<circle cx="645.9" cy="369.0" r="4.5" fill="#2a78d6" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
-<circle cx="702.4" cy="302.9" r="4.5" fill="#2a78d6" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
-<circle cx="737.1" cy="263.2" r="4.5" fill="#2a78d6" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
 <circle cx="691.4" cy="453.0" r="4.5" fill="#2a78d6" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
 <circle cx="783.4" cy="349.2" r="4.5" fill="#2a78d6" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
 <circle cx="864.4" cy="233.1" r="4.5" fill="#2a78d6" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
@@ -99,8 +96,9 @@
 <text x="355.5" y="233.4" font-size="10.5" fill="#52514e" text-anchor="end">0.87B active x 112B tokens</text>
 <rect x="112" y="500" width="222" height="76" rx="6" fill="#fcfcfb" stroke="#e6e5e1"/>
 <circle cx="130" cy="518" r="8" fill="#eb6834"/><text x="146" y="522" font-size="12.5" fill="#0b0b0b" font-weight="650">Keyframe (ours)</text>
-<circle cx="130" cy="542" r="4.5" fill="#2a78d6" fill-opacity="0.45"/><text x="146" y="546" font-size="12" fill="#52514e">public base models (38)</text>
+<circle cx="130" cy="542" r="4.5" fill="#2a78d6" fill-opacity="0.45"/><text x="146" y="546" font-size="12" fill="#52514e">public base models (35)</text>
 <circle cx="130" cy="564" r="6" fill="none" stroke="#eb6834" stroke-width="1.4"/><text x="146" y="568" font-size="11.5" fill="#52514e">cheapest public model with the same score</text>
 <text x="28" y="662" font-size="10.5" fill="#7a7974">avg8 = HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. Token counts as stated by the authors; Keyframe E06 = 107.8B pretraining + 4.2B mid-training tokens.</text>
 <text x="28" y="678" font-size="10.5" fill="#7a7974">Left out: models with no stated token count (Qwen3.5-0.8B/2B, MiniCPM5-1B, Hunyuan-0.5B, ERNIE-4.5-0.3B, EuroMoE-2.6B) and Falcon3-1B/3B (distilled from a 7B teacher).</text>
+<text x="28" y="694" font-size="10.5" fill="#7a7974">Also left out: LFM2-350M/700M/1.2B, released only as post-trained (SFT + DPO) checkpoints. Keyframe E06 starts from its released checkpoint, which had a short SFT stage.</text>
 </svg>

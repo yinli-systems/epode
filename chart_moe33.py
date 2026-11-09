@@ -107,7 +107,7 @@ for act in (0.2e9, 0.4e9, 0.87e9):
     yy += 2 * r + 12
 
 a(f'<text x="24" y="{H - 34}" font-size="10.5" fill="{MUTED}">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ. '
-  f'E06 + mid-training = weight average of steps 1000 and 2000.</text>')
+  f'E06 (start) = the released E06 checkpoint, which had a short SFT stage; E06 + mid-training = weight average of steps 1000 and 2000.</text>')
 a(f'<text x="24" y="{H - 19}" font-size="10.5" fill="{MUTED}">Tokens: authors\' stated budgets; E06 = 107.8B pretraining tokens (round-84 checkpoint) + 4.2B mid-training. '
   f'EuroMoE-2.6B-A0.6B (avg8 57.26) is left out: no stated token count.</text>')
 a('</svg>')
