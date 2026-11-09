@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="504" viewBox="0 0 1000 504" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="1000" height="504" fill="#fcfcfb"/>
+<text x="28" y="36" font-size="21" font-weight="700" fill="#0b0b0b">Keyframe 500M outscores 6 larger models</text>
+<text x="28" y="60" font-size="13.5" fill="#52514e">Every public base model we evaluated that is bigger than Keyframe 500M and scores lower on avg8 (up to 5.3x its size).</text>
+<text x="28" y="80" font-size="12" fill="#7a7974">Same harness, identical items for every model. Bars start at avg8 = 40.</text>
+<line x1="330.0" x2="330.0" y1="106" y2="434" stroke="#e6e5e1"/>
+<text x="330.0" y="452" font-size="11" fill="#7a7974" text-anchor="middle">40</text>
+<line x1="423.3" x2="423.3" y1="106" y2="434" stroke="#e6e5e1"/>
+<text x="423.3" y="452" font-size="11" fill="#7a7974" text-anchor="middle">45</text>
+<line x1="516.6" x2="516.6" y1="106" y2="434" stroke="#e6e5e1"/>
+<text x="516.6" y="452" font-size="11" fill="#7a7974" text-anchor="middle">50</text>
+<line x1="609.9" x2="609.9" y1="106" y2="434" stroke="#e6e5e1"/>
+<text x="609.9" y="452" font-size="11" fill="#7a7974" text-anchor="middle">55</text>
+<line x1="703.3" x2="703.3" y1="106" y2="434" stroke="#e6e5e1"/>
+<text x="703.3" y="452" font-size="11" fill="#7a7974" text-anchor="middle">60</text>
+<text x="545.0" y="472" font-size="12" fill="#52514e" text-anchor="middle">avg8 (%)</text>
+<rect x="18" y="108" width="964" height="46" rx="8" fill="#eb6834" fill-opacity="0.07"/>
+<rect x="330" y="120" width="355.3" height="26" rx="4" fill="#eb6834" fill-opacity="1"/>
+<text x="693.3" y="138.0" font-size="13" fill="#0b0b0b" font-weight="700">59.04</text>
+<text x="28" y="131" font-size="14" fill="#0b0b0b" font-weight="700">Keyframe 500M</text>
+<text x="28" y="147" font-size="11" fill="#7a7974">0.49B total · 0.17B active · 47B tokens</text>
+<rect x="330" y="166" width="322.1" height="26" rx="4" fill="#2a78d6" fill-opacity="0.55"/>
+<text x="693.3" y="184.0" font-size="13" fill="#0b0b0b" font-weight="600">57.26</text>
+<text x="28" y="177" font-size="13" fill="#0b0b0b" font-weight="600">EuroMoE-2.6B-A0.6B-2512</text>
+<text x="28" y="193" font-size="11" fill="#7a7974">2.6B total · tokens not stated</text>
+<text x="972" y="177" font-size="13" fill="#0b0b0b" font-weight="650" text-anchor="end">5.3x bigger</text>
+<text x="972" y="193" font-size="11" fill="#eb6834" font-weight="600" text-anchor="end">we lead by 1.78</text>
+<rect x="330" y="212" width="331.8" height="26" rx="4" fill="#2a78d6" fill-opacity="0.55"/>
+<text x="693.3" y="230.0" font-size="13" fill="#0b0b0b" font-weight="600">57.78</text>
+<text x="28" y="223" font-size="13" fill="#0b0b0b" font-weight="600">granite-4.0-1b</text>
+<text x="28" y="239" font-size="11" fill="#7a7974">1.6B total · 15T tokens</text>
+<text x="972" y="223" font-size="13" fill="#0b0b0b" font-weight="650" text-anchor="end">3.3x bigger</text>
+<text x="972" y="239" font-size="11" fill="#eb6834" font-weight="600" text-anchor="end">we lead by 1.26</text>
+<rect x="330" y="258" width="157.0" height="26" rx="4" fill="#2a78d6" fill-opacity="0.55"/>
+<text x="495.0" y="276.0" font-size="13" fill="#0b0b0b" font-weight="600">48.41</text>
+<text x="28" y="269" font-size="13" fill="#0b0b0b" font-weight="600">TinyLlama v1.1</text>
+<text x="28" y="285" font-size="11" fill="#7a7974">1.1B total · 2T tokens</text>
+<text x="972" y="269" font-size="13" fill="#0b0b0b" font-weight="650" text-anchor="end">2.2x bigger</text>
+<text x="972" y="285" font-size="11" fill="#eb6834" font-weight="600" text-anchor="end">we lead by 10.63</text>
+<rect x="330" y="304" width="233.1" height="26" rx="4" fill="#2a78d6" fill-opacity="0.55"/>
+<text x="571.1" y="322.0" font-size="13" fill="#0b0b0b" font-weight="600">52.49</text>
+<text x="28" y="315" font-size="13" fill="#0b0b0b" font-weight="600">pythia-1b</text>
+<text x="28" y="331" font-size="11" fill="#7a7974">1B total · 300B tokens</text>
+<text x="972" y="315" font-size="13" fill="#0b0b0b" font-weight="650" text-anchor="end">2.1x bigger</text>
+<text x="972" y="331" font-size="11" fill="#eb6834" font-weight="600" text-anchor="end">we lead by 6.55</text>
+<rect x="330" y="350" width="348.3" height="26" rx="4" fill="#2a78d6" fill-opacity="0.55"/>
+<text x="693.3" y="368.0" font-size="13" fill="#0b0b0b" font-weight="600">58.66</text>
+<text x="28" y="361" font-size="13" fill="#0b0b0b" font-weight="600">Hunyuan-0.5B</text>
+<text x="28" y="377" font-size="11" fill="#7a7974">0.54B total · tokens not stated</text>
+<text x="972" y="361" font-size="13" fill="#0b0b0b" font-weight="650" text-anchor="end">1.1x bigger</text>
+<text x="972" y="377" font-size="11" fill="#eb6834" font-weight="600" text-anchor="end">we lead by 0.38</text>
+<rect x="330" y="396" width="266.5" height="26" rx="4" fill="#2a78d6" fill-opacity="0.55"/>
+<text x="604.5" y="414.0" font-size="13" fill="#0b0b0b" font-weight="600">54.28</text>
+<text x="28" y="407" font-size="13" fill="#0b0b0b" font-weight="600">h2o-danube3-500m</text>
+<text x="28" y="423" font-size="11" fill="#7a7974">0.51B total · 4T tokens</text>
+<text x="972" y="407" font-size="13" fill="#0b0b0b" font-weight="650" text-anchor="end">1.0x bigger</text>
+<text x="972" y="423" font-size="11" fill="#eb6834" font-weight="600" text-anchor="end">we lead by 4.76</text>
+<line x1="685.3" x2="685.3" y1="106" y2="434" stroke="#eb6834" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="28" y="490" font-size="10.5" fill="#7a7974">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ (0-shot). Final released checkpoints only; models within 2% of our size or smaller are not shown.</text>
+</svg>
