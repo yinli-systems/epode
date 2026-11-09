@@ -1,0 +1,36 @@
+{
+ "env": {
+  "KF_BF16_RESID": "1",
+  "KF_FUSED_SWIGLU": "1"
+ },
+ "micro": 8,
+ "shapes": {
+  "64x1664x4": {
+   "tok_s": 250646,
+   "mfu": 0.4652,
+   "step_s": 0.1307,
+   "peak_gib": 71.0,
+   "loss": 10.81,
+   "total_full_b": 23.42,
+   "active_full_b": 2.72
+  },
+  "96x1088x6": {
+   "tok_s": 244399,
+   "mfu": 0.4504,
+   "step_s": 0.1341,
+   "peak_gib": 83.9,
+   "loss": 10.81,
+   "total_full_b": 23.0,
+   "active_full_b": 2.69
+  },
+  "128x832x8": {
+   "tok_s": 237270,
+   "mfu": 0.4404,
+   "step_s": 0.1381,
+   "peak_gib": 104.0,
+   "loss": 10.81,
+   "total_full_b": 23.42,
+   "active_full_b": 2.72
+  }
+ }
+}

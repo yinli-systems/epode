@@ -1,0 +1,20 @@
+{
+ "vocab": 49152,
+ "seq": 4096,
+ "window": 1024,
+ "global_every": 4,
+ "rope_theta": 100000.0,
+ "softcap": 30.0,
+ "aux_alpha": 0.0001,
+ "n_dense": 1,
+ "head_dim": 128,
+ "n_kv": 4,
+ "d": 3072,
+ "n_layer": 24,
+ "n_head": 24,
+ "dense_ff": 9216,
+ "shared_ff": 3072,
+ "n_exp": 64,
+ "exp_ff": 1536,
+ "top_k": 4
+}

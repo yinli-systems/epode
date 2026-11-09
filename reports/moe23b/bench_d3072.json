@@ -1,0 +1,27 @@
+{
+ "env": {
+  "KF_BF16_RESID": "1",
+  "KF_FUSED_SWIGLU": "1"
+ },
+ "micro": 8,
+ "shapes": {
+  "64x1536x4": {
+   "tok_s": 211241,
+   "mfu": 0.4944,
+   "step_s": 0.1551,
+   "peak_gib": 78.5,
+   "loss": 10.812,
+   "total_full_b": 22.48,
+   "active_full_b": 2.94
+  },
+  "48x2048x3": {
+   "tok_s": 213316,
+   "mfu": 0.4992,
+   "step_s": 0.1536,
+   "peak_gib": 95.3,
+   "loss": 10.812,
+   "total_full_b": 22.48,
+   "active_full_b": 2.94
+  }
+ }
+}
