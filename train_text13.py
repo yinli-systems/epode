@@ -102,7 +102,12 @@ def main():
         if n.startswith(('emb', 'head')):
             continue
         (router if n.endswith('router') else muon if p.dim() >= 2 and not getattr(p, 'adamw', False) else flat).append(p)
-    om = NorMuon(muon, lr=a.lr, orthogonalize=K.newton_schulz)
+    OPT17 = os.environ.get('KF_OPT17', '')      # 1: fused NorMuon update (kf17_opt, same math); 2: also Newton-Schulz with the
+    if OPT17:                                   # scalings folded into the GEMMs (half the NS time, closer to the fp32 iteration)
+        from kf17_opt import NorMuon17, newton_schulz17
+        om = NorMuon17(muon, lr=a.lr, orthogonalize=newton_schulz17 if OPT17 == '2' else K.newton_schulz)
+    else:
+        om = NorMuon(muon, lr=a.lr, orthogonalize=K.newton_schulz)
     oa = torch.optim.AdamW([dict(params=[model.emb.base.weight], lr=a.emb_lr, weight_decay=0.), dict(params=router, lr=a.lr * .1, weight_decay=0.),
                             dict(params=flat, lr=a.lr, weight_decay=0.)], betas=(.9, .95), eps=1e-10, fused=True)
     groups = om.param_groups + oa.param_groups
@@ -178,8 +183,14 @@ def main():
                     torch.cuda.synchronize(); tp['bwd'] += time.perf_counter() - tc
         if tm:
             torch.cuda.synchronize(); tp['shadow_total'] = time.perf_counter() - t1; td = time.perf_counter()
-        gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        gnf, lossf = float(gn), float(total)
+        if OPT17:                               # same norm and coefficient as clip_grad_norm_, without its x1.0 pass over
+            grads = [p.grad for p in model.parameters() if p.grad is not None]          # every gradient when nothing is clipped
+            gn = torch.linalg.vector_norm(torch.stack(torch._foreach_norm(grads)))
+            gnf = float(gn); clipc = min(1.0, 1.0 / (gnf + 1e-6)) if math.isfinite(gnf) else 1.0
+        else:
+            gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            gnf = float(gn)
+        lossf = float(total)
         # spike guard (KF_GUARD=k, off when unset): a non-finite loss/grad, or a gradient norm above k x its EMA (and
         # above 0.5), skips this update: the clipped step would still be k x larger than usual and the data batch is
         # consumed either way. Five skipped steps in a row stop the run instead of letting it drift.
@@ -193,7 +204,13 @@ def main():
                 raise SystemExit('5 skipped steps in a row: training diverged')
         else:
             skipped = 0
-            om.step(); oa.step(); backend.clear_head_cache()
+            if OPT17:
+                if clipc < 1.0:                 # NorMuon17 scales its own gradients; the AdamW groups are scaled here
+                    torch._foreach_mul_([p.grad for g in oa.param_groups for p in g['params'] if p.grad is not None], clipc)
+                om.step(clip=clipc)
+            else:
+                om.step()
+            oa.step(); backend.clear_head_cache()
             om.zero_grad(set_to_none=True); oa.zero_grad(set_to_none=True)
             ema_g = gnf if ema_g is None else 0.98 * ema_g + 0.02 * gnf
         if tm:

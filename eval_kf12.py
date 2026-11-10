@@ -26,14 +26,24 @@ def load(path, cfg):
     for k, v in json.load(open(cfg)).items():
         setattr(c, k, v)
     c.seq = SEQ
-    model = KF.Model12(c)
+    if os.environ.get('KF_ARCH'):               # architecture candidates (arch17.py): same model class the trainer built
+        import arch17
+        model = arch17.build(c, os.environ['KF_ARCH'])
+    else:
+        model = KF.Model12(c)
     state = sd.get('model', sd)
     wrapped = any(k.startswith('emb.base.') for k in state)
     if not wrapped:
-        model.load_state_dict(state, strict=False)
+        r = model.load_state_dict(state, strict=False)
     model.emb = KF.ScaledEmbedding(model.emb, c.d ** .5)
     if wrapped:
-        model.load_state_dict(state, strict=False)
+        r = model.load_state_dict(state, strict=False)
+    # strict=False only for the tied head and non-persistent buffers: anything else missing means the wrong model class
+    # (a GDN checkpoint loaded into Model12 left random layers and scored BPB 2-4x too high, 2026-11-10)
+    skip = lambda k: k in ('head.weight', 'emb.weight') or k.endswith('.load') or k.startswith('mtp_')
+    bad_m, bad_u = [k for k in r.missing_keys if not skip(k)], [k for k in r.unexpected_keys if not skip(k)]
+    if bad_m or bad_u:
+        raise SystemExit(f'checkpoint does not match the model (KF_ARCH={os.environ.get("KF_ARCH", "")}): missing {bad_m[:4]} unexpected {bad_u[:4]}')
     model.head.weight = model.emb.base.weight
     return model.cuda().eval(), c
 

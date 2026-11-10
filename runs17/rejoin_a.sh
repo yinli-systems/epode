@@ -5,7 +5,7 @@
 # /workspace (stage17 byte ranges) for N. The relaunched trainer waits in OuterSync17's start until N's start hash
 # arrives (KF_START_SHA_ONLY: both resumed the same file, so only hashes cross), so round 0 starts together.
 # usage: rejoin_a.sh <S> [extra env, e.g. KF_COMPILE_MODE=max-autotune-no-cudagraphs]
-R=/opt/keyframe-v12-20261106; cd $R; S=$1; EXTRA=${2:-}; TAG=7b17n; X=/workspace/keyframe_v12_20261106/xfer_n
+R=/opt/keyframe-v12-20261106; cd $R; S=$1; EXTRA=${2:-}; TAG=7b17n2; X=/workspace/keyframe_v12_20261106/xfer_n
 PY=/opt/omni-tide-20261102/.venv/bin/python; CK=runs7b/main/step_$(printf %07d $S).pt
 until [ -s $CK ]; do sleep 15; done                     # the final name appears only after the .tmp rename
 pkill -f "train_text13.py.*runs7b/main"; for i in $(seq 60); do pgrep -f "train_text13.py.*runs7b/main" >/dev/null || break; sleep 2; done

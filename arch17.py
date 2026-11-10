@@ -103,6 +103,12 @@ class MHCBlock(nn.Module):
         s.hc1, s.hc2 = HC(c.d, c.hc_n, 2 * layer), HC(c.d, c.hc_n, 2 * layer + 1)
         s.is_global, s.is_moe = inner.is_global, inner.is_moe
 
+    # the trainer reaches into blocks (norm init, MoE list, compile): expose the wrapped block's parts
+    n1 = property(lambda s: s.inner.n1)
+    n2 = property(lambda s: s.inner.n2)
+    ffn = property(lambda s: s.inner.ffn)
+    attn = property(lambda s: s.inner.attn)
+
     def forward(s, X, cos, sin, mask, v1):
         b = s.inner
         H_pre, H_res, H_post = s.hc1.maps(X)

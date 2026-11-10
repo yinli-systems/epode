@@ -3,7 +3,7 @@
 # it (md5 per range, sha256 of the whole file), launch worker 0. From then on N checkpoints, saves outer state and backs
 # up to /workspace exactly like A, so either pod resumes on its own.
 # usage: rejoin_n.sh <S> [extra env]
-R=/opt/keyframe-v12-20261106; cd $R; S=$1; EXTRA=${2:-}; TAG=7b17n; X=/workspace/keyframe_v12_20261106/xfer_n
+R=/opt/keyframe-v12-20261106; cd $R; S=$1; EXTRA=${2:-}; TAG=7b17n2; X=/workspace/keyframe_v12_20261106/xfer_n
 mkdir -p runs7b/main logs; CK=runs7b/main/step_$(printf %07d $S).pt
 until grep -q XFER_N_DONE /opt/xfer_n.log 2>/dev/null; do sleep 15; done     # worker 0's data shard must be complete
 tail -3 /opt/xfer_n.log | grep -q '"event": "unpack_done", "ok": true' || { echo "REJOIN_N_DATA_FAIL $(tail -2 /opt/xfer_n.log | cut -c1-200)"; exit 1; }
