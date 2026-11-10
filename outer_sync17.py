@@ -18,6 +18,11 @@ blocking sync stopped training 103-163 s per round (26-38 s write, 27-33 s read,
      momentum are updated in place, and peer parts are read straight into pinned memory: nothing is allocated or cloned
      per round (v3 spent 9 s quantizing and 20 s updating 7B parameters through pageable memory).
 
+Landing (v5): the outer update reaches the live weights in `land` equal parts on consecutive steps (default 8), from a
+pinned bf16 copy of theta_new - snapshot. Landing it in one step moved every router's scores at once, faster than the
+sign-based balancing biases (3e-3 per step) can follow: in the two-pod 7B smoke the load CV of all layers jumped from
+0.09 to 0.4-0.7 and gnorm from 0.34 to 1.0-1.4 right after each round, recovering only 10-25 steps later.
+
 Checkpoints: with save_every (the trainer's checkpoint interval, a multiple of `every`), the round started at a
 checkpoint step first writes the outer state it starts from (theta, momentum, error feedback, round) to local disk as raw
 fp32 files. A resume from that checkpoint loads the state and re-runs the same round, so the trajectory is the one an
@@ -93,9 +98,11 @@ class OuterSync17:
     CH = BLOCK * 65536                                                     # 256M values per GPU chunk, BLOCK-aligned
 
     def __init__(s, params, buffers, out_dir, worker, workers, every, overlap=20, lr=0.7, mom=0.9, step=0, emit=print,
-                 state_dir='', timeout=3600, save_every=0):
+                 state_dir='', timeout=3600, save_every=0, land=8):
         s.p, s.b, s.dir, s.w, s.n, s.every, s.overlap = list(params), list(buffers), out_dir, worker, workers, every, overlap
-        s.lr, s.mom, s.emit, s.timeout, s.save_every = lr, mom, emit, timeout, save_every
+        s.lr, s.mom, s.emit, s.timeout, s.save_every, s.land = lr, mom, emit, timeout, save_every, max(1, land)
+        if s.overlap + s.land >= every:
+            raise ValueError(f'overlap {overlap} + landing {land} steps must be shorter than the outer interval {every}')
         if save_every and save_every % every:
             raise ValueError(f'checkpoint interval {save_every} must be a multiple of the outer interval {every}')
         os.makedirs(out_dir, exist_ok=True)
@@ -104,7 +111,10 @@ class OuterSync17:
         s.np_ = sum(t.numel() for t in s.p); s.total = s.np_ + sum(t.numel() for t in s.b)
         s.dev = s.p[0].device; nb = -(-s.total // BLOCK); s._reg = []
         P = lambda n, dt=torch.float32: pin(torch.empty(n, dtype=dt), s._reg)
-        s.snap, s.diff = P(s.total), P(s.total)                            # weights at the round's start; theta_new - snap
+        s.snap = P(s.total)                                                 # weights at the round's start
+        s.diff = P(s.total) if s.land == 1 else None                       # theta_new - snap, landed at once ...
+        s.diff16 = P(s.total, torch.bfloat16) if s.land > 1 else None       # ... or in s.land equal parts from bf16
+        s.landing = 0
         s.q, s.sc = P(s.total, torch.int8), P(nb)                          # this worker's codes
         s.peer = {w: (P(s.total, torch.int8), P(nb)) for w in range(s.n) if w != s.w}
         s.pending = None; s.sigs = {}
@@ -169,13 +179,18 @@ class OuterSync17:
         torch.cuda.synchronize()
         return out
 
-    def add_to_live(s, flat):
-        """live += flat, chunk per tensor from pinned memory (H2D at full PCIe rate)."""
+    def add_to_live(s, flat, scale=1.0):
+        """live += scale * flat, chunk per tensor from pinned memory (H2D at full PCIe rate)."""
         o = 0
         for t in s.p + s.b:
             n = t.numel()
-            t.data.add_(flat[o:o + n].view_as(t).to(device=t.device, non_blocking=True).to(t.dtype)); o += n
+            t.data.add_(flat[o:o + n].view_as(t).to(device=t.device, non_blocking=True).to(t.dtype), alpha=scale); o += n
         torch.cuda.synchronize()
+
+    def _land(s, all_=False):
+        """Apply the next 1/land of the pending outer update (or all that is left)."""
+        k = s.landing if all_ else 1
+        s.add_to_live(s.diff16, scale=k / s.land); s.landing -= k
 
     def load_into(s, flat):
         o = 0
@@ -276,7 +291,11 @@ class OuterSync17:
                 if j > pe:
                     nv[pe - i:].sub_(avg[pe - i:])
                 s.theta[i:j].copy_(nv, non_blocking=True)
-                s.diff[i:j].copy_(nv.sub_(s.snap[i:j].to(s.dev, non_blocking=True)), non_blocking=True)
+                nv.sub_(s.snap[i:j].to(s.dev, non_blocking=True))
+                if s.diff16 is not None:
+                    s.diff16[i:j].copy_(nv.to(torch.bfloat16), non_blocking=True)
+                else:
+                    s.diff[i:j].copy_(nv, non_blocking=True)
             rms = (sq / max(1, s.np_)).sqrt()
         s.stream.synchronize()
         return float(rms)
@@ -306,6 +325,8 @@ class OuterSync17:
 
     # ------------------------------------------------------------------ trainer-facing
     def start(s, step, save=None):
+        if s.landing:                                                      # never snapshot a half-landed update
+            s._land(all_=True)
         if save is None:
             save = bool(s.save_every) and step % s.save_every == 0
         t0 = time.time(); r = s.round
@@ -321,7 +342,10 @@ class OuterSync17:
         if 'error' in res:
             raise res['error']
         t1 = time.time()
-        s.add_to_live(s.diff)                                              # p <- p + (theta_new - snapshot)
+        if s.diff16 is None:
+            s.add_to_live(s.diff)                                          # p <- p + (theta_new - snapshot)
+        else:
+            s.landing = s.land; s._land()                                  # first of s.land equal parts, the rest in step()
         s.round = r + 1; s.pending = None
         for f in glob.glob(f'{s.dir}/r{r - 2:06d}_w{s.w}*'):
             os.remove(f)
@@ -335,6 +359,8 @@ class OuterSync17:
 
     def step(s, step):
         """Call once per optimizer step (after the inner update)."""
+        if s.landing:
+            s._land()
         if s.pending is not None and step - s.pending['step'] >= s.overlap:
             s.finish(step)
         if step % s.every == 0 and s.pending is None:
@@ -344,3 +370,5 @@ class OuterSync17:
         """At the last step: land the round in flight, start no new one."""
         if s.pending is not None:
             s.finish(step)
+        if s.landing:
+            s._land(all_=True)
