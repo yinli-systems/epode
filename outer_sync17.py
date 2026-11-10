@@ -62,6 +62,7 @@ class OuterSync17:
         s.snap = torch.empty(s.total, dtype=torch.float32, pin_memory=True)     # weights at the round's start
         s.diff = torch.empty(s.total, dtype=torch.float32, pin_memory=True)     # theta_new - snap, filled by the thread
         s.pending = None; s.saver = None
+        s.stream = torch.cuda.Stream()
         path = s.state_path(step) if step else ''
         if path and os.path.exists(path):
             st = torch.load(path, map_location='cpu')
@@ -125,8 +126,7 @@ class OuterSync17:
         nb = -(-s.total // BLOCK)
         return [(c[0], c[-1] + 1) for c in np.array_split(np.arange(nb), PARTS)]
 
-    def _write(s, r, x):
-        q, sc = q8(x)
+    def _write(s, r, q, sc):
         qn, scn = q.numpy(), sc.numpy()
         def one(k):
             b0, b1 = s._chunks()[k]
@@ -134,9 +134,9 @@ class OuterSync17:
         with ThreadPoolExecutor(PARTS) as pool:
             list(pool.map(one, range(PARTS)))
         put(f'{s.dir}/r{r:06d}_w{s.w}.ok', str(s.total).encode())
-        return q, sc
 
-    def _read(s, r, w, t0):
+    def _read_raw(s, r, w, t0):
+        """Peer w's int8 codes and scales for round r (CPU tensors)."""
         ch = s._chunks()
         def one(k):
             b0, b1 = ch[k]; nq = min(b1 * BLOCK, s.total) - b0 * BLOCK; size = (b1 - b0) * 4 + nq; path = s.path(r, w, k)
@@ -148,34 +148,73 @@ class OuterSync17:
             return torch.from_numpy(raw[:(b1 - b0) * 4].view(np.float32).copy()), torch.from_numpy(raw[(b1 - b0) * 4:].view(np.int8).copy())
         with ThreadPoolExecutor(PARTS) as pool:
             parts = list(pool.map(one, range(PARTS)))
-        return dq8(torch.cat([p[1] for p in parts]), torch.cat([p[0] for p in parts]))
+        return torch.cat([p[1] for p in parts]), torch.cat([p[0] for p in parts])
+
+    # All per-element math runs on the GPU in 1 GiB chunks on a side stream: CPU passes over 8-28 GB vectors were the
+    # slowest part of a round (60+ s of the 80 s write phase at 2B parameters).
+    CH = BLOCK * 65536                                                     # 256M values per chunk, BLOCK-aligned
+
+    def _quantize(s):
+        """x = theta - snap + err  ->  int8 codes q, fp32 block scales, and err <- x - dequant(q)."""
+        n = s.total; q = torch.empty(n, dtype=torch.int8); sc = torch.empty(-(-n // BLOCK), dtype=torch.float32)
+        dev = s.p[0].device
+        with torch.cuda.stream(s.stream):
+            for i in range(0, n, s.CH):
+                j = min(n, i + s.CH)
+                x = s.theta[i:j].to(dev, non_blocking=True) - s.snap[i:j].to(dev, non_blocking=True) + s.err[i:j].to(dev, non_blocking=True)
+                pad = (-x.numel()) % BLOCK
+                xb = torch.nn.functional.pad(x, (0, pad)).view(-1, BLOCK)
+                bs = xb.abs().amax(1) / 127.0; bs[bs == 0] = 1.0
+                qb = torch.clamp(torch.round(xb / bs[:, None]), -127, 127)
+                s.err[i:j].copy_((xb - qb * bs[:, None]).view(-1)[:x.numel()].cpu())
+                q[i:j].copy_(qb.to(torch.int8).view(-1)[:x.numel()].cpu()); sc[i // BLOCK:i // BLOCK + bs.numel()].copy_(bs.cpu())
+        s.stream.synchronize()
+        return q, sc
+
+    def _update(s, codes):
+        """avg = mean of dequantized deltas; Nesterov outer step; theta <- new; diff <- new - snap (pinned)."""
+        n, dev, nw = s.total, s.p[0].device, len(codes)
+        new = torch.empty(n, dtype=torch.float32); sq = 0.0
+        with torch.cuda.stream(s.stream):
+            for i in range(0, n, s.CH):
+                j = min(n, i + s.CH); b0 = i // BLOCK; nb = -(-(j - i) // BLOCK)
+                avg = None
+                for q, sc in codes:
+                    qg = torch.nn.functional.pad(q[i:j].to(dev, non_blocking=True), (0, (-(j - i)) % BLOCK)).view(-1, BLOCK).float()
+                    v = (qg * sc[b0:b0 + nb].to(dev, non_blocking=True)[:, None]).view(-1)[:j - i]
+                    avg = v if avg is None else avg + v
+                avg /= nw
+                th = s.theta[i:j].to(dev, non_blocking=True)
+                pe = max(i, min(j, s.np_))                                 # [i, pe) are parameters, [pe, j) balancing biases
+                nv = th.clone()
+                if pe > i:
+                    m = s.m[i:pe].to(dev, non_blocking=True).mul_(s.mom).add_(avg[:pe - i])
+                    nv[:pe - i] -= s.lr * (avg[:pe - i] + s.mom * m)
+                    s.m[i:pe].copy_(m.cpu()); sq += float(avg[:pe - i].pow(2).sum())
+                if j > pe:
+                    nv[pe - i:] -= avg[pe - i:]
+                new[i:j].copy_(nv.cpu())
+                s.diff[i:j].copy_((nv - s.snap[i:j].to(dev, non_blocking=True)).cpu())
+        s.stream.synchronize()
+        return new, (sq / max(1, s.np_)) ** .5
 
     def _round(s, r, res):
         try:
             t0 = time.time()
-            x = s.theta - s.snap + s.err                                   # this worker's delta + carried error
-            q, sc = s._write(r, x)
-            mine = dq8(q, sc)
-            s.err = x - mine                                               # error feedback for the next round
+            q, sc = s._quantize()
+            tq = time.time()
+            s._write(r, q, sc)
             t1 = time.time()
             while not all(os.path.exists(f'{s.dir}/r{r:06d}_w{w}.ok') for w in range(s.n)):
                 if time.time() - t1 > s.timeout:
                     raise TimeoutError(f'DiLoCo peer did not arrive for round {r}')
                 time.sleep(.1)
             t2 = time.time()
-            avg = mine.clone()
-            for w in range(s.n):
-                if w != s.w:
-                    avg += s._read(r, w, t2)
-            avg /= s.n
+            codes = [(q, sc) if w == s.w else s._read_raw(r, w, t2) for w in range(s.n)]
             t3 = time.time()
-            s.m.mul_(s.mom).add_(avg[:s.np_])
-            new = s.theta.clone()
-            new[:s.np_] -= s.lr * (avg[:s.np_] + s.mom * s.m)
-            new[s.np_:] -= avg[s.np_:]
-            torch.sub(new, s.snap, out=s.diff)
-            res.update(new=new, write_s=round(t1 - t0, 1), peer_wait_s=round(t2 - t1, 1), read_s=round(t3 - t2, 1),
-                       update_s=round(time.time() - t3, 1), delta_rms=round(float(avg[:s.np_].pow(2).mean().sqrt()), 6))
+            new, rms = s._update(codes)
+            res.update(new=new, quant_s=round(tq - t0, 1), write_s=round(t1 - tq, 1), peer_wait_s=round(t2 - t1, 1),
+                       read_s=round(t3 - t2, 1), update_s=round(time.time() - t3, 1), delta_rms=round(rms, 6))
         except Exception as e:                                             # surfaced in finish()
             res['error'] = e
 
@@ -201,7 +240,7 @@ class OuterSync17:
         sig = hashlib.sha256(s.theta[::997].numpy().tobytes()).hexdigest()[:16]
         s.emit(dict(event='outer17', round=r, start_step=pd['step'], step=step, theta_sig=sig, copy_s=pd['copy_s'],
                     join_wait_s=round(t1 - t0, 2), apply_s=round(time.time() - t1, 2),
-                    **{k: res[k] for k in ('write_s', 'peer_wait_s', 'read_s', 'update_s', 'delta_rms')}))
+                    **{k: res[k] for k in ('quant_s', 'write_s', 'peer_wait_s', 'read_s', 'update_s', 'delta_rms')}))
 
     def step(s, step):
         """Call once per optimizer step (after the inner update)."""
