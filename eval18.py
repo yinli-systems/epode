@@ -3,6 +3,9 @@
 
 One process, bf16 weights loaded directly (14 GB), capped with --mem-frac. Prompts are lm-eval's own (0.4.13), so the
 numbers line up with the full suites (heldout17.sh) and with competitors scored through lm-eval.
+Every block runs on its own: on CUDA out-of-memory its batch is halved and it is tried again (full-sequence logits
+are batch x tokens x 65K floats: 3.2 GiB for five 2.6K-token 5-shot prompts), a block that still fails is recorded
+under "errors" and the others are kept.
 
   cloze / ranked (0-shot, first --mc items): hellaswag, arc_challenge, arc_easy, piqa, openbookqa, sciq  -> acc_norm
                                              winogrande, boolq, commonsense_qa (letters)                  -> acc
@@ -18,7 +21,8 @@ numbers line up with the full suites (heldout17.sh) and with competitors scored 
 usage: eval18.py --ckpt X.pt --out out.json [--cfg kf7b65_cfg.json --tok tok17/bpe65536_r1.json --mem-frac 0.1]
                  [--mc 200 --mc5 5 --gen 100 --he 82 --mbpp 100]        (0 skips a block)
 """
-import argparse, ast, json, math, multiprocessing as mp, os, re, sys, time
+import argparse, ast, gc, json, math, multiprocessing as mp, os, re, sys, time
+os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')   # the eval lives under a small memory cap beside the trainer
 import torch
 
 R = os.path.dirname(os.path.abspath(__file__))
@@ -66,16 +70,39 @@ def lm_tasks(lm, tm, tasks, limit, fewshot, samples=True):
                                    bootstrap_iters=0, log_samples=samples)
 
 
+def guarded(lm, batch, name, out, fn):
+    """One lm-eval block: on CUDA out-of-memory halve the batch and try again; any other failure is recorded, not raised."""
+    while True:
+        lm.batch_size_per_gpu = batch; gc.collect(); torch.cuda.empty_cache()
+        try:
+            return fn()
+        except torch.OutOfMemoryError:
+            if batch <= 1:
+                out['errors'][name] = 'CUDA out of memory at batch 1'; print('EVAL18_BLOCK_FAILED', name, out['errors'][name], flush=True)
+                return None
+            batch = max(1, batch // 2); print('EVAL18_OOM', name, 'retry with batch', batch, flush=True)
+        except Exception as e:
+            out['errors'][name] = f'{type(e).__name__}: {e}'[:300]; print('EVAL18_BLOCK_FAILED', name, out['errors'][name], flush=True)
+            return None
+
+
 def generate(model, tok, prompts, max_new, stops, batch=16):
-    out = []
-    for i in range(0, len(prompts), batch):
-        enc = tok(prompts[i:i + batch], return_tensors='pt', padding=True).to('cuda'); enc.pop('token_type_ids', None)
-        with torch.no_grad():
-            y = model.generate(**enc, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.pad_token_id, stop_strings=stops, tokenizer=tok)
+    out = []; i = 0
+    while i < len(prompts):
+        try:
+            enc = tok(prompts[i:i + batch], return_tensors='pt', padding=True).to('cuda'); enc.pop('token_type_ids', None)
+            with torch.no_grad():
+                y = model.generate(**enc, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.pad_token_id, stop_strings=stops, tokenizer=tok)
+        except torch.OutOfMemoryError:
+            if batch <= 1:
+                raise
+            batch = max(1, batch // 2); enc = y = None; gc.collect(); torch.cuda.empty_cache()
+            print('EVAL18_OOM generate retry with batch', batch, flush=True); continue
         for j in range(y.shape[0]):
             t = tok.decode(y[j, enc['input_ids'].shape[1]:], skip_special_tokens=True)
             cut = min([t.find(s) for s in stops if s in t] or [len(t)])
             out.append(t[:cut])
+        i += y.shape[0]
     return out
 
 
@@ -135,37 +162,42 @@ def main():
     model = build_direct(a.ckpt, a.cfg)
     lm = HFLM(pretrained=model, tokenizer=tok, batch_size=a.batch, max_length=4096, add_bos_token=True)
     tm = TaskManager(include_path=R + '/evals17/tasks')
-    out = dict(ckpt=a.ckpt, step=int(re.search(r'step_(\d+)', a.ckpt).group(1)) if re.search(r'step_(\d+)', a.ckpt) else None, mc={}, gen={}, code={}, seconds={})
+    out = dict(ckpt=a.ckpt, step=int(re.search(r'step_(\d+)', a.ckpt).group(1)) if re.search(r'step_(\d+)', a.ckpt) else None, mc={}, gen={}, code={}, seconds={}, errors={})
     t1 = time.time(); out['seconds']['load'] = round(t1 - t0)
     if a.mc:
-        r = lm_tasks(lm, tm, list(NORM + PLAIN), a.mc, None)
-        for t in NORM + PLAIN:
+        r = guarded(lm, a.batch, 'mc', out, lambda: lm_tasks(lm, tm, list(NORM + PLAIN), a.mc, None))
+        for t in (NORM + PLAIN if r else ()):
             out['mc'][t] = mc_stats(r['samples'][t], t in NORM)
-    if a.mc5:
-        lm.batch_size_per_gpu = max(1, a.batch // 6)            # 5-shot prompts are ~1.5K tokens: logits are batch x tokens x 65K
-        r = lm_tasks(lm, tm, ['mmlu_continuation', 'mmlu', 'ceval-valid'], a.mc5, 5)
-        lm.batch_size_per_gpu = a.batch
+    for blk, tasks5 in ((('mmlu', ['mmlu_continuation', 'mmlu']), ('ceval', ['ceval-valid'])) if a.mc5 else ()):
+        # 5-shot prompts run to 2.6K tokens and lm-eval sends the longest first: start small
+        r = guarded(lm, max(1, a.batch // 16), blk, out, lambda: lm_tasks(lm, tm, tasks5, a.mc5, 5))
+        if not r:
+            continue
         # lm-eval names the cloze tasks mmlu_<subject>_continuation and the letter tasks mmlu_<subject>
         for grp, sel, norm in (('mmlu_cloze', lambda t: t.startswith('mmlu_') and t.endswith('_continuation'), False),
                                ('mmlu_letters', lambda t: t.startswith('mmlu_') and not t.endswith('_continuation'), False),
                                ('ceval_letters', lambda t: t.startswith('ceval-valid_'), False)):
             ss = [s for t, v in r['samples'].items() if sel(t) for s in v]
-            out['mc'][grp] = mc_stats(ss, norm)
+            if ss:
+                out['mc'][grp] = mc_stats(ss, norm)
     t2 = time.time(); out['seconds']['mc'] = round(t2 - t1)
     if a.gen:
-        lm.batch_size_per_gpu = max(1, a.batch // 2)
-        r = lm_tasks(lm, tm, ['gsm8k_cot'], a.gen, None, samples=False)['results']['gsm8k_cot']
-        out['gen']['gsm8k_cot_8shot'] = {k.split(',')[1] if ',' in k else k: round(100 * v, 2) for k, v in r.items() if k.startswith('exact_match') and 'stderr' not in k}
-        r = lm_tasks(lm, tm, ['triviaqa', 'nq_open'], a.gen, 5, samples=False)['results']
-        for t in ('triviaqa', 'nq_open'):
+        r = guarded(lm, max(1, a.batch // 4), 'gsm8k_cot', out, lambda: lm_tasks(lm, tm, ['gsm8k_cot'], a.gen, None, samples=False)['results']['gsm8k_cot'])
+        if r:
+            out['gen']['gsm8k_cot_8shot'] = {k.split(',')[1] if ',' in k else k: round(100 * v, 2) for k, v in r.items() if k.startswith('exact_match') and 'stderr' not in k}
+        r = guarded(lm, max(1, a.batch // 2), 'triviaqa_nq', out, lambda: lm_tasks(lm, tm, ['triviaqa', 'nq_open'], a.gen, 5, samples=False)['results'])
+        for t in (('triviaqa', 'nq_open') if r else ()):
             out['gen'][t + '_5shot'] = {'exact_match': round(100 * next(v for k, v in r[t].items() if k.startswith('exact_match') and 'stderr' not in k), 2)}
     t3 = time.time(); out['seconds']['gen'] = round(t3 - t2)
     if a.he or a.mbpp:
         tok.padding_side = 'left'
-        try:
-            out['code'] = code_block(model, tok, a.he, a.mbpp)
-        except Exception as e:
-            out['code'] = dict(error=f'{type(e).__name__}: {e}'[:300])
+        for name, he, mb in (('humaneval', a.he, 0), ('mbpp', 0, a.mbpp)):
+            if he or mb:
+                gc.collect(); torch.cuda.empty_cache()
+                try:
+                    out['code'].update(code_block(model, tok, he, mb))
+                except Exception as e:
+                    out['errors'][name] = f'{type(e).__name__}: {e}'[:300]; print('EVAL18_BLOCK_FAILED', name, out['errors'][name], flush=True)
     out['seconds']['code'] = round(time.time() - t3); out['seconds']['total'] = round(time.time() - t0)
     json.dump(out, open(a.out, 'w'), indent=1)
     core = [out['mc'][t]['acc_norm'] for t in NORM if out['mc'].get(t, {}).get('n')] + [out['mc'][t]['acc'] for t in PLAIN if out['mc'].get(t, {}).get('n')]
@@ -173,7 +205,10 @@ def main():
                 **{t: (out['mc'][t]['acc_norm'] if t in NORM else out['mc'][t]['acc']) for t in out['mc'] if out['mc'][t].get('n')},
                 **{'p_' + t: out['mc'][t]['p_gold'] for t in ('mmlu_cloze', 'mmlu_letters', 'hellaswag', 'arc_challenge') if out['mc'].get(t, {}).get('n')},
                 **{k: (v.get('strict-match', v.get('exact_match'))) for k, v in out['gen'].items()},
-                **{k: v['pass_at_1'] for k, v in out['code'].items() if isinstance(v, dict) and 'pass_at_1' in v}, s=out['seconds']['total'])
+                **{k: v['pass_at_1'] for k, v in out['code'].items() if isinstance(v, dict) and 'pass_at_1' in v}, s=out['seconds']['total'],
+                **({'failed_blocks': sorted(out['errors'])} if out['errors'] else {}))
+    if not (out['mc'] or out['gen'] or out['code']):
+        print('EVAL18_ALL_BLOCKS_FAILED', json.dumps(out['errors']), flush=True); sys.exit(1)
     print('EVAL18', json.dumps(line), flush=True)
 
 
