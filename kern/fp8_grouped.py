@@ -15,7 +15,11 @@ import triton.language as tl
 
 TILE = 128
 FP8_MAX = 448.0
-triton.set_allocator(lambda size, align, stream: torch.empty(size, device='cuda', dtype=torch.int8))
+def _alloc(size, align, stream):
+    return torch.empty(size, device='cuda', dtype=torch.int8)
+
+
+triton.set_allocator(_alloc)
 _SMS = None
 
 
@@ -88,9 +92,8 @@ def quant_cols_t(x, offs, tile_e, E):
 
 # ---------------------------------------------------------------- GEMMs
 @triton.jit
-def _gmm_fwd(A, SA, B, SB, Cc, tile_e, M, N, K, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, NUM_SMS: tl.constexpr):
+def _gmm_fwd(A, SA, B, SB, Cc, tile_e, M, N, K, E_N, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, NUM_SMS: tl.constexpr):
     ad = tl.make_tensor_descriptor(A, shape=[M, K], strides=[K, 1], block_shape=[BM, BK])
-    E_N = tl.load(tile_e + M // BM)                      # sentinel slot holds E * N (rows of the flattened weight)
     bd = tl.make_tensor_descriptor(B, shape=[E_N, K], strides=[K, 1], block_shape=[BN, BK])
     cd = tl.make_tensor_descriptor(Cc, shape=[M, N], strides=[N, 1], block_shape=[BM, BN])
     tm = M // BM; tn = tl.cdiv(N, BN); kt = tl.cdiv(K, BK)
@@ -106,13 +109,14 @@ def _gmm_fwd(A, SA, B, SB, Cc, tile_e, M, N, K, BM: tl.constexpr, BN: tl.constex
         cd.store([pm * BM, pn * BN], (acc * sa[:, None] * sb[None, :]).to(tl.bfloat16))
 
 
-def gmm_fwd(aq, sa, bq, sb, tile_e_ext):
-    """aq (M, K) fp8, sa (M,), bq (E, N, K) fp8, sb (E, N); returns (M, N) bf16. tile_e_ext: expert of each 128-row tile + [E*N]."""
+def gmm_fwd(aq, sa, bq, sb, tile_e):
+    """aq (M, K) fp8, sa (M,), bq (E, N, K) fp8, sb (E, N); returns (M, N) bf16. tile_e: expert of each 128-row tile."""
     M, K = aq.shape; E, N, _ = bq.shape
     c = torch.empty(M, N, device=aq.device, dtype=torch.bfloat16)
+    triton.set_allocator(_alloc)            # per thread: backward runs on autograd's device thread
     BM, BN, BK = 128, 256, 128
     grid = (min(sms(), (M // BM) * triton.cdiv(N, BN)),)
-    _gmm_fwd[grid](aq, sa, bq.view(E * N, K), sb, c, tile_e_ext, M, N, K, BM=BM, BN=BN, BK=BK, NUM_SMS=sms(), num_stages=3, num_warps=8)
+    _gmm_fwd[grid](aq, sa, bq.view(E * N, K), sb, c, tile_e, M, N, K, E * N, BM=BM, BN=BN, BK=BK, NUM_SMS=sms(), num_stages=3, num_warps=8)
     return c
 
 
@@ -139,6 +143,7 @@ def gmm_wgrad_acc_(out, gt, sg, xt, sx, offs):
     """out (E, N, K) fp32 += per expert (gt[:, rows_e] @ xt[:, rows_e]^T) scaled. gt (N, M) fp8, xt (K, M) fp8."""
     E, N, K = out.shape; M = gt.shape[1]
     BN, BK, BR = 128, 128, 128
+    triton.set_allocator(_alloc)
     grid = (min(sms(), E * triton.cdiv(N, BN) * triton.cdiv(K, BK)),)
     _gmm_wgrad[grid](gt, sg, xt, sx, out.view(E * N, K), offs, M, N, K, E, BN=BN, BK=BK, BR=BR, NUM_SMS=sms(), num_stages=4, num_warps=8)
     return out
@@ -148,3 +153,4 @@ def tile_experts(offs, M):
     """Expert of every 128-row tile (groups padded to 128) plus a sentinel slot later set to E * N."""
     starts = torch.arange(0, M, TILE, device=offs.device, dtype=torch.int32)
     return torch.searchsorted(offs, starts, right=True).to(torch.int32)
+

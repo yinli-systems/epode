@@ -50,7 +50,12 @@ def main():
     c = K.Cfg()
     for k, v in json.load(open(a.cfg)).items():
         setattr(c, k, v)
-    model = KF.Model12(c); model.init_weights(a.seed); model = model.cuda()
+    if os.environ.get('KF_MTP'):                # multi-token prediction, depth 1, loss weight KF_MTP (mtp17.py)
+        from mtp17 import MTPModel
+        model = MTPModel(c, lam=float(os.environ['KF_MTP']))
+    else:
+        model = KF.Model12(c)
+    model.init_weights(a.seed); model = model.cuda()
     with torch.no_grad():                       # LayerNorm scaling: depth l starts at 1/sqrt(l)
         for i, b in enumerate(model.blocks, 1):
             b.n1.weight.fill_(i ** -.5); b.n2.weight.fill_(i ** -.5)
@@ -67,9 +72,18 @@ def main():
     if os.environ.get('KF_FUSED_SWIGLU'):       # one Triton kernel per direction for every SwiGLU (moe14.py, swiglu14.py)
         import moe14
         moe14.install()
+    if os.environ.get('KF_PERF17'):           # vectorized fp32 += bf16 in Shadow's grad hook (perf17.py)
+        import perf17
+        perf17.install()
+    if os.environ.get('KF_FP8_MOE'):          # row-wise FP8 expert forward/dgrad, bf16 wgrad (kern/moe_fp8.py)
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kern'))
+        import moe_fp8
+        moe_fp8.install()
     mode = os.environ.get('KF_COMPILE_MODE') or None
     for b in model.blocks:
         b.compile(dynamic=False, mode=mode)
+    if hasattr(model, 'mtp_block'):
+        model.mtp_block.compile(dynamic=False, mode=mode)
     moes = [b.ffn for b in model.blocks if b.is_moe]
     muon, router, flat = [], [], []
     for n, p in model.named_parameters():
@@ -156,8 +170,13 @@ def main():
             outer.sync(step)
         if step % 10 == 0 or step == 1:
             torch.cuda.synchronize(); dt = time.time() - t0
-            cv = (loads.std(1) / loads.mean(1)).max().item()
-            emit(dict(step=step, loss=round(total.item(), 4), gnorm=round(float(gn), 3), lr=round(groups[0]['lr'], 7), tok_s=round(seen / dt), router_cv=round(cv, 3),
+            cvs = loads.std(1) / loads.mean(1); cv = cvs.max().item()
+            frac = loads / loads.mean(1, keepdim=True)              # expert load relative to its layer's mean, this optimizer step
+            bal = dict(router_cv=round(cv, 3), cv_mean=round(cvs.mean().item(), 3), cv_layers=[round(x, 3) for x in cvs.tolist()],
+                       load_min=round(frac.min().item(), 3), load_max=round(frac.max().item(), 3), dead=int((frac < 0.1).sum().item()))
+            if getattr(model, 'last_mtp', None) is not None:
+                bal['mtp'] = round(model.last_mtp.item(), 4); bal['main'] = round(total.item() - model.lam * model.last_mtp.item(), 4)
+            emit(dict(step=step, loss=round(total.item(), 4), gnorm=round(float(gn), 3), lr=round(groups[0]['lr'], 7), tok_s=round(seen / dt), **bal,
                       peak_gib=round(torch.cuda.max_memory_reserved() / 2**30, 1), epochs=reels.epochs()))
             t0, seen = time.time(), 0
         if not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps)):
@@ -168,3 +187,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

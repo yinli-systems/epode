@@ -1,0 +1,20 @@
+{
+ "text": {
+  "n": 7200,
+  "spearman_all": 0.63,
+  "spearman_within_mean": 0.282,
+  "top30_overlap": 0.421
+ },
+ "code": {
+  "n": 1200,
+  "spearman_all": 0.368,
+  "spearman_within_mean": 0.324,
+  "top30_overlap": 0.486
+ },
+ "math": {
+  "n": 2630,
+  "spearman_all": 0.315,
+  "spearman_within_mean": 0.128,
+  "top30_overlap": 0.333
+ }
+}
