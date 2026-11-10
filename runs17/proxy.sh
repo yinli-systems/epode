@@ -6,6 +6,7 @@ R=/opt/keyframe-v12-20261106; cd $R; ulimit -n 524288
 NAME=$1; shift; for kv in "$@"; do export "$kv"; done
 . $R/mix7b.env
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace PYTHONUNBUFFERED=1 KF_FUSED_SWIGLU=1 KF_BF16_RESID=1 KF_PERF17=1
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-8} MKL_NUM_THREADS=${MKL_NUM_THREADS:-8}   # pod N has a 13.6-core quota: 128 default threads thrash (3x throttled)
 export TORCHINDUCTOR_CACHE_DIR=$R/.ind_proxy_$NAME
 PY=/opt/omni-tide-20261102/.venv/bin/python
 OUT=runs17/proxy_$NAME; rm -rf $OUT

@@ -16,7 +16,7 @@ for n in names:
 if not rows:
     sys.exit('no results yet')
 doms = sorted({d for r in rows.values() for d in r['bpb']})
-base = rows.get('a_base')
+base = rows.get('a_base') or rows.get('t2_base')
 print('run'.ljust(10) + ''.join(d[:9].rjust(10) for d in doms) + '    meanΔ%   avg8   loss   tok/s')
 for n, r in rows.items():
     cells, deltas = [], []
@@ -24,7 +24,7 @@ for n, r in rows.items():
         v = r['bpb'].get(d)
         if v is None:
             cells.append(''.rjust(10)); continue
-        if base and n != 'a_base' and d in base['bpb']:
+        if base and n not in ('a_base', 't2_base') and d in base['bpb']:
             dl = (v / base['bpb'][d] - 1) * 100; deltas.append(dl); cells.append(f'{v:.4f}{dl:+.1f}'.rjust(10)[-10:])
         else:
             cells.append(f'{v:.4f}'.rjust(10))
