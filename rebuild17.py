@@ -193,11 +193,13 @@ def cmd_build(a):
 def cmd_bench(a):
     from tokenizers import Tokenizer
     t65 = Tokenizer.from_file(T65)
-    for f in sorted(glob.glob('/opt/data17/bench17/b17_*.jsonl') + glob.glob('/opt/data17/bench17b/b17_*.jsonl')):
+    pats = os.environ.get('KF_BENCH_GLOB', '/opt/data17/bench17/b17_*.jsonl,/opt/data17/bench17b/b17_*.jsonl,/opt/data17/bench17c/b17c_*.jsonl')
+    for f in sorted(x for p in pats.split(',') for x in glob.glob(p)):    # KF_BENCH_GLOB: encode only these (new domains beside a running trainer)
         d = os.path.basename(f)[:-6]; os.makedirs(f'{a.out}/{d}', exist_ok=True)
         docs = [json.loads(l)['text'] for l in open(f)]
         ids = [np.concatenate([[0], np.asarray(e.ids, dtype=np.uint32)]) for e in t65.encode_batch(docs, add_special_tokens=False)]
-        np.concatenate(ids + [np.zeros(1, np.uint32)]).astype(np.uint16).tofile(f'{a.out}/{d}/bench.u16')
+        np.concatenate(ids + [np.zeros(1, np.uint32)]).astype(np.uint16).tofile(f'{a.out}/{d}/bench.u16.tmp')
+        os.replace(f'{a.out}/{d}/bench.u16.tmp', f'{a.out}/{d}/bench.u16')
         print('BENCH', d, len(docs), 'docs', sum(len(x) for x in ids), 'tokens', flush=True)
     print('BENCH_DONE', flush=True)
 
