@@ -121,13 +121,17 @@ class MoE(nn.Module):
         scores = torch.sigmoid(F.linear(x.float(), s.router.float()))
         idx = torch.topk(scores + s.bias.float(), c.moe_top_k, dim=-1).indices
         w = scores.gather(-1, idx); w = w / w.sum(-1, keepdim=True)
-        y = torch.zeros_like(x, dtype=torch.float32)
-        flat = idx.reshape(-1); tok = torch.arange(x.size(0), device=x.device).repeat_interleave(c.moe_top_k); wf = w.reshape(-1)
-        for e in torch.unique(flat).tolist():
-            sel = (flat == e).nonzero(as_tuple=True)[0]
-            t = tok[sel]
-            a, b = lin(x[t], s.w13[e]).chunk(2, -1)
-            y.index_add_(0, t, lin(F.silu(a) * b, s.w2[e]).float() * wf[sel, None])
+        flat = idx.reshape(-1); wf = w.reshape(-1)
+        tok = torch.arange(x.size(0), device=x.device).repeat_interleave(c.moe_top_k)
+        order = torch.argsort(flat, stable=True)                  # (token, expert) pairs grouped by expert
+        ts, ws = tok[order], wf[order]
+        counts = torch.bincount(flat, minlength=c.n_exp).tolist() # the layer's only host sync
+        xs = x[ts]; out = torch.empty(xs.size(0), shp[-1], device=x.device, dtype=torch.float32); o = 0
+        for e, n in enumerate(counts):
+            if n:
+                a, b = lin(xs[o:o + n], s.w13[e]).chunk(2, -1)
+                out[o:o + n] = lin(F.silu(a) * b, s.w2[e]).float(); o += n
+        y = torch.zeros_like(x, dtype=torch.float32).index_add_(0, ts, out * ws[:, None])
         y = y + s.shared(x).float()
         return y.view(shp)
 

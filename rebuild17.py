@@ -108,21 +108,23 @@ def cmd_index(a):
 
 
 _IDX = None
+_SIG = None
 
 
 def build_file(job):
-    global _IDX
+    global _IDX, _SIG
     d, path, out = job
     from tokenizers import Tokenizer
     if _IDX is None:
         _IDX = np.load(f'{out}/_decon65_index.npy')
+        _SIG = hashlib.sha256(_IDX.tobytes()).hexdigest()[:16]     # files built against another index are rebuilt
     t49, t65 = Tokenizer.from_file(T49), Tokenizer.from_file(T65)
     kp = f"{out}/_keep_{d}__{os.path.basename(path)}.npy"
     keep = np.load(kp) if os.path.exists(kp) else None
     a, cut = docs_of(path)
     os.makedirs(f'{out}/{d}', exist_ok=True); dst = f"{out}/{d}/{os.path.basename(path)}"
-    if os.path.exists(dst) and os.path.getsize(dst) > 0:
-        return d, 0, 0, 0, 0, 0                                         # resumable
+    if os.path.exists(dst) and os.path.getsize(dst) > 0 and os.path.exists(dst + '.idx') and open(dst + '.idx').read().strip() == _SIG:
+        return d, 0, 0, 0, 0, 0                                         # resumable: done against this exact index
     n_in = n_dup = n_con = tok_in = tok_out = 0; buf = []; k = 0
     B = 2048
     spans = []
@@ -156,6 +158,7 @@ def build_file(job):
     arr = np.concatenate(buf + [np.zeros(1, np.uint32)]) if buf else np.zeros(1, np.uint32)
     assert arr.max() < 65536
     arr.astype(np.uint16).tofile(dst + '.tmp'); os.replace(dst + '.tmp', dst)
+    open(dst + '.idx', 'w').write(_SIG + '\n')
     return d, n_in, n_dup, n_con, tok_in, tok_out
 
 

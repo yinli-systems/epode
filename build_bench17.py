@@ -16,9 +16,11 @@ Decontamination: every item body is checked on its own against a 13-gram index o
 Output: <out>/<domain>.jsonl, one document per line ({"text", "n_items"}), 1 to 5 solved items per document.
 usage: build_bench17.py --out /opt/data17/bench17 [--cap 40000]
 """
+import time
 import argparse, glob, hashlib, json, os, random, re, sys
 import numpy as np
 from datasets import load_dataset
+from hf17load import ld
 
 L = 'ABCDEFGHIJ'
 WORD = re.compile(r"\w+", re.U)
@@ -52,8 +54,13 @@ def build_index():
 
 
 def clean(body, idx):
+    """No 13-gram of the item occurs in any test text. idx is sorted and unique: one binary search per gram
+    (np.isin would re-sort the whole 17.7M-entry index on every call)."""
     g = grams(body)
-    return len(g) == 0 or not np.isin(g, idx, assume_unique=False).any()
+    if len(g) == 0 or len(idx) == 0:
+        return True
+    pos = np.minimum(np.searchsorted(idx, g), len(idx) - 1)
+    return not (idx[pos] == g).any()
 
 
 # ----------------------------------------------------------------- templates
@@ -78,7 +85,7 @@ def cot(q, opts, gold, rationale):
 # ----------------------------------------------------------------- sources -> (domain, body) items
 def ds(repo, config=None, split='train'):
     try:
-        return load_dataset(repo, config, split=split) if config else load_dataset(repo, split=split)
+        return ld(repo, config, split)               # datasets, then HF's parquet conversion (hf17load.py)
     except Exception as e:
         print('SKIP', repo, config, split, type(e).__name__, str(e)[:120], flush=True)
         return []
@@ -175,11 +182,14 @@ def main():
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     idx = build_index(); rng = random.Random(1717)
     by = {}; kept = drop = 0
+    drops = {}; t0 = time.time()
     for dom, body in items(a.cap):
         if clean(body, idx):
             by.setdefault(dom, []).append(body); kept += 1
         else:
-            drop += 1
+            drop += 1; drops[dom] = drops.get(dom, 0) + 1
+        if (kept + drop) % 20000 == 0:
+            print('PROGRESS', kept + drop, 'items', round(time.time() - t0), 's  current', dom, flush=True)
     stats = {}
     for dom, bodies in by.items():
         rng.shuffle(bodies); n = 0
@@ -188,7 +198,7 @@ def main():
             while i < len(bodies):
                 k = rng.randint(1, 5); doc = '\n\n'.join(bodies[i:i + k]); i += k
                 f.write(json.dumps({'text': doc, 'n_items': min(k, len(bodies) - i + k)}, ensure_ascii=False) + '\n'); n += 1
-        stats[dom] = dict(items=len(bodies), docs=n, MB=round(os.path.getsize(f'{a.out}/{dom}.jsonl') / 1e6, 1))
+        stats[dom] = dict(items=len(bodies), dropped=drops.get(dom, 0), docs=n, MB=round(os.path.getsize(f'{a.out}/{dom}.jsonl') / 1e6, 1))
         print('BENCH17', dom, json.dumps(stats[dom]), flush=True)
     json.dump(dict(stats=stats, kept=kept, dropped_contaminated=drop), open(f'{a.out}/stats.json', 'w'), indent=1)
     print('BENCH17_DONE kept', kept, 'dropped (13-gram hit)', drop, flush=True)
