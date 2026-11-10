@@ -21,7 +21,7 @@ blocking sync stopped training 103-163 s per round (26-38 s write, 27-33 s read,
 Checkpoints: with save_every (the trainer's checkpoint interval, a multiple of `every`), the round started at a
 checkpoint step first writes the outer state it starts from (theta, momentum, error feedback, round) to local disk as raw
 fp32 files. A resume from that checkpoint loads the state and re-runs the same round, so the trajectory is the one an
-uninterrupted run would take. The last three states are kept.
+uninterrupted run would take. The last two states are kept.
 
 usage (trainer):  outer = OuterSync17(params, buffers, dir, worker, workers, every, overlap=20, step=step, save_every=N)
                   each optimizer step:  outer.step(step)      at the last step:  outer.close(step)
@@ -150,7 +150,7 @@ class OuterSync17:
             list(ex.map(lambda kv: put(f'{tmp}/{kv[0]}.f32', raw(kv[1])), [('theta', s.theta), ('m', s.m), ('err', s.err)]))
         put(f'{tmp}/meta.json', json.dumps(dict(round=s.round, step=step, total=s.total, np=s.np_, sig=s.sig())).encode())
         shutil.rmtree(d, ignore_errors=True); os.replace(tmp, d)
-        for old in sorted(glob.glob(f'{s.state_dir}/state17_w{s.w}_s' + '[0-9]' * 8))[:-3]:
+        for old in sorted(glob.glob(f'{s.state_dir}/state17_w{s.w}_s' + '[0-9]' * 8))[:-2]:      # 86 GB each at 7B
             shutil.rmtree(old, ignore_errors=True)
 
     def _load_state(s, d):

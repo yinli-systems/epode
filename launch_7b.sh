@@ -12,35 +12,39 @@
 # Checkpoints every 1000 steps; keep7b.py (started below) backs up every 5000th to /workspace with sha256 read-back and
 # prunes old local ones only under the retention rule (workers agree, verified backup exists, newest 3 kept).
 # usage: KF_WORKER=0|1 KF_LR=... [KF_MTP=lam] launch_7b.sh stable|decay [micro]
+# smoke/test overrides: KF_REELS=<dir with every mix domain> KF_CFG=<cfg> KF_OUT=<run dir> KF_OUTER_TAG=<exchange subdir>
+#                       KF_SAVE_EVERY=<steps> KF_STOP=<stop step> KF_NO_KEEPER=1
 set -u
 R=/opt/keyframe-v12-20261106; cd "$R"
 ulimit -n 524288
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace PYTHONUNBUFFERED=1 \
-       TORCHINDUCTOR_CACHE_DIR=$R/.inductor7b OMP_NUM_THREADS=8 KF_OUTER_STATE=$R/runs7b/outer_state
+       TORCHINDUCTOR_CACHE_DIR=$R/.inductor7b OMP_NUM_THREADS=8 KF_OUTER_STATE=${KF_OUTER_STATE:-$R/runs7b/outer_state}
 export KF_FUSED_SWIGLU=${KF_FUSED_SWIGLU:-1} KF_BF16_RESID=${KF_BF16_RESID:-1} KF_PERF17=${KF_PERF17:-1}
 [ -n "${KF_MTP:-}" ] && export KF_MTP
 PY=/opt/omni-tide-20261102/.venv/bin/python
 [ -n "${KF_LR:-}" ] || { echo "set KF_LR (decided from the LR checks)"; exit 2; }
 KF_MIX_ENV=${KF_MIX_ENV:-$R/mix7b.env}; . "$KF_MIX_ENV"
-M=$R/reels_7b65; mkdir -p $M
+M=${KF_REELS:-$R/reels_7b65}; mkdir -p $M
 for d in $(echo "$KF_MIX,$KF_DECAY_MIX" | tr ',' '\n' | cut -d= -f1 | sort -u); do
   [ -e $M/$d ] && continue
   if [ -d /opt/data17/reels65/$d ] && ls /opt/data17/reels65/$d/*.u16 >/dev/null 2>&1; then ln -s /opt/data17/reels65/$d $M/$d; fi
-  [ -e $M/$d ] || { echo "missing domain $d in /opt/data17/reels65"; exit 3; }
+  [ -e $M/$d ] || { echo "missing domain $d in $M"; exit 3; }
 done
 # 100B tokens per worker: 96000 steps x 256 rows x 4096 = 1.05M tokens per step; decay over the last 20%
 STEPS=${KF_STEPS:-96000}; DECAY=$((STEPS / 5)); END=$((STEPS - DECAY)); W=${KF_WORKER:-0}; MICRO=${2:-16}; ACC=$((256 / MICRO))
-C="--reels $M --cfg $R/${KF_CFG:-kf7b65_cfg.json} --steps $STEPS --micro $MICRO --accum $ACC --lr $KF_LR --emb-lr 3e-4 --router-bias-lr 3e-3 --warmup 2000 --decay-steps $DECAY --save-every 1000"
+C="--reels $M --cfg $R/${KF_CFG:-kf7b65_cfg.json} --steps $STEPS --micro $MICRO --accum $ACC --lr $KF_LR --emb-lr 3e-4 --router-bias-lr 3e-3 --warmup 2000 --decay-steps $DECAY --save-every ${KF_SAVE_EVERY:-1000}"
 O="--outer-every 125 --outer-overlap 24 --worker-id $W --num-workers 2"; OD=/workspace/keyframe_v12_20261106/outer
-mkdir -p runs7b/main logs
+RUN=${KF_OUT:-runs7b/main}; TAG=${KF_OUTER_TAG:-7b17}; STOP=${KF_STOP:-$END}
+mkdir -p $RUN logs
 keeper() {   # $1 = exchange dir of this phase
-  pgrep -f "keep7b.py --run runs7b/main" >/dev/null || nohup $PY keep7b.py --run runs7b/main --worker $W --backup /workspace/keyframe_v12_20261106/ckpt7b \
+  [ -n "${KF_NO_KEEPER:-}" ] && return
+  pgrep -f "keep7b.py --run $RUN" >/dev/null || nohup $PY keep7b.py --run $RUN --worker $W --backup /workspace/keyframe_v12_20261106/ckpt7b \
       --outer-dir "$1" --every 5000 --keep 3 >> logs/keep7b.log 2>&1 &
 }
 case "$1" in
-  stable) X=""; ls runs7b/main/step_*.pt >/dev/null 2>&1 && X=--resume; keeper $OD/7b17
-          exec $PY train_text13.py $C $O --outer-dir $OD/7b17 $X --mix "$($PY mix13.py $M "$KF_MIX")" --stop-step $END --out runs7b/main ;;
-  decay)  keeper $OD/7b17_decay
-          exec $PY train_text13.py $C $O --outer-dir $OD/7b17_decay --resume --mix "$($PY mix13.py $M "$KF_DECAY_MIX")" --out runs7b/main ;;
+  stable) X=""; ls $RUN/step_*.pt >/dev/null 2>&1 && X=--resume; keeper $OD/$TAG
+          exec $PY train_text13.py $C $O --outer-dir $OD/$TAG $X --mix "$($PY mix13.py $M "$KF_MIX")" --stop-step $STOP --out $RUN ;;
+  decay)  keeper $OD/${TAG}_decay
+          exec $PY train_text13.py $C $O --outer-dir $OD/${TAG}_decay --resume --mix "$($PY mix13.py $M "$KF_DECAY_MIX")" --out $RUN ;;
   *) echo "usage: launch_7b.sh stable|decay [micro]"; exit 2 ;;
 esac

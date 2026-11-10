@@ -195,7 +195,8 @@ def main():
             if getattr(model, 'last_mtp', None) is not None:
                 bal['mtp'] = round(model.last_mtp.item(), 4); bal['main'] = round(total.item() - model.lam * model.last_mtp.item(), 4)
             emit(dict(step=step, loss=round(total.item(), 4), gnorm=round(float(gn), 3), lr=round(groups[0]['lr'], 7), tok_s=round(seen / dt), **bal,
-                      peak_gib=round(torch.cuda.max_memory_reserved() / 2**30, 1), epochs=reels.epochs()))
+                      peak_gib=round(torch.cuda.max_memory_reserved() / 2**30, 1), alloc_retries=torch.cuda.memory_stats().get('num_alloc_retries', 0),
+                      epochs=reels.epochs()))
             t0, seen = time.time(), 0
         if not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps)):
             torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None), f'{a.out}/step_{step:07d}.pt.tmp')
