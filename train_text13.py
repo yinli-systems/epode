@@ -30,6 +30,7 @@ def main():
     ap.add_argument('--warmup', type=int, default=300); ap.add_argument('--decay-steps', type=int, default=0)
     ap.add_argument('--save-every', type=int, default=1000); ap.add_argument('--seed', type=int, default=20261106)
     ap.add_argument('--outer-every', type=int, default=0); ap.add_argument('--outer-dir', default=''); ap.add_argument('--worker-id', type=int, default=0); ap.add_argument('--num-workers', type=int, default=1)
+    ap.add_argument('--outer-overlap', type=int, default=0, help='>0: overlapped int8 DiLoCo (outer_sync17), the outer update lands this many steps after its round starts')
     ap.add_argument('--resume', action='store_true'); ap.add_argument('--share-gpu', action='store_true'); ap.add_argument('--no-save', action='store_true')
     ap.add_argument('--init', default='', help='start from these weights (and MoE balancing biases) with fresh optimizers, data order and step 0')
     ap.add_argument('--fp8', default='', help='dense, moe or dense,moe: forward and input-gradient GEMMs in FP8; weight gradients stay BF16')
@@ -39,6 +40,14 @@ def main():
             raise SystemExit(f'unknown --fp8 part {part}')
         K.FP8[part] = True
     ck = sorted(glob.glob(f'{a.out}/step_*.pt'))
+    o17_state = lambda st: f"{os.environ.get('KF_OUTER_STATE', '') or a.outer_dir}/state17_w{a.worker_id}_s{st:08d}/meta.json"
+    if ck and a.outer_every and a.outer_overlap:
+        # a checkpoint taken where an outer round started (marked by a .outer17 sidecar) is usable only once that round's
+        # starting state reached disk; the last checkpoint of a phase (round landed by close()) needs none
+        good = [p for p in ck if not os.path.exists(p + '.outer17') or os.path.exists(o17_state(int(p.rsplit('_', 1)[1].split('.')[0])))]
+        if good and good[-1] != ck[-1]:
+            print(json.dumps(dict(event='outer17_resume_older', newest=ck[-1], using=good[-1])), flush=True)
+        ck = good or ck
     if ck and not a.resume:
         raise SystemExit('Output has checkpoints; pass --resume or choose a new directory')
     if not a.share_gpu and clients():
@@ -114,7 +123,14 @@ def main():
     def emit(d):
         d = dict(time=round(time.time(), 1), **d); log.write(json.dumps(d) + '\n'); log.flush(); print(json.dumps(d), flush=True)
     emit(dict(event='start', step=step, args=vars(a), params=sum(p.numel() for p in model.parameters()), report=KF.parameter_report(c, 0, 0), pool=reels.tokens))
-    outer = OuterSync(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every, step=step, emit=emit) if a.outer_every else None
+    o17 = bool(a.outer_every and a.outer_overlap)
+    if o17:
+        from outer_sync17 import OuterSync17
+        outer = OuterSync17(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every,
+                            overlap=a.outer_overlap, step=step, emit=emit, save_every=0 if a.no_save else a.save_every)
+    else:
+        outer = OuterSync(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every, step=step, emit=emit) if a.outer_every else None
+    last = a.stop_step or a.steps
     t0, seen = time.time(), 0
     prof = None
     P0 = int(os.environ.get('KF_PROFILE_AT', '0') or 0)          # profile steps P0..P0+3 and print the top kernels
@@ -166,7 +182,9 @@ def main():
             for m in moes:
                 m.bias.add_(a.router_bias_lr * torch.sign(m.load.mean() - m.load)); m.bias.sub_(m.bias.mean()); m.load.zero_()
         step += 1; seen += a.accum * a.micro * c.seq
-        if outer and step % a.outer_every == 0:
+        if o17:
+            (outer.close if step == last else outer.step)(step)
+        elif outer and step % a.outer_every == 0:
             outer.sync(step)
         if step % 10 == 0 or step == 1:
             torch.cuda.synchronize(); dt = time.time() - t0
@@ -182,6 +200,8 @@ def main():
         if not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps)):
             torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None), f'{a.out}/step_{step:07d}.pt.tmp')
             os.replace(f'{a.out}/step_{step:07d}.pt.tmp', f'{a.out}/step_{step:07d}.pt')
+            if o17 and outer.pending is not None and outer.pending['step'] == step:
+                open(f'{a.out}/step_{step:07d}.pt.outer17', 'w').write('round started; resume needs its outer state\n')
     emit(dict(event='done', step=step))
 
 
