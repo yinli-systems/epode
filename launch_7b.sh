@@ -17,6 +17,8 @@
 #                       KF_SAVE_EVERY=<steps> KF_STOP=<stop step> KF_NO_KEEPER=1
 #        KF_OUTER_ROOT=<dir>: exchange dir root (default /workspace/keyframe_v12_20261106/outer)
 #        KF_NO_SAVE=1: no checkpoints or outer state (speed tests)   KF_INIT=<ckpt>: start from its weights (speed tests)
+#        KF_SYNC18=1: sync v6 (outer_sync18.py): the trainer listens for / joins a peer through the local dir KF_OUTER_ROOT
+#                     (default /opt/outer18) that relay18.py mirrors; KF_ATTACH_NONCE + KF_ATTACH_SHA when joining
 #        KF_SOLO=1: this worker trains alone (no outer sync), e.g. while the other pod's /workspace is down; the other
 #                   worker rejoins later from one of this worker's checkpoints (fresh outer loop from shared weights)
 set -u
@@ -44,6 +46,7 @@ O="--outer-every 125 --outer-overlap 24 --worker-id $W --num-workers 2"; OD=${KF
 [ -n "${KF_NO_SAVE:-}" ] && O="$O --no-save"
 RUN=${KF_OUT:-runs7b/main}; TAG=${KF_OUTER_TAG:-7b17}; STOP=${KF_STOP:-$END}
 SOLO=""; [ -n "${KF_SOLO:-}" ] && { O="--worker-id $W --num-workers 1"; SOLO="--solo"; }
+[ -n "${KF_SYNC18:-}" ] && { OD=${KF_OUTER_ROOT:-/opt/outer18}; SOLO="--solo"; export KF_SYNC18; }   # v6 (outer_sync18): local exchange root carried by relay18.py; the keeper needs no peer agreement
 INIT=""; [ -n "${KF_INIT:-}" ] && INIT="--init $KF_INIT"   # speed tests: weights of a checkpoint, fresh optimizer, step 0
 mkdir -p $RUN logs
 keeper() {   # $1 = exchange dir of this phase
@@ -53,7 +56,7 @@ keeper() {   # $1 = exchange dir of this phase
 }
 case "$1" in
   stable) X=""; ls $RUN/step_*.pt >/dev/null 2>&1 && X=--resume; keeper $OD/$TAG
-          [ -n "$SOLO" ] && OUTER="" || OUTER="--outer-dir $OD/$TAG"
+          if [ -n "${KF_SOLO:-}" ]; then OUTER=""; elif [ -n "${KF_SYNC18:-}" ]; then OUTER="--outer-dir $OD"; else OUTER="--outer-dir $OD/$TAG"; fi
           exec $PY train_text13.py $C $O $OUTER $X $INIT --mix "$($PY mix13.py $M "$KF_MIX")" --stop-step $STOP --out $RUN ;;
   decay)  keeper $OD/${TAG}_decay
           exec $PY train_text13.py $C $O --outer-dir $OD/${TAG}_decay --resume --mix "$($PY mix13.py $M "$KF_DECAY_MIX")" --out $RUN ;;

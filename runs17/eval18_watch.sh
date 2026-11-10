@@ -1,0 +1,19 @@
+#!/bin/bash
+# Subset eval (eval18.py) of every EVERY-step checkpoint of the 7B run, beside the trainer on the same GPU (bf16 weights,
+# 10% memory cap, ~1% of throughput). One JSON per checkpoint in runs17/eval18/ and one summary line per checkpoint in
+# runs17/eval18/summary.jsonl. A checkpoint that fails twice is skipped (step_N.failed).
+# usage: eval18_watch.sh [every=1000]
+R=/opt/keyframe-v12-20261106; cd $R; EVERY=${1:-1000}; O=runs17/eval18; mkdir -p $O
+export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace HF_HOME=/opt/hf17 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
+PY=/opt/omni-tide-20261102/.venv/bin/python
+while true; do
+  for ck in $(ls runs7b/main/step_*.pt 2>/dev/null | sort -r); do
+    s=$((10#$(basename $ck .pt | sed 's/step_//'))); [ $((s % EVERY)) -eq 0 ] || continue
+    out=$O/step_$s.json; [ -s $out ] && continue; [ "$(cat $O/step_$s.failed 2>/dev/null)" = 2 ] && continue
+    nice -n 10 $PY eval18.py --ckpt $ck --out $out --mem-frac 0.10 > $O/step_$s.log 2>&1
+    if [ -s $out ] && grep -q '^EVAL18' $O/step_$s.log; then grep '^EVAL18' $O/step_$s.log | tail -1 | sed 's/^EVAL18 //' >> $O/summary.jsonl; echo "$(date -u +%T) EVAL18 step $s done"
+    else echo $(( $(cat $O/step_$s.failed 2>/dev/null || echo 0) + 1 )) > $O/step_$s.failed; echo "$(date -u +%T) EVAL18 step $s FAILED: $(grep -E 'Error|error' $O/step_$s.log | tail -1 | cut -c1-200)"; fi
+    break                               # newest unevaluated checkpoint first, then look again
+  done
+  sleep 240
+done

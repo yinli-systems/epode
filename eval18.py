@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Subset eval of one 7B checkpoint, cheap enough to run on the training GPU at every 1000-step checkpoint (~1%).
+
+One process, bf16 weights loaded directly (14 GB), capped with --mem-frac. Prompts are lm-eval's own (0.4.13), so the
+numbers line up with the full suites (heldout17.sh) and with competitors scored through lm-eval.
+
+  cloze / ranked (0-shot, first --mc items): hellaswag, arc_challenge, arc_easy, piqa, openbookqa, sciq  -> acc_norm
+                                             winogrande, boolq, commonsense_qa (letters)                  -> acc
+  MMLU both ways (5-shot, first --mc5 items of each of the 57 subjects): mmlu_continuation (cloze: each option's text
+      is scored) and mmlu (letters A-D in the prompt); ceval-valid (5-shot letters, Chinese)
+  continuous scores for every multiple-choice task, from the same log-likelihoods: p_gold (softmax probability of the
+      right choice; over per-character scores where acc_norm is the metric), brier, nll_per_char of the gold choice.
+      These move long before accuracy leaves chance.
+  generation: gsm8k_cot (8-shot CoT, strict "The answer is N." + flexible), triviaqa and nq_open (5-shot exact match)
+  code (own runner, lm-eval's prompts, sandboxed execution with pt_exec): humaneval + humaneval_plus tests (0-shot),
+      mbpp_plus problems with their base tests and their plus tests (3-shot, "[BEGIN] ... [DONE]")
+
+usage: eval18.py --ckpt X.pt --out out.json [--cfg kf7b65_cfg.json --tok tok17/bpe65536_r1.json --mem-frac 0.1]
+                 [--mc 200 --mc5 5 --gen 100 --he 82 --mbpp 100]        (0 skips a block)
+"""
+import argparse, ast, json, math, multiprocessing as mp, os, re, sys, time
+import torch
+
+R = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, R); sys.path.insert(0, R + '/hf17')
+NORM = ('hellaswag', 'arc_challenge', 'arc_easy', 'piqa', 'openbookqa', 'sciq')
+PLAIN = ('winogrande', 'boolq', 'commonsense_qa')
+HE_STOP = ['\nclass', '\ndef', '\n#', '\nif', '\nprint']
+MBPP_TMPL = "You are an expert Python programmer, and here is your task: {text} Your code should pass these tests:\n\n{t0}\n{t1}\n{t2}\n[BEGIN]\n"
+
+
+def gold_index(sample, choices):
+    t = sample['target']
+    if isinstance(t, (int, float)) or (isinstance(t, str) and t.strip().lstrip('-').isdigit()):
+        return int(t)
+    t = str(t).strip()
+    for i, c in enumerate(choices):
+        if c.strip() == t:
+            return i
+    return 'ABCDEFGHIJ'.index(t) if len(t) == 1 and t in 'ABCDEFGHIJ' else -1
+
+
+def mc_stats(samples, norm):
+    """acc / acc_norm and the continuous scores from lm-eval's per-choice log-likelihoods."""
+    n = acc = accn = pg = br = nll = bad = 0
+    for s in samples:
+        conts = [a[1] for a in s['arguments']]
+        ll = [float(r[0]) for r in s['filtered_resps']]
+        g = gold_index(s, conts)
+        if g < 0 or g >= len(ll):
+            bad += 1; continue
+        ln = [max(1, len(c)) for c in conts]
+        sc = [l / k for l, k in zip(ll, ln)] if norm else ll
+        m = max(sc); p = [math.exp(x - m) for x in sc]; z = sum(p); p = [x / z for x in p]
+        n += 1; acc += ll.index(max(ll)) == g; accn += max(range(len(ll)), key=lambda i: ll[i] / ln[i]) == g
+        pg += p[g]; br += sum((x - (i == g)) ** 2 for i, x in enumerate(p)); nll += -ll[g] / ln[g]
+    if not n:
+        return dict(n=0, unparsed=bad)
+    return dict(n=n, acc=round(100 * acc / n, 2), acc_norm=round(100 * accn / n, 2), p_gold=round(pg / n, 4), brier=round(br / n, 4),
+                nll_per_char=round(nll / n, 4), chance=round(100 / max(1, len(samples[0]['arguments'])), 1), unparsed=bad)
+
+
+def lm_tasks(lm, tm, tasks, limit, fewshot, samples=True):
+    import lm_eval
+    return lm_eval.simple_evaluate(model=lm, tasks=tasks, num_fewshot=fewshot, limit=limit, task_manager=tm, batch_size=lm.batch_size,
+                                   bootstrap_iters=0, log_samples=samples)
+
+
+def generate(model, tok, prompts, max_new, stops, batch=16):
+    out = []
+    for i in range(0, len(prompts), batch):
+        enc = tok(prompts[i:i + batch], return_tensors='pt', padding=True).to('cuda'); enc.pop('token_type_ids', None)
+        with torch.no_grad():
+            y = model.generate(**enc, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.pad_token_id, stop_strings=stops, tokenizer=tok)
+        for j in range(y.shape[0]):
+            t = tok.decode(y[j, enc['input_ids'].shape[1]:], skip_special_tokens=True)
+            cut = min([t.find(s) for s in stops if s in t] or [len(t)])
+            out.append(t[:cut])
+    return out
+
+
+def run_tests(rows):
+    import pt_exec
+    with mp.get_context('spawn').Pool(8) as pool:
+        return [s for _, s in pool.map(pt_exec.run, [json.dumps(r) for r in rows])]
+
+
+def code_block(model, tok, n_he, n_mbpp):
+    from hf17load import ld
+    res = {}
+    if n_he:
+        base = {r['task_id']: r for r in ld('openai/openai_humaneval', None, 'test')}
+        plus = {r['task_id']: r for r in ld('evalplus/humanevalplus', None, 'test')}
+        ids = sorted(base, key=lambda t: int(t.split('/')[1])); ids = ids[::max(1, len(ids) // n_he)][:n_he]
+        t0 = time.time(); gens = generate(model, tok, [base[t]['prompt'] for t in ids], 384, HE_STOP)
+        code = [base[t]['prompt'] + g for t, g in zip(ids, gens)]
+        st = run_tests([dict(uid=t, code=c, tests=[base[t]['test'] + f"\ncheck({base[t]['entry_point']})", 'assert True', 'assert True']) for t, c in zip(ids, code)])
+        sp = run_tests([dict(uid=t, code=c, tests=[plus[t]['test'] + f"\ncheck({plus[t]['entry_point']})", 'assert True', 'assert True']) for t, c in zip(ids, code) if t in plus])
+        res['humaneval'] = dict(n=len(ids), pass_at_1=round(100 * sum(s == 'pass' for s in st) / len(ids), 2), s=round(time.time() - t0))
+        res['humaneval_plus'] = dict(n=len(sp), pass_at_1=round(100 * sum(s == 'pass' for s in sp) / max(1, len(sp)), 2), timeouts=sum(s == 'timeout' for s in sp))
+        res['humaneval']['sample'] = gens[0][:300]
+    if n_mbpp:
+        import lm_eval
+        src = open(os.path.join(os.path.dirname(lm_eval.__file__), 'tasks', 'mbpp', 'utils.py')).read()
+        fn = next(f for f in ast.parse(src).body if isinstance(f, ast.FunctionDef) and f.name == 'list_fewshot_samples')
+        shots = ast.literal_eval(fn.body[0].value)                  # lm-eval's three few-shot problems, read without importing the module
+        text = lambda d: MBPP_TMPL.format(text=d.get('prompt') or d['text'], t0=d['test_list'][0], t1=d['test_list'][1], t2=d['test_list'][2])
+        head = '\n\n'.join(text(s) + s['code'] + '\n[DONE]' for s in shots) + '\n\n'
+        docs = list(ld('evalplus/mbppplus', None, 'test')); docs = docs[::max(1, len(docs) // n_mbpp)][:n_mbpp]
+        t0 = time.time(); gens = generate(model, tok, [head + text(d) for d in docs], 320, ['[DONE]'])
+        st = run_tests([dict(uid=str(d['task_id']), code=g, tests=list(d['test_list'][:3]) + ['assert True'] * (3 - min(3, len(d['test_list'])))) for d, g in zip(docs, gens)])
+        sp = run_tests([dict(uid=str(d['task_id']), code=g, tests=[d['test'], 'assert True', 'assert True']) for d, g in zip(docs, gens)])
+        res['mbpp'] = dict(n=len(docs), pass_at_1=round(100 * sum(s == 'pass' for s in st) / len(docs), 2), s=round(time.time() - t0), sample=gens[0][:300])
+        res['mbpp_plus'] = dict(n=len(docs), pass_at_1=round(100 * sum(s == 'pass' for s in sp) / len(docs), 2), timeouts=sum(s == 'timeout' for s in sp))
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--ckpt', required=True); ap.add_argument('--out', required=True)
+    ap.add_argument('--cfg', default=R + '/kf7b65_cfg.json'); ap.add_argument('--tok', default=R + '/tok17/bpe65536_r1.json')
+    ap.add_argument('--mem-frac', type=float, default=0.1); ap.add_argument('--batch', type=int, default=32)
+    ap.add_argument('--mc', type=int, default=200); ap.add_argument('--mc5', type=int, default=5); ap.add_argument('--gen', type=int, default=100)
+    ap.add_argument('--he', type=int, default=82); ap.add_argument('--mbpp', type=int, default=100)
+    a = ap.parse_args()
+    if a.mem_frac:
+        torch.cuda.set_per_process_memory_fraction(a.mem_frac)
+    torch.backends.cuda.enable_cudnn_sdp(False)
+    from transformers import PreTrainedTokenizerFast
+    from lm_eval.models.huggingface import HFLM
+    from lm_eval.tasks import TaskManager
+    from lm_eval17 import build_direct
+    t0 = time.time()
+    tok = PreTrainedTokenizerFast(tokenizer_file=a.tok, bos_token='<|eot|>', eos_token='<|eot|>', pad_token='<|eot|>')
+    model = build_direct(a.ckpt, a.cfg)
+    lm = HFLM(pretrained=model, tokenizer=tok, batch_size=a.batch, max_length=4096, add_bos_token=True)
+    tm = TaskManager(include_path=R + '/evals17/tasks')
+    out = dict(ckpt=a.ckpt, step=int(re.search(r'step_(\d+)', a.ckpt).group(1)) if re.search(r'step_(\d+)', a.ckpt) else None, mc={}, gen={}, code={}, seconds={})
+    t1 = time.time(); out['seconds']['load'] = round(t1 - t0)
+    if a.mc:
+        r = lm_tasks(lm, tm, list(NORM + PLAIN), a.mc, None)
+        for t in NORM + PLAIN:
+            out['mc'][t] = mc_stats(r['samples'][t], t in NORM)
+    if a.mc5:
+        r = lm_tasks(lm, tm, ['mmlu_continuation', 'mmlu', 'ceval-valid'], a.mc5, 5)
+        for grp, pre, norm in (('mmlu_cloze', 'mmlu_continuation_', False), ('mmlu_letters', 'mmlu_', False), ('ceval_letters', 'ceval-valid_', False)):
+            ss = [s for t, v in r['samples'].items() if t.startswith(pre) and (pre != 'mmlu_' or not t.startswith('mmlu_continuation_')) for s in v]
+            out['mc'][grp] = mc_stats(ss, norm)
+    t2 = time.time(); out['seconds']['mc'] = round(t2 - t1)
+    if a.gen:
+        r = lm_tasks(lm, tm, ['gsm8k_cot'], a.gen, None, samples=False)['results']['gsm8k_cot']
+        out['gen']['gsm8k_cot_8shot'] = {k.split(',')[1] if ',' in k else k: round(100 * v, 2) for k, v in r.items() if k.startswith('exact_match') and 'stderr' not in k}
+        r = lm_tasks(lm, tm, ['triviaqa', 'nq_open'], a.gen, 5, samples=False)['results']
+        for t in ('triviaqa', 'nq_open'):
+            out['gen'][t + '_5shot'] = {'exact_match': round(100 * next(v for k, v in r[t].items() if k.startswith('exact_match') and 'stderr' not in k), 2)}
+    t3 = time.time(); out['seconds']['gen'] = round(t3 - t2)
+    if a.he or a.mbpp:
+        tok.padding_side = 'left'
+        try:
+            out['code'] = code_block(model, tok, a.he, a.mbpp)
+        except Exception as e:
+            out['code'] = dict(error=f'{type(e).__name__}: {e}'[:300])
+    out['seconds']['code'] = round(time.time() - t3); out['seconds']['total'] = round(time.time() - t0)
+    json.dump(out, open(a.out, 'w'), indent=1)
+    core = [out['mc'][t]['acc_norm'] for t in NORM if out['mc'].get(t, {}).get('n')] + [out['mc'][t]['acc'] for t in PLAIN if out['mc'].get(t, {}).get('n')]
+    line = dict(step=out['step'], core9=round(sum(core) / len(core), 2) if core else None,
+                **{t: (out['mc'][t]['acc_norm'] if t in NORM else out['mc'][t]['acc']) for t in out['mc'] if out['mc'][t].get('n')},
+                **{'p_' + t: out['mc'][t]['p_gold'] for t in ('mmlu_cloze', 'mmlu_letters', 'hellaswag', 'arc_challenge') if out['mc'].get(t, {}).get('n')},
+                **{k: (v.get('strict-match', v.get('exact_match'))) for k, v in out['gen'].items()},
+                **{k: v['pass_at_1'] for k, v in out['code'].items() if isinstance(v, dict) and 'pass_at_1' in v}, s=out['seconds']['total'])
+    print('EVAL18', json.dumps(line), flush=True)
+
+
+if __name__ == '__main__':
+    main()

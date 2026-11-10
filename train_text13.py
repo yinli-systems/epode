@@ -41,7 +41,7 @@ def main():
         K.FP8[part] = True
     ck = sorted(glob.glob(f'{a.out}/step_*.pt'))
     o17_state = lambda st: f"{os.environ.get('KF_OUTER_STATE', '') or a.outer_dir}/state17_w{a.worker_id}_s{st:08d}/meta.json"
-    if ck and a.outer_every and a.outer_overlap:
+    if ck and a.outer_every and a.outer_overlap and not os.environ.get('KF_SYNC18'):      # v6 keeps no outer state: every checkpoint is usable
         # a checkpoint taken where an outer round started (marked by a .outer17 sidecar) is usable only once that round's
         # starting state reached disk; the last checkpoint of a phase (round landed by close()) needs none
         good = [p for p in ck if not os.path.exists(p + '.outer17') or os.path.exists(o17_state(int(p.rsplit('_', 1)[1].split('.')[0])))]
@@ -135,7 +135,14 @@ def main():
         d = dict(time=round(time.time(), 1), **d); log.write(json.dumps(d) + '\n'); log.flush(); print(json.dumps(d), flush=True)
     emit(dict(event='start', step=step, args=vars(a), params=sum(p.numel() for p in model.parameters()), report=KF.parameter_report(c, 0, 0), pool=reels.tokens))
     o17 = bool(a.outer_every and a.outer_overlap)
-    if o17:
+    sync18 = o17 and bool(os.environ.get('KF_SYNC18'))        # outer_sync18: local exchange dir + relay, detach / attach without a restart
+    if sync18:
+        from outer_sync18 import OuterSync18
+        outer = OuterSync18(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every,
+                            overlap=a.outer_overlap, emit=emit, nonce=os.environ.get('KF_ATTACH_NONCE', ''), theta_sha=os.environ.get('KF_ATTACH_SHA', ''),
+                            grace=float(os.environ.get('KF_SYNC18_GRACE', '1800')), stale=float(os.environ.get('KF_SYNC18_STALE', '300')),
+                            join=float(os.environ.get('KF_SYNC18_JOIN', '1800')))
+    elif o17:
         from outer_sync17 import OuterSync17
         outer = OuterSync17(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every,
                             overlap=a.outer_overlap, step=step, emit=emit, save_every=0 if a.no_save else a.save_every)
@@ -147,6 +154,16 @@ def main():
     P0 = int(os.environ.get('KF_PROFILE_AT', '0') or 0)          # profile steps P0..P0+3 and print the top kernels
     TIMING = int(os.environ.get('KF_TIMING_AT', '0') or 0)       # from this step on, synchronize and log data/fwd/bwd/optimizer seconds
     GUARD = float(os.environ.get('KF_GUARD', '0') or 0); ema_g, skipped = None, 0
+    VAL = int(os.environ.get('KF_VAL_EVERY', '0') or 0)          # every VAL steps: held-out bits per byte per domain, forward only
+    if VAL:                                                       # (eval_kf12's decision metric, on this worker's live weights)
+        import eval_kf12 as E
+        vtok = KF.load_tokenizer(os.environ.get('KF_VAL_TOK', 'tok17/bpe65536_r1.json')); vsegs = {}
+        for f in sorted(glob.glob(os.environ.get('KF_VAL_DIR', 'tok/heldout') + '/*.jsonl')):
+            texts = [json.loads(l)[:6000] for _, l in zip(range(int(os.environ.get('KF_VAL_DOCS', '150'))), open(f))]
+            vsegs[os.path.basename(f)[:-6]] = ([(i, [K.EOT] + vtok.encode(t, add_special_tokens=False).ids[:E.SEQ - 2], 1) for i, t in enumerate(texts)],
+                                               sum(len(t.encode()) for t in texts))
+        if not vsegs or E.SEQ != c.seq:
+            emit(dict(event='val_off', reason='no held-out files or sequence length mismatch')); VAL = 0
     while step < (a.stop_step or a.steps):
         if P0 and step == P0:
             prof = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA])
@@ -221,7 +238,10 @@ def main():
             for m in moes:
                 m.bias.add_(a.router_bias_lr * torch.sign(m.load.mean() - m.load)); m.bias.sub_(m.bias.mean()); m.load.zero_()
         step += 1; seen += a.accum * a.micro * c.seq
-        if o17:
+        attach = outer.poll(step) if sync18 and not a.no_save else ''     # the peer (re)started and asks for a fresh outer loop
+        if attach:
+            outer.prepare_attach(step)                           # then: checkpoint below, new loop from exactly these weights
+        elif o17:
             (outer.close if step == last else outer.step)(step)
         elif outer and step % a.outer_every == 0:
             outer.sync(step)
@@ -237,10 +257,22 @@ def main():
                       peak_gib=round(torch.cuda.max_memory_reserved() / 2**30, 1), alloc_retries=torch.cuda.memory_stats().get('num_alloc_retries', 0),
                       epochs=reels.epochs()))
             t0, seen = time.time(), 0
-        if not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps)):
+        if VAL and step % VAL == 0:
+            try:                                                  # any failure turns the check off; it must never stop training
+                tv = time.time()
+                with shadow.on():
+                    bpb = {d: round(float(-E.logprobs(model, c, sg).sum() / math.log(2) / nb), 4) for d, (sg, nb) in vsegs.items()}
+                torch.cuda.synchronize()
+                emit(dict(event='val', step=step, bpb=bpb, mean=round(sum(bpb.values()) / len(bpb), 4), seconds=round(time.time() - tv, 1)))
+                t0 += time.time() - tv                            # keep tok_s a training-only rate
+            except Exception as e:
+                emit(dict(event='val_error', step=step, error=f'{type(e).__name__}: {e}'[:300])); VAL = 0
+        if not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps) or attach):
             torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None), f'{a.out}/step_{step:07d}.pt.tmp')
             os.replace(f'{a.out}/step_{step:07d}.pt.tmp', f'{a.out}/step_{step:07d}.pt')
-            if o17 and outer.pending is not None and outer.pending['step'] == step:
+            if attach:
+                outer.reattach(step, attach, f'step_{step:07d}.pt')
+            if o17 and not sync18 and outer.pending is not None and outer.pending['step'] == step:
                 open(f'{a.out}/step_{step:07d}.pt.outer17', 'w').write('round started; resume needs its outer state\n')
     emit(dict(event='done', step=step))
 
