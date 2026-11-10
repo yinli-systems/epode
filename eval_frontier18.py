@@ -26,14 +26,19 @@ R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, R); sys.path.
 import fmt18 as F
 
 RAW, DEC = '/opt/evals17/decon18/raw', '/opt/evals17/decon18'
-SCANS = ['/opt/data17/decon_scan18.json', '/opt/data17/decon_scan18_hle.json']
-SIZES = dict(small=dict(gpqa_diamond=198, supergpqa=500, simpleqa=300, hle_mc=513, hle_exact=400, math=999, bbeh=5, lcb=100, crux=100, arc=10, ruler=40,
-                        math_toks=512, bbeh_toks=384, lcb_toks=512),
-             smoke=dict(gpqa_diamond=20, supergpqa=20, simpleqa=20, hle_mc=20, hle_exact=20, math=3, bbeh=1, lcb=5, crux=10, arc=3, ruler=3,
-                        math_toks=256, bbeh_toks=256, lcb_toks=384),
-             full=dict(gpqa_diamond=198, supergpqa=3000, simpleqa=4326, hle_mc=513, hle_exact=1645, math=999, bbeh=40, lcb=923, crux=800, arc=120, ruler=100,
-                       math_toks=1024, bbeh_toks=768, lcb_toks=768))
 CTX = 4096
+SCANS = ['/opt/data17/decon_scan18.json', '/opt/data17/decon_scan18_hle.json']
+# Per-item cost beside the trainer, measured on step 3000 (smoke run, 2026-11-10): letter-scored MC ~0.3 s, 24-token answers
+# ~1 s, minerva math ~15 s per problem at 256 tokens (batch 4), BBEH ~30 s per item (long prompts run one at a time),
+# LCB ~16 s at 384 tokens, CRUXEval ~2.5 s, ARC-AGI-2 ~90 s per test input (long outputs, one at a time), RULER ~6 s.
+# The whole smoke run (3-20 items per task) took 1,477 s. "small" is sized to ~70 min on pod M; "full" needs a GPU of its own.
+ALL_MATH = ('aime_2025', 'aime_2026', 'hmmt_feb_2025', 'hmmt_nov_2025', 'hmmt_feb_2026')
+SIZES = dict(small=dict(gpqa_diamond=198, supergpqa=500, simpleqa=300, hle_mc=513, hle_exact=200, math=999, bbeh=1, lcb=60, crux=60, arc=4, ruler=20,
+                        math_toks=384, bbeh_toks=384, lcb_toks=512, bbeh_max_prompt=2400, math_sets=('aime_2026', 'hmmt_nov_2025', 'hmmt_feb_2026')),
+             smoke=dict(gpqa_diamond=20, supergpqa=20, simpleqa=20, hle_mc=20, hle_exact=20, math=3, bbeh=1, lcb=5, crux=10, arc=3, ruler=3,
+                        math_toks=256, bbeh_toks=256, lcb_toks=384, bbeh_max_prompt=2400, math_sets=ALL_MATH),
+             full=dict(gpqa_diamond=198, supergpqa=3000, simpleqa=4326, hle_mc=513, hle_exact=1645, math=999, bbeh=40, lcb=923, crux=800, arc=120, ruler=100,
+                       math_toks=1024, bbeh_toks=768, lcb_toks=768, bbeh_max_prompt=CTX, math_sets=ALL_MATH))
 
 
 # ----------------------------------------------------------------- test items and the clean subsets
@@ -322,7 +327,7 @@ def minerva_shots():
 
 def t_math(lm, size, bad, ctl, rng):
     shots = '' if ctl else minerva_shots(); out = {}
-    for name in ('aime_2025', 'aime_2026', 'hmmt_feb_2025', 'hmmt_nov_2025', 'hmmt_feb_2026'):
+    for name in size['math_sets']:                             # small: the contests without any hit in the training reels
         rows = raw(name)[:size['math']]
         prompts = [shots + F.comp_math(r['problem']) for r in rows]
         gens = [f" x\nFinal Answer: The final answer is ${r['answer']}$. I hope it is correct." for r in rows] if ctl else lm.generate(prompts, size['math_toks'], ['Problem:'])
@@ -337,7 +342,7 @@ def t_bbeh(lm, size, bad, ctl, rng):
         by[r['task']].append(i)
     pick, too_long = [], 0
     for t, ix in sorted(by.items()):
-        cand = [i for i in ix if lm.ntok(F.bbeh(rows[i]['input'])) + size['bbeh_toks'] <= CTX]
+        cand = [i for i in ix if lm.ntok(F.bbeh(rows[i]['input'])) + size['bbeh_toks'] <= min(CTX, size['bbeh_max_prompt'] + size['bbeh_toks'])]
         too_long += len(ix) - len(cand); pick += rng.sample(cand, min(size['bbeh'], len(cand)))
     pick.sort()
     gens = [f" so. The answer is: {rows[i]['target']}" for i in pick] if ctl else lm.generate([F.bbeh(rows[i]['input']) for i in pick], size['bbeh_toks'], ['\nQ:'])
