@@ -10,7 +10,15 @@ while true; do
   for ck in $(ls runs7b/main/step_*.pt 2>/dev/null | sort -r); do
     s=$((10#$(basename $ck .pt | sed 's/step_//'))); [ $((s % EVERY)) -eq 0 ] || continue
     out=$O/step_$s.json; [ -s $out ] && continue; [ "$(cat $O/step_$s.failed 2>/dev/null)" = 2 ] && continue
-    nice -n 10 $PY eval18.py --ckpt $ck --out $out --mem-frac 0.12 > $O/step_$s.log 2>&1
+    # GPU memory the eval may take = what is free now minus 3 GiB that stay free for the trainer (its reserved memory grew
+    # from 226 to 249 GiB over the first validation and sync rounds; a trainer that cannot grow crashes). Batch follows the cap.
+    read TOT USED <<< "$(nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | head -1 | tr ',' ' ')"
+    FRAC=$(python3 -c "print(round(max(0.0, min(0.12, ($TOT - $USED - 3072) / $TOT)), 4))"); B=$(python3 -c "f=$FRAC*$TOT/1024; print(32 if f >= 28 else 16 if f >= 22 else 8)")
+    if python3 -c "import sys; sys.exit(0 if $FRAC * $TOT / 1024 >= 15.5 else 1)"; then
+      nice -n 10 $PY eval18.py --ckpt $ck --out $out --mem-frac $FRAC --batch $B > $O/step_$s.log 2>&1
+    else
+      echo "$(date -u +%T) EVAL18 step $s postponed: only $((TOT - USED)) MiB of GPU memory free"; sleep 600; continue
+    fi
     if [ -s $out ] && grep -q '^EVAL18' $O/step_$s.log; then grep '^EVAL18' $O/step_$s.log | tail -1 | sed 's/^EVAL18 //' >> $O/summary.jsonl; echo "$(date -u +%T) EVAL18 step $s done"
     else echo $(( $(cat $O/step_$s.failed 2>/dev/null || echo 0) + 1 )) > $O/step_$s.failed; echo "$(date -u +%T) EVAL18 step $s FAILED: $(grep -E 'Error|error' $O/step_$s.log | tail -1 | cut -c1-200)"; fi
     break                               # newest unevaluated checkpoint first, then look again

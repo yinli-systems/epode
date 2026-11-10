@@ -9,7 +9,9 @@ import argparse, json, multiprocessing as mp, os, resource, shutil, subprocess, 
 
 RUNNER = r'''
 import sys, os, json
-code, tests, root = json.load(open(sys.argv[1]))
+code, tests, root, *rest = json.load(open(sys.argv[1]))
+for m in (rest[0] if rest else []):     # trusted libraries the tests need, loaded before the guard (numpy loads ctypes)
+    __import__(m)
 def guard(event, args):
     if event in ('socket.__new__', 'socket.connect', 'socket.bind', 'subprocess.Popen', 'os.system', 'os.exec', 'os.fork', 'os.forkpty',
                  'os.posix_spawn', 'os.spawn', 'ctypes.dlopen', 'ctypes.dlsym', 'os.kill', 'shutil.rmtree', 'os.chmod', 'os.chown'):
@@ -30,9 +32,9 @@ print('ALL_TESTS_PASSED')
 '''
 
 
-def limits():
-    resource.setrlimit(resource.RLIMIT_CPU, (6, 6))
-    resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
+def limits(cpu=6, mem_gb=1):
+    resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
+    resource.setrlimit(resource.RLIMIT_AS, (mem_gb << 30, mem_gb << 30))
     resource.setrlimit(resource.RLIMIT_FSIZE, (1 << 22, 1 << 22))
     resource.setrlimit(resource.RLIMIT_NPROC, (64, 64))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
@@ -53,12 +55,19 @@ def run(line):
     root = tempfile.mkdtemp(prefix='kfx', dir='/tmp')
     os.chmod(root, 0o777)
     spec = f'{root}/s.json'
-    json.dump([code, tests, root], open(spec, 'w'))
+    json.dump([code, tests, root] + ([list(row.get('preload') or [])] if row.get('preload') else []), open(spec, 'w'))
     runner = f'{root}/r.py'
     open(runner, 'w').write(RUNNER)
+    # optional per row (benchmark scoring): site=True puts the interpreter's site-packages on the path (EvalPlus tests import
+    # numpy; -S hides it), cpu / mem_gb / wall raise the limits for the long plus test suites. Defaults are unchanged.
+    site, cpu, mem, wall = bool(row.get('site')), int(row.get('cpu', 6)), int(row.get('mem_gb', 1)), float(row.get('wall', 10))
+    env = {'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1'} if site else {}
     try:
-        p = subprocess.run([sys.executable, '-I', '-S', runner, spec], capture_output=True, text=True, timeout=10, cwd=root, env={}, preexec_fn=limits)
+        p = subprocess.run([sys.executable, '-I'] + ([] if site else ['-S']) + [runner, spec], capture_output=True, text=True, timeout=wall, cwd=root,
+                           env=env, preexec_fn=lambda: limits(cpu, mem))
         status = 'pass' if p.returncode == 0 and 'ALL_TESTS_PASSED' in p.stdout else 'fail'
+        if row.get('why') and status == 'fail':
+            status = 'fail: ' + (p.stderr.strip().splitlines() or [''])[-1][:160]
     except subprocess.TimeoutExpired:
         status = 'timeout'
     finally:
