@@ -19,7 +19,7 @@ under "errors" and the others are kept.
       mbpp_plus problems with their base tests and their plus tests (3-shot, "[BEGIN] ... [DONE]")
 
 usage: eval18.py --ckpt X.pt --out out.json [--cfg kf7b65_cfg.json --tok tok17/bpe65536_r1.json --mem-frac 0.1]
-                 [--mc 200 --mc5 5 --gen 100 --he 82 --mbpp 100]        (0 skips a block)
+                 [--mc 150 --mc5 3 --gen 40 --qa 50 --he 41 --mbpp 50 and the --*-toks limits]        (0 skips a block)
 """
 import argparse, ast, gc, json, math, multiprocessing as mp, os, re, sys, time
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')   # the eval lives under a small memory cap beside the trainer
@@ -64,10 +64,10 @@ def mc_stats(samples, norm):
                 nll_per_char=round(nll / n, 4), chance=round(100 / max(1, len(samples[0]['arguments'])), 1), unparsed=bad)
 
 
-def lm_tasks(lm, tm, tasks, limit, fewshot, samples=True):
+def lm_tasks(lm, tm, tasks, limit, fewshot, samples=True, max_toks=None):
     import lm_eval
     return lm_eval.simple_evaluate(model=lm, tasks=tasks, num_fewshot=fewshot, limit=limit, task_manager=tm, batch_size=lm.batch_size,
-                                   bootstrap_iters=0, log_samples=samples)
+                                   bootstrap_iters=0, log_samples=samples, gen_kwargs=f'max_gen_toks={max_toks}' if max_toks else None)
 
 
 def guarded(lm, batch, name, out, fn):
@@ -112,14 +112,14 @@ def run_tests(rows):
         return [s for _, s in pool.map(pt_exec.run, [json.dumps(r) for r in rows])]
 
 
-def code_block(model, tok, n_he, n_mbpp):
+def code_block(model, tok, n_he, n_mbpp, he_toks=384, mbpp_toks=320):
     from hf17load import ld
     res = {}
     if n_he:
         base = {r['task_id']: r for r in ld('openai/openai_humaneval', None, 'test')}
         plus = {r['task_id']: r for r in ld('evalplus/humanevalplus', None, 'test')}
         ids = sorted(base, key=lambda t: int(t.split('/')[1])); ids = ids[::max(1, len(ids) // n_he)][:n_he]
-        t0 = time.time(); gens = generate(model, tok, [base[t]['prompt'] for t in ids], 384, HE_STOP)
+        t0 = time.time(); gens = generate(model, tok, [base[t]['prompt'] for t in ids], he_toks, HE_STOP)
         code = [base[t]['prompt'] + g for t, g in zip(ids, gens)]
         st = run_tests([dict(uid=t, code=c, tests=[base[t]['test'] + f"\ncheck({base[t]['entry_point']})", 'assert True', 'assert True']) for t, c in zip(ids, code)])
         sp = run_tests([dict(uid=t, code=c, tests=[plus[t]['test'] + f"\ncheck({plus[t]['entry_point']})", 'assert True', 'assert True']) for t, c in zip(ids, code) if t in plus])
@@ -134,7 +134,7 @@ def code_block(model, tok, n_he, n_mbpp):
         text = lambda d: MBPP_TMPL.format(text=d.get('prompt') or d['text'], t0=d['test_list'][0], t1=d['test_list'][1], t2=d['test_list'][2])
         head = '\n\n'.join(text(s) + s['code'] + '\n[DONE]' for s in shots) + '\n\n'
         docs = list(ld('evalplus/mbppplus', None, 'test')); docs = docs[::max(1, len(docs) // n_mbpp)][:n_mbpp]
-        t0 = time.time(); gens = generate(model, tok, [head + text(d) for d in docs], 320, ['[DONE]'])
+        t0 = time.time(); gens = generate(model, tok, [head + text(d) for d in docs], mbpp_toks, ['[DONE]'])
         st = run_tests([dict(uid=str(d['task_id']), code=g, tests=list(d['test_list'][:3]) + ['assert True'] * (3 - min(3, len(d['test_list'])))) for d, g in zip(docs, gens)])
         sp = run_tests([dict(uid=str(d['task_id']), code=g, tests=[d['test'], 'assert True', 'assert True']) for d, g in zip(docs, gens)])
         res['mbpp'] = dict(n=len(docs), pass_at_1=round(100 * sum(s == 'pass' for s in st) / len(docs), 2), s=round(time.time() - t0), sample=gens[0][:300])
@@ -147,8 +147,13 @@ def main():
     ap.add_argument('--ckpt', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--cfg', default=R + '/kf7b65_cfg.json'); ap.add_argument('--tok', default=R + '/tok17/bpe65536_r1.json')
     ap.add_argument('--mem-frac', type=float, default=0.12); ap.add_argument('--batch', type=int, default=32)
-    ap.add_argument('--mc', type=int, default=200); ap.add_argument('--mc5', type=int, default=5); ap.add_argument('--gen', type=int, default=100)
-    ap.add_argument('--he', type=int, default=82); ap.add_argument('--mbpp', type=int, default=100)
+    # defaults = the per-1000-step subset. Measured beside the trainer on 2026-11-10 with --mc 200 --mc5 5 --gen 100 --qa 100 --he 82
+    # --mbpp 100 and lm-eval's 256-token limit: 2146 s (mc 445, gen 972, code 717) at -22% trainer speed, far too much.
+    ap.add_argument('--mc', type=int, default=150); ap.add_argument('--mc5', type=int, default=3)
+    ap.add_argument('--gen', type=int, default=40, help='gsm8k_cot problems'); ap.add_argument('--gsm-toks', type=int, default=200)
+    ap.add_argument('--qa', type=int, default=50, help='triviaqa and nq_open questions each'); ap.add_argument('--qa-toks', type=int, default=24)
+    ap.add_argument('--he', type=int, default=41); ap.add_argument('--he-toks', type=int, default=256)
+    ap.add_argument('--mbpp', type=int, default=50); ap.add_argument('--mbpp-toks', type=int, default=256)
     a = ap.parse_args()
     if a.mem_frac:
         torch.cuda.set_per_process_memory_fraction(a.mem_frac)
@@ -182,10 +187,11 @@ def main():
                 out['mc'][grp] = mc_stats(ss, norm)
     t2 = time.time(); out['seconds']['mc'] = round(t2 - t1)
     if a.gen:
-        r = guarded(lm, max(1, a.batch // 4), 'gsm8k_cot', out, lambda: lm_tasks(lm, tm, ['gsm8k_cot'], a.gen, None, samples=False)['results']['gsm8k_cot'])
+        r = guarded(lm, max(1, a.batch // 4), 'gsm8k_cot', out, lambda: lm_tasks(lm, tm, ['gsm8k_cot'], a.gen, None, samples=False, max_toks=a.gsm_toks)['results']['gsm8k_cot'])
         if r:
             out['gen']['gsm8k_cot_8shot'] = {k.split(',')[1] if ',' in k else k: round(100 * v, 2) for k, v in r.items() if k.startswith('exact_match') and 'stderr' not in k}
-        r = guarded(lm, max(1, a.batch // 2), 'triviaqa_nq', out, lambda: lm_tasks(lm, tm, ['triviaqa', 'nq_open'], a.gen, 5, samples=False)['results'])
+    if a.qa:                                                   # short answers: the scorer cuts at the first newline, 24 tokens are plenty
+        r = guarded(lm, max(1, a.batch // 2), 'triviaqa_nq', out, lambda: lm_tasks(lm, tm, ['triviaqa', 'nq_open'], a.qa, 5, samples=False, max_toks=a.qa_toks)['results'])
         for t in (('triviaqa', 'nq_open') if r else ()):
             out['gen'][t + '_5shot'] = {'exact_match': round(100 * next(v for k, v in r[t].items() if k.startswith('exact_match') and 'stderr' not in k), 2)}
     t3 = time.time(); out['seconds']['gen'] = round(t3 - t2)
@@ -195,7 +201,7 @@ def main():
             if he or mb:
                 gc.collect(); torch.cuda.empty_cache()
                 try:
-                    out['code'].update(code_block(model, tok, he, mb))
+                    out['code'].update(code_block(model, tok, he, mb, a.he_toks, a.mbpp_toks))
                 except Exception as e:
                     out['errors'][name] = f'{type(e).__name__}: {e}'[:300]; print('EVAL18_BLOCK_FAILED', name, out['errors'][name], flush=True)
     out['seconds']['code'] = round(time.time() - t3); out['seconds']['total'] = round(time.time() - t0)

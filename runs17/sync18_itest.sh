@@ -11,7 +11,7 @@ export OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 TORCHINDUCTOR_CACHE_DIR=$R/.ind_opt17
 PY=/opt/omni-tide-20261102/.venv/bin/python; T=${T18:-/opt/t18}; OUT=${OUT18:-runs17/sync18_itest.txt}
 pkill -f "[o]uter-dir $T/" 2>/dev/null; pkill -f "[r]elay18.py --root $T/" 2>/dev/null; sleep 1; rm -rf $T; mkdir -p $T/w0 $T/w1 $T/store $T/run0 $T/run1; : > $OUT
 ARGS="--reels /opt/data17/sub65 --cfg runs17/cfg_tiny65.json --steps 100000 --micro 4 --accum 2 --lr 3e-3 --emb-lr 3e-4 --router-bias-lr 3e-3 --warmup 10 --decay-steps 16 --save-every 100 --seed 17 --share-gpu --outer-every 20 --outer-overlap 4 --num-workers 2"
-relays() { for w in 0 1; do nohup $PY relay18.py --root $T/w$w --store $T/store --me $w --run $T/run$w --poll 0.5 --par 4 >> $T/relay$w.log 2>&1 & done; }
+relays() { for w in 0 1; do nohup $PY relay18.py --root $T/w$w --store $T/store --me $w --run $T/run$w --poll 0.5 --par 4 --bucket 3 >> $T/relay$w.log 2>&1 & done; }
 step() { local v; v=$(grep '"loss"' $T/run$1/log.jsonl 2>/dev/null | tail -1 | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['step'])" 2>/dev/null); echo ${v:-0}; }
 count() { local c; c=$(grep -c "\"event\": \"$2\"" $T/run$1/log.jsonl 2>/dev/null); echo ${c:-0}; }
 wait_for() { local d=$1; shift; for i in $(seq $d); do eval "$*" && return 0; sleep 2; done; return 1; }
