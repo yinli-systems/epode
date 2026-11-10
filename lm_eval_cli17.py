@@ -6,5 +6,10 @@ import torch
 torch.backends.cuda.enable_cudnn_sdp(False)
 from lm_eval.__main__ import cli_evaluate
 
+import os, sys
+T = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'evals17', 'tasks')
+if os.path.isdir(T) and '--include_path' not in sys.argv:
+    sys.argv += ['--include_path', T]                 # our custom tasks (gsm_symbolic)
+
 if __name__ == '__main__':
     cli_evaluate()

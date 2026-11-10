@@ -193,7 +193,7 @@ def cmd_build(a):
 def cmd_bench(a):
     from tokenizers import Tokenizer
     t65 = Tokenizer.from_file(T65)
-    for f in sorted(glob.glob('/opt/data17/bench17/b17_*.jsonl')):
+    for f in sorted(glob.glob('/opt/data17/bench17/b17_*.jsonl') + glob.glob('/opt/data17/bench17b/b17_*.jsonl')):
         d = os.path.basename(f)[:-6]; os.makedirs(f'{a.out}/{d}', exist_ok=True)
         docs = [json.loads(l)['text'] for l in open(f)]
         ids = [np.concatenate([[0], np.asarray(e.ids, dtype=np.uint32)]) for e in t65.encode_batch(docs, add_special_tokens=False)]

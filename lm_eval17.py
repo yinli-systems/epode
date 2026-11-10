@@ -9,7 +9,7 @@ prepends. Competitor models run through the same tasks with lm-eval's stock `hf`
 usage: lm_eval17.py --ckpt X.pt --cfg kf14_A_cfg.json --tok tok/bpe49152.json --tasks piqa,hellaswag --out out.json
                     [--fewshot K] [--limit N] [--batch 32]
 """
-import argparse, json, sys, time
+import argparse, os, json, sys, time
 import torch
 sys.path.insert(0, '/opt/keyframe-v12-20261106/hf17')
 import eval_kf12 as E, keyframe_extreme_backend as backend
@@ -84,7 +84,9 @@ def main():
     model = build_direct(a.ckpt, a.cfg) if a.direct else build(a.ckpt, a.cfg)
     lm = HFLM(pretrained=model, tokenizer=tok, batch_size=a.batch, max_length=a.max_length, add_bos_token=True)
     t0 = time.time()
-    res = lm_eval.simple_evaluate(model=lm, tasks=a.tasks.split(','), num_fewshot=a.fewshot, limit=a.limit,
+    from lm_eval.tasks import TaskManager
+    tm = TaskManager(include_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'evals17', 'tasks'))   # gsm_symbolic etc.
+    res = lm_eval.simple_evaluate(model=lm, tasks=a.tasks.split(','), num_fewshot=a.fewshot, limit=a.limit, task_manager=tm,
                                   batch_size=a.batch, bootstrap_iters=0, log_samples=False)
     out = dict(ckpt=a.ckpt, cfg=a.cfg, tok=a.tok, fewshot=a.fewshot, limit=a.limit, seconds=round(time.time() - t0),
                results=res['results'], n_samples=res.get('n-samples'), versions=res.get('versions'))
