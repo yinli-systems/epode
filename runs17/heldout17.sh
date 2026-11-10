@@ -11,6 +11,7 @@
 # usage: heldout17.sh epode <ckpt> <cfg> <tok> <outdir> [groups] [LIMIT]      (Epode checkpoint through the HF port)
 #        heldout17.sh hf <model_id> <outdir> [groups] [LIMIT]                   (stock HF model)
 R=/opt/keyframe-v12-20261106; cd $R; PY=/opt/omni-tide-20261102/.venv/bin/python; export HF_HOME=/opt/hf17 HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}
+export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace OMP_NUM_THREADS=8
 MODE=$1; shift
 if [ "$MODE" = epode ]; then CK=$1; CFG=$2; TOK=$3; OUT=$4; GRPS=${5:-heldout,genqa,code,mc}; LIMIT=${6:-none}
 else MID=$1; OUT=$2; GRPS=${3:-heldout,genqa,code,mc}; LIMIT=${4:-none}; fi
@@ -39,4 +40,11 @@ for g in $(echo $GRPS | tr ',' ' '); do
     echo "HELDOUT $name fewshot $F $(( $(date +%s) - t0 ))s $(grep -hE 'acc|exact_match|pass@1|bleu' $OUT/$name.log | head -6 | tr '\n' ' ' | cut -c1-400)"
   done
 done
+# LBPP (held-out, not in lm-eval): our own runner, same prompt for every model
+if echo ",$GRPS," | grep -q ",code,\|,heldout," && [ ! -s $OUT/lbpp.json ]; then
+  t0=$(date +%s)
+  if [ "$MODE" = epode ]; then $PY lbpp17.py --ckpt $CK --cfg $CFG --tok $TOK --out $OUT/lbpp.json --mem-frac ${KF_MEM_FRAC:-0} > $OUT/lbpp.log 2>&1
+  else $PY lbpp17.py --hf $MID --out $OUT/lbpp.json > $OUT/lbpp.log 2>&1; fi
+  echo "HELDOUT lbpp $(( $(date +%s) - t0 ))s $(grep 'LBPP pass@1' $OUT/lbpp.log | tail -1)"
+fi
 echo HELDOUT_DONE $OUT
