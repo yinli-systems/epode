@@ -109,15 +109,19 @@ def cmd_index(a):
 
 _IDX = None
 _SIG = None
+_ITEMS = _NWIN = None
+FRAC, MIN_WIN = 0.2, 2          # a document is contaminated by test item t if it shares >= max(MIN_WIN, FRAC * windows(t)) of t's windows
 
 
 def build_file(job):
-    global _IDX, _SIG
+    global _IDX, _SIG, _ITEMS, _NWIN
     d, path, out = job
     from tokenizers import Tokenizer
     if _IDX is None:
         _IDX = np.load(f'{out}/_decon65_index.npy')
-        _SIG = hashlib.sha256(_IDX.tobytes()).hexdigest()[:16]     # files built against another index are rebuilt
+        if os.path.exists(f'{out}/_decon65_items.npy'):                 # per-item rule (decon_index17.py)
+            _ITEMS, _NWIN = np.load(f'{out}/_decon65_items.npy'), np.load(f'{out}/_decon65_nwin.npy')
+        _SIG = hashlib.sha256(_IDX.tobytes() + (f'item{FRAC},{MIN_WIN}'.encode() if _ITEMS is not None else b'')).hexdigest()[:16]
     t49, t65 = Tokenizer.from_file(T49), Tokenizer.from_file(T65)
     kp = f"{out}/_keep_{d}__{os.path.basename(path)}.npy"
     keep = np.load(kp) if os.path.exists(kp) else None
@@ -142,7 +146,7 @@ def build_file(job):
         k += len(chunk)
         texts = t49.decode_batch([np.asarray(a[s:e]).tolist() for s, e in sel], skip_special_tokens=False)
         encs = [np.asarray(enc.ids, dtype=np.uint32) for enc in t65.encode_batch(texts, add_special_tokens=False)]
-        hs = [ngram_hashes(x) for x in encs]
+        hs = [np.unique(ngram_hashes(x)) for x in encs]                 # distinct windows per document
         allh = np.concatenate(hs) if hs else np.zeros(0, np.uint64)
         hit = np.zeros(len(encs), dtype=bool)
         if len(allh):                       # one sorted lookup per batch (np.isin would re-sort the whole index per call)
@@ -150,7 +154,14 @@ def build_file(job):
             bad = _IDX[pos] == allh
             if bad.any():
                 owner = np.repeat(np.arange(len(encs)), [len(h) for h in hs])
-                hit[np.unique(owner[bad])] = True
+                if _ITEMS is None:
+                    hit[np.unique(owner[bad])] = True
+                else:                       # contaminated only by a substantial share of one specific test item
+                    di, it = owner[bad].astype(np.int64), _ITEMS[pos[bad]].astype(np.int64)
+                    key, cnt = np.unique(di * (1 << 32) + it, return_counts=True)
+                    kd, ki = key >> 32, key & ((1 << 32) - 1)
+                    sub = cnt >= np.maximum(MIN_WIN, np.ceil(FRAC * _NWIN[ki]))
+                    hit[np.unique(kd[sub])] = True
         for x, contaminated in zip(encs, hit):
             if contaminated:
                 n_con += 1; continue
@@ -171,8 +182,10 @@ def cmd_build(a):
         for d, n_in, n_dup, n_con, ti, to in ex.map(build_file, jobs, chunksize=1):
             s = st.setdefault(d, [0, 0, 0, 0, 0]); s[0] += n_in; s[1] += n_dup; s[2] += n_con; s[3] += ti; s[4] += to; done += 1
             if done % 50 == 0:
-                print(f'BUILD progress {done}/{len(jobs)} files  {(time.time() - t0) / 60:.0f} min', flush=True)
-    json.dump({d: dict(docs=v[0], exact_dups=v[1], contaminated=v[2], tokens49=v[3], tokens65=v[4]) for d, v in st.items()},
+                tin = sum(v[0] for v in st.values()); tcon = sum(v[2] for v in st.values()); tdup = sum(v[1] for v in st.values())
+                print(f'BUILD progress {done}/{len(jobs)} files  {(time.time() - t0) / 60:.0f} min  docs {tin}  dup {tdup}  '
+                      f'contaminated {tcon} ({100 * tcon / max(1, tin):.2f}%)', flush=True)
+    json.dump({d: dict(docs=int(v[0]), exact_dups=int(v[1]), contaminated=int(v[2]), tokens49=int(v[3]), tokens65=int(v[4])) for d, v in st.items()},
               open(f'{a.out}/_build_stats.json', 'w'), indent=1)
     print('BUILD_DONE', flush=True)
 
