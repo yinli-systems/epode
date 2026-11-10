@@ -9,7 +9,8 @@ Templates (both families are written, because we report scores in both harnesses
   cot     "Question: ..\nAnswer: Let's think step by step. <rationale> So the answer is (X)." (MMLU-Pro / BBH style)
 Sources (train / dev / validation only; the splits our harness scores are never read):
   piqa, siqa, csqa, hellaswag, winogrande, arc (easy + challenge), boolq, sciq, qasc (8 options), medmcqa, medqa,
-  race, aqua_rat (5 options + rationale), mmlu auxiliary_train, gsm8k, math, drop, squad, nq_open, coqa, triviaqa, mbpp
+  race, aqua_rat (5 options + rationale), mmlu auxiliary_train, gsm8k, math, drop, squad, nq_open, coqa, triviaqa, mbpp,
+  CRUXEval-O-style output prediction from MBPP train asserts
 Option counts vary from 2 to 10 (letters A-J) so the MMLU-Pro 10-option format is not new at test time.
 Decontamination: every item body is checked on its own against a 13-gram index of all test sets
 (/opt/evals17/decon/*.txt, /opt/evals17/decontam17.txt and the harness eval files); any hit drops the item.
@@ -175,6 +176,12 @@ def items(cap):
         for r in ds('google-research-datasets/mbpp', 'full', split):
             yield 'b17_mbpp', f"You are an expert Python programmer, and here is your task: {r['text']} Your code should pass these tests:\n\n" + \
                 '\n'.join(r['test_list']) + f"\n[BEGIN]\n{r['code']}\n[DONE]"
+            for t in r['test_list']:                       # CRUXEval-O format: predict the output; the answer is the dataset's own assert
+                m = re.match(r'^\s*assert\s+(.+?)\s*==\s*(.+?)\s*$', t)
+                if m and '==' not in m.group(1) and len(m.group(2)) < 200:
+                    yield 'b17_crux', (f"You are given a Python function and an assertion containing an input to the function. Complete the "
+                                       f"assertion with a literal containing the output when executing the provided code on the given input.\n"
+                                       f"[PYTHON]\n{r['code'].strip()}\nassert {m.group(1)} == ??\n[/PYTHON]\n[ANSWER]\nassert {m.group(1)} == {m.group(2)}\n[/ANSWER]")
 
 
 def main():
