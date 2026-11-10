@@ -1,7 +1,8 @@
 #!/bin/bash
 # Epode Saga 7B MoE pretraining from scratch on two DiLoCo workers (pod B = worker 0, pod A = worker 1), whole model per GPU.
-# Model: kf7b65_cfg.json (d2048, 24 layers, 44 experts x ff1024 top-4 + shared ff2048, GQA 16/4, window 1024 + global
-# every 4, tied 65K embedding): 7.18B total, 1.39B active with head.
+# Model: kf7b65_cfg.json (d2048, 24 layers: 2 dense + 22 MoE of 44 experts x ff1024 top-4 + shared ff2048, GQA 16/4, window 1024 + global
+# every 4, tied 65K embedding): 6.93B total, 1.39B active with head. Layer 1 is dense (v17): as an MoE layer it routed by
+# token identity and fell out of balance (load CV 0.5-1.0, dead experts) while every deeper layer stayed at 0.1-0.25.
 # v17 decisions (reports/v17_decisions.md):
 #   tokenizer  bpe65536_r1 (tok17/): -4.4% tokens for the same text, better held-out BPB on 6 of 7 domains (zh -6.2%)
 #   data       /opt/data17/reels65: exact global dedup + 13-token decontamination against every base-model test set

@@ -5,7 +5,7 @@
 # Pass criteria (printed): no Traceback, outer17_resume at 250, theta_sig of every round equal on both pods (sig files).
 # usage: smoke7b.sh <worker>      (start on both pods within a minute of each other)
 R=/opt/keyframe-v12-20261106; cd $R; W=$1
-export KF_WORKER=$W KF_LR=2e-3 KF_REELS=$R/reels_7b KF_CFG=kf7b_cfg.json KF_OUT=runs17/smoke7b KF_OUTER_TAG=smoke17 \
+export KF_WORKER=$W KF_LR=2e-3 KF_REELS=$R/reels_7b KF_CFG=kf7b_d2_cfg.json KF_OUT=runs17/smoke7b KF_OUTER_TAG=smoke17 \
        KF_SAVE_EVERY=250 KF_STOP=400 KF_NO_KEEPER=1 KF_OUTER_STATE=$R/runs17/smoke7b_state
 L=runs17/smoke7b.train.log
 step() { python3 -c "
