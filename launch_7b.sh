@@ -25,6 +25,7 @@ ulimit -n 524288
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace PYTHONUNBUFFERED=1 \
        TORCHINDUCTOR_CACHE_DIR=$R/.inductor7b OMP_NUM_THREADS=8 KF_OUTER_STATE=${KF_OUTER_STATE:-$R/runs7b/outer_state}
 export KF_FUSED_SWIGLU=${KF_FUSED_SWIGLU:-1} KF_BF16_RESID=${KF_BF16_RESID:-1} KF_PERF17=${KF_PERF17:-1}
+export KF_GUARD=${KF_GUARD:-5}             # spike guard: skip an update whose grad norm is 5x its running mean (train_text13)
 export KF_PROFILE_AT=${KF_PROFILE_AT:-60}   # top kernels + trace of steps 60-63 on a fresh start (real data); resumes never hit it
 [ -n "${KF_MTP:-}" ] && export KF_MTP
 PY=/opt/omni-tide-20261102/.venv/bin/python

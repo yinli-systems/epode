@@ -5,6 +5,8 @@
 # usage: rejoin_n.sh <S> [extra env]
 R=/opt/keyframe-v12-20261106; cd $R; S=$1; EXTRA=${2:-}; TAG=7b17n; X=/workspace/keyframe_v12_20261106/xfer_n
 mkdir -p runs7b/main logs; CK=runs7b/main/step_$(printf %07d $S).pt
+until grep -q XFER_N_DONE /opt/xfer_n.log 2>/dev/null; do sleep 15; done     # worker 0's data shard must be complete
+tail -3 /opt/xfer_n.log | grep -q '"event": "unpack_done", "ok": true' || { echo "REJOIN_N_DATA_FAIL $(tail -2 /opt/xfer_n.log | cut -c1-200)"; exit 1; }
 ls runs7b/main/step_*.pt 2>/dev/null | grep -v "$CK" | xargs -r rm -f     # only checkpoints copied from A live here
 python3 /opt/stage17.py unpack --stage $X/ckpt_$S --dst $R/$CK --jobs 12 | tail -1
 [ -s $CK ] || { echo "REJOIN_N_CKPT_FAIL $(date -u +%T)"; exit 1; }

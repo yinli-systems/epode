@@ -205,7 +205,7 @@ class OuterSync17:
         """Worker 0's weights become everyone's start (random init differs across machines)."""
         path, mark = f'{s.dir}/start17.f32', f'{s.dir}/start17.sha'
         if os.environ.get('KF_START_SHA_ONLY'):    # every worker resumed the same checkpoint: compare hashes, ship no weights
-            mine = hashlib.sha256(s.theta.numpy().tobytes()).hexdigest()
+            mine = hashlib.sha256(memoryview(s.theta.numpy()).cast('B')).hexdigest()   # no 27.7 GB bytes copy (pod N: 188 GB cap)
             if s.w == 0:
                 put(mark + '.tmp', mine.encode()); os.replace(mark + '.tmp', mark); return
             t0 = time.time()
@@ -213,8 +213,14 @@ class OuterSync17:
                 if time.time() - t0 > s.timeout:
                     raise TimeoutError('DiLoCo start hash did not arrive')
                 time.sleep(1)
-            if open(mark).read().strip() != mine:
-                raise RuntimeError('DiLoCo start weights differ between workers (different checkpoints?)')
+            got = ''
+            for _ in range(120):                   # object storage: the name can appear before its bytes
+                got = open(mark).read().strip()
+                if len(got) == 64:
+                    break
+                time.sleep(1)
+            if got != mine:
+                raise RuntimeError(f'DiLoCo start weights differ between workers (different checkpoints?) {got[:16]} {mine[:16]}')
             s.emit(dict(event='outer17_start_hash_match', sha=mine[:16]))
             return
         if s.w == 0:

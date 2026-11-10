@@ -5,7 +5,7 @@ Uses the proven pieces: FA4 attention, fused CE, Muon on trunk matrices, bf16 sh
 Stages: run `--stop-step` for the stable phase, then `--resume` with a higher-quality --mix for the decay phase.
 Refuses to start beside another CUDA client unless --share-gpu is given; never overwrites a run without --resume.
 """
-import argparse, glob, json, os, subprocess, sys, time
+import argparse, math, glob, json, os, subprocess, sys, time
 import numpy as np, torch
 import keyframe_train_take5_v4 as K
 import kf12_model as KF
@@ -62,6 +62,9 @@ def main():
     if os.environ.get('KF_MTP'):                # multi-token prediction, depth 1, loss weight KF_MTP (mtp17.py)
         from mtp17 import MTPModel
         model = MTPModel(c, lam=float(os.environ['KF_MTP']))
+    elif os.environ.get('KF_ARCH'):             # architecture candidates under A/B (arch17.py): gdn, mhc, gdn+mhc
+        import arch17
+        model = arch17.build(c, os.environ['KF_ARCH'])
     else:
         model = KF.Model12(c)
     model.init_weights(a.seed); model = model.cuda()
@@ -98,7 +101,7 @@ def main():
     for n, p in model.named_parameters():
         if n.startswith(('emb', 'head')):
             continue
-        (router if n.endswith('router') else muon if p.dim() >= 2 else flat).append(p)
+        (router if n.endswith('router') else muon if p.dim() >= 2 and not getattr(p, 'adamw', False) else flat).append(p)
     om = NorMuon(muon, lr=a.lr, orthogonalize=K.newton_schulz)
     oa = torch.optim.AdamW([dict(params=[model.emb.base.weight], lr=a.emb_lr, weight_decay=0.), dict(params=router, lr=a.lr * .1, weight_decay=0.),
                             dict(params=flat, lr=a.lr, weight_decay=0.)], betas=(.9, .95), eps=1e-10, fused=True)
@@ -138,6 +141,7 @@ def main():
     prof = None
     P0 = int(os.environ.get('KF_PROFILE_AT', '0') or 0)          # profile steps P0..P0+3 and print the top kernels
     TIMING = int(os.environ.get('KF_TIMING_AT', '0') or 0)       # from this step on, synchronize and log data/fwd/bwd/optimizer seconds
+    GUARD = float(os.environ.get('KF_GUARD', '0') or 0); ema_g, skipped = None, 0
     while step < (a.stop_step or a.steps):
         if P0 and step == P0:
             prof = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA])
@@ -175,8 +179,23 @@ def main():
         if tm:
             torch.cuda.synchronize(); tp['shadow_total'] = time.perf_counter() - t1; td = time.perf_counter()
         gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        om.step(); oa.step(); backend.clear_head_cache()
-        om.zero_grad(set_to_none=True); oa.zero_grad(set_to_none=True)
+        gnf, lossf = float(gn), float(total)
+        # spike guard (KF_GUARD=k, off when unset): a non-finite loss/grad, or a gradient norm above k x its EMA (and
+        # above 0.5), skips this update: the clipped step would still be k x larger than usual and the data batch is
+        # consumed either way. Five skipped steps in a row stop the run instead of letting it drift.
+        skip = not (math.isfinite(lossf) and math.isfinite(gnf))
+        if GUARD and ema_g is not None and step >= 100 and gnf > max(GUARD * ema_g, 0.5):
+            skip = True
+        if skip:
+            om.zero_grad(set_to_none=True); oa.zero_grad(set_to_none=True); backend.clear_head_cache(); skipped += 1
+            emit(dict(event='step_skipped', step=step, loss=round(lossf, 4), gnorm=round(gnf, 3), gnorm_ema=round(ema_g or 0., 3), consecutive=skipped))
+            if skipped >= 5:
+                raise SystemExit('5 skipped steps in a row: training diverged')
+        else:
+            skipped = 0
+            om.step(); oa.step(); backend.clear_head_cache()
+            om.zero_grad(set_to_none=True); oa.zero_grad(set_to_none=True)
+            ema_g = gnf if ema_g is None else 0.98 * ema_g + 0.02 * gnf
         if tm:
             torch.cuda.synchronize(); tp['opt'] = time.perf_counter() - td
             emit(dict(event='timing', step=step, **{k: round(v, 4) for k, v in tp.items()}))
@@ -197,7 +216,7 @@ def main():
                        load_min=round(frac.min().item(), 3), load_max=round(frac.max().item(), 3), dead=int((frac < 0.1).sum().item()))
             if getattr(model, 'last_mtp', None) is not None:
                 bal['mtp'] = round(model.last_mtp.item(), 4); bal['main'] = round(total.item() - model.lam * model.last_mtp.item(), 4)
-            emit(dict(step=step, loss=round(total.item(), 4), gnorm=round(float(gn), 3), lr=round(groups[0]['lr'], 7), tok_s=round(seen / dt), **bal,
+            emit(dict(step=step, loss=round(lossf, 4), gnorm=round(gnf, 3), gnorm_ema=round(ema_g or 0., 3), lr=round(groups[0]['lr'], 7), tok_s=round(seen / dt), **bal,
                       peak_gib=round(torch.cuda.max_memory_reserved() / 2**30, 1), alloc_retries=torch.cuda.memory_stats().get('num_alloc_retries', 0),
                       epochs=reels.epochs()))
             t0, seen = time.time(), 0
