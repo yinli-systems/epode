@@ -22,8 +22,8 @@ set -- $ACK; S=$1; CK=$2; SHA=$3; echo "ATTACH_ACK $(date -u +%T) step $S ckpt $
 mkdir -p $RUN/../pre_attach_$N
 for f in $RUN/step_*.pt $RUN/step_*.pt.outer17; do [ -e "$f" ] && [ "$(basename $f)" != "$CK" ] && mv "$f" $RUN/../pre_attach_$N/; done
 rmdir $RUN/../pre_attach_$N 2>/dev/null
-python3 $R/stage17.py unpack --stage $STORE/ckpt_$N --dst $RUN/$CK --jobs ${KF18_PAR:-12} | tail -1
+timeout ${KF18_UNPACK_TIMEOUT:-2700} python3 $R/stage17.py unpack --stage $STORE/ckpt_$N --dst $RUN/$CK --jobs ${KF18_PAR:-12} | tail -1   # a store that stops answering must not park this worker forever
 [ -s $RUN/$CK ] || { echo "ATTACH_CKPT_FAIL $(date -u +%T)"; exit 4; }
 echo "ATTACH_CKPT_OK $(date -u +%T)"
-export KF_SYNC18=1 KF_ATTACH_NONCE=$N KF_ATTACH_SHA=$SHA KF_WORKER=$W
+export KF_SYNC18=1 KF_ATTACH_NONCE=$N KF_ATTACH_SHA=$SHA KF_WORKER=$W KF_REELS_RESEED=1   # the peer's checkpoint carries the peer's data stream: draw on this worker's own
 exec ${KF18_LAUNCH:-bash launch_7b.sh stable}

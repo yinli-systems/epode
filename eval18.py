@@ -119,7 +119,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ckpt', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--cfg', default=R + '/kf7b65_cfg.json'); ap.add_argument('--tok', default=R + '/tok17/bpe65536_r1.json')
-    ap.add_argument('--mem-frac', type=float, default=0.1); ap.add_argument('--batch', type=int, default=32)
+    ap.add_argument('--mem-frac', type=float, default=0.12); ap.add_argument('--batch', type=int, default=32)
     ap.add_argument('--mc', type=int, default=200); ap.add_argument('--mc5', type=int, default=5); ap.add_argument('--gen', type=int, default=100)
     ap.add_argument('--he', type=int, default=82); ap.add_argument('--mbpp', type=int, default=100)
     a = ap.parse_args()
@@ -142,12 +142,18 @@ def main():
         for t in NORM + PLAIN:
             out['mc'][t] = mc_stats(r['samples'][t], t in NORM)
     if a.mc5:
+        lm.batch_size_per_gpu = max(1, a.batch // 6)            # 5-shot prompts are ~1.5K tokens: logits are batch x tokens x 65K
         r = lm_tasks(lm, tm, ['mmlu_continuation', 'mmlu', 'ceval-valid'], a.mc5, 5)
-        for grp, pre, norm in (('mmlu_cloze', 'mmlu_continuation_', False), ('mmlu_letters', 'mmlu_', False), ('ceval_letters', 'ceval-valid_', False)):
-            ss = [s for t, v in r['samples'].items() if t.startswith(pre) and (pre != 'mmlu_' or not t.startswith('mmlu_continuation_')) for s in v]
+        lm.batch_size_per_gpu = a.batch
+        # lm-eval names the cloze tasks mmlu_<subject>_continuation and the letter tasks mmlu_<subject>
+        for grp, sel, norm in (('mmlu_cloze', lambda t: t.startswith('mmlu_') and t.endswith('_continuation'), False),
+                               ('mmlu_letters', lambda t: t.startswith('mmlu_') and not t.endswith('_continuation'), False),
+                               ('ceval_letters', lambda t: t.startswith('ceval-valid_'), False)):
+            ss = [s for t, v in r['samples'].items() if sel(t) for s in v]
             out['mc'][grp] = mc_stats(ss, norm)
     t2 = time.time(); out['seconds']['mc'] = round(t2 - t1)
     if a.gen:
+        lm.batch_size_per_gpu = max(1, a.batch // 2)
         r = lm_tasks(lm, tm, ['gsm8k_cot'], a.gen, None, samples=False)['results']['gsm8k_cot']
         out['gen']['gsm8k_cot_8shot'] = {k.split(',')[1] if ',' in k else k: round(100 * v, 2) for k, v in r.items() if k.startswith('exact_match') and 'stderr' not in k}
         r = lm_tasks(lm, tm, ['triviaqa', 'nq_open'], a.gen, 5, samples=False)['results']

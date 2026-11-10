@@ -7,8 +7,8 @@
 # Result: runs17/sync18_itest.txt (PASS/FAIL per stage)
 R=/opt/keyframe-v12-20261106; cd $R; ulimit -n 524288; . $R/mix7b.env
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace PYTHONUNBUFFERED=1 KF_FUSED_SWIGLU=1 KF_BF16_RESID=1 KF_PERF17=1 KF_GUARD=5 KF_OPT17=2
-export OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 TORCHINDUCTOR_CACHE_DIR=$R/.ind_opt17 KF_SYNC18=1 KF_SYNC18_GRACE=120 KF_SYNC18_STALE=20 KF_SYNC18_JOIN=120
-PY=/opt/omni-tide-20261102/.venv/bin/python; T=/opt/t18; OUT=runs17/sync18_itest.txt
+export OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 TORCHINDUCTOR_CACHE_DIR=$R/.ind_opt17 KF_SYNC18=1 KF_SYNC18_GRACE=120 KF_SYNC18_STALE=45 KF_SYNC18_JOIN=120
+PY=/opt/omni-tide-20261102/.venv/bin/python; T=${T18:-/opt/t18}; OUT=${OUT18:-runs17/sync18_itest.txt}
 pkill -f "[o]uter-dir $T/" 2>/dev/null; pkill -f "[r]elay18.py --root $T/" 2>/dev/null; sleep 1; rm -rf $T; mkdir -p $T/w0 $T/w1 $T/store $T/run0 $T/run1; : > $OUT
 ARGS="--reels /opt/data17/sub65 --cfg runs17/cfg_tiny65.json --steps 100000 --micro 4 --accum 2 --lr 3e-3 --emb-lr 3e-4 --router-bias-lr 3e-3 --warmup 10 --decay-steps 16 --save-every 100 --seed 17 --share-gpu --outer-every 20 --outer-overlap 4 --num-workers 2"
 relays() { for w in 0 1; do nohup $PY relay18.py --root $T/w$w --store $T/store --me $w --run $T/run$w --poll 0.5 --par 4 >> $T/relay$w.log 2>&1 & done; }
@@ -48,6 +48,7 @@ pkill -f "[r]elay18.py --root $T/"; d0=$(count 0 outer_detached); d1=$(count 1 o
 wait_for 150 "[ \$(count 0 outer_detached) -gt $d0 ] && [ \$(count 1 outer_detached) -gt $d1 ]" && wait_for 60 "[ \$(step 0) -ge $((s0 + 60)) ] && [ \$(step 1) -ge $((s1 + 60)) ]" && say "5a PASS transport outage: both detached and kept training (w0 $s0 -> $(step 0), w1 $s1 -> $(step 1))" || say "5a FAIL outage handling: detached w0 $(count 0 outer_detached) w1 $(count 1 outer_detached), steps $(step 0) $(step 1)"
 relays; r0=$(count 0 outer17); kill $(tpid 1); sleep 3; attach1
 wait_for 300 "[ \$(count 0 outer17) -ge $((r0 + 4)) ] && [ \$(count 1 outer18_joined) -ge 3 ]" && check_sigs 3 >> $OUT 2>&1 && say "5b PASS transport back: worker 1 attached a third time, rounds w0=$(count 0 outer17)" || { say "5b FAIL third attach"; tail -3 $T/attach1.log | cut -c1-300 | tee -a $OUT; }
+say "pacing w0: paced $(count 0 outer18_paced) [$(grep -h outer18_paced $T/run0/log.jsonl | tail -2 | cut -c30-150 | tr '\n' ' ')] late rounds $(count 0 outer18_late), last 4 lateness: $(grep -h outer18_late $T/run0/log.jsonl | tail -4 | grep -o 'steps_late[^}]*' | tr '\n' ' ') | w1: paced $(count 1 outer18_paced) late $(count 1 outer18_late)"
 say "events w0: start $(count 0 start) listening $(count 0 outer18_listening) attached $(count 0 outer18_attached) detached $(count 0 outer_detached) late $(count 0 outer18_late) skipped $(count 0 step_skipped) | w1: joined $(count 1 outer18_joined) detached $(count 1 outer_detached)"
 grep -h '"loss"' $T/run0/log.jsonl | tail -1 | cut -c1-110 | tee -a $OUT
 pkill -f "[o]uter-dir $T/"; pkill -f "[r]elay18.py --root $T/"; pkill -f "[r]uns17/attach18.sh"
