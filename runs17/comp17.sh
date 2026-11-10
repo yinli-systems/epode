@@ -11,7 +11,7 @@ for g in $(echo $GRPS | tr ',' ' '); do
     gsm8k5) T=gsm8k; F=5 ;;
   esac
   [ -s $O/$g.done ] && continue
-  $PY -m lm_eval --model hf --model_args pretrained=$MID,dtype=bfloat16 --tasks $T --num_fewshot $F --batch_size auto:4 \
+  $PY $R/lm_eval_cli17.py --model hf --model_args pretrained=$MID,dtype=bfloat16 --tasks $T --num_fewshot $F --batch_size auto:4 \
       --output_path $O/$g --seed 1234 < /dev/null > $O/$g.log 2>&1 && echo ok > $O/$g.done
   echo "COMP $MID $g $(grep -E '^\|' $O/$g.log | grep -E 'acc_norm|exact_match|acc ' | head -12 | tr -s ' ' | tr '\n' ';' | cut -c1-400)"
 done

@@ -16,7 +16,7 @@ grep -q MISSING runs17/go7b_epochs.txt && { echo GO_FAIL missing domain; grep MI
 md5sum mix7b65.env | cut -d' ' -f1 > $D/mix_w$W.md5
 until [ -s $D/mix_w$O.md5 ]; do sleep 10; done
 [ "$(cat $D/mix_w0.md5)" = "$(cat $D/mix_w1.md5)" ] || { echo GO_FAIL mix differs between pods; exit 1; }
-pkill -f "runs17/queue_comp"; sleep 2; pkill -f "lm_eval --model hf"; sleep 20; pkill -f "lm_eval --model hf"; sleep 5
+pkill -f "runs17/queue_comp"; pkill -f "runs17/comp17.sh"; sleep 2; pkill -f "lm_eval"; sleep 20; pkill -f "lm_eval"; sleep 5
 [ -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)" ] || { echo GO_FAIL GPU busy; nvidia-smi --query-compute-apps=pid,process_name --format=csv; exit 1; }
 touch $D/go7b_ready_w$W; until [ -e $D/go7b_ready_w0 ] && [ -e $D/go7b_ready_w1 ]; do sleep 2; done
 echo "GO_LAUNCH $(date -u +%FT%TZ) worker $W lr $LR mix $(cat $D/mix_w$W.md5)"
