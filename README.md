@@ -1,5 +1,9 @@
 # Keyframe MoE
 
+> This repository trains the **small model of the video-editing model (剪辑模型)**:
+> the Epode language models (Note 0.5B, Verse 1B, Canto 3.3B, Saga 7B), used for prompt rewrite and agent editing
+> (editing and rewriting scripts). It is not a video-generation model.
+
 Native multimodal mixture-of-experts models, built to scale: 500M now, then 1B, 3B and 7B.
 
 Code only. Weights and data stay on the training machines.
