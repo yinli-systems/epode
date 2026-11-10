@@ -64,7 +64,7 @@ def main():
     ap.add_argument('--run', required=True); ap.add_argument('--worker', type=int, required=True); ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--backup', required=True); ap.add_argument('--outer-dir', required=True)
     ap.add_argument('--every', type=int, default=5000); ap.add_argument('--keep', type=int, default=3); ap.add_argument('--interval', type=int, default=300)
-    ap.add_argument('--once', action='store_true')
+    ap.add_argument('--once', action='store_true'); ap.add_argument('--solo', action='store_true', help='single worker: no peer to agree with')
     a = ap.parse_args()
     bdir = f'{a.backup}/w{a.worker}'; os.makedirs(bdir, exist_ok=True)
     while True:
@@ -86,7 +86,7 @@ def main():
             log(event='backup_ok', ckpt=n, gb=round(os.path.getsize(src) / 1e9, 1), s=round(time.time() - t0), sha=s1[:16])
         # 2. prune, only when every condition of the rule holds
         verified = [n for n in names if os.path.exists(f'{a.run}/{n}.bk_ok') and os.path.exists(f'{bdir}/{n}.sha256')]
-        agree, why = workers_agree(a.outer_dir, a.workers)
+        agree, why = (True, 'solo worker') if a.solo else workers_agree(a.outer_dir, a.workers)
         newest = set(names[-a.keep:])
         cand = [n for n in names if n not in newest and (step[n] % a.every or n in verified)]
         if cand and verified and agree and len(names) - len(cand) >= 2:

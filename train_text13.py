@@ -117,6 +117,9 @@ def main():
     if ck:
         sd = torch.load(ck[-1], map_location='cpu', weights_only=False, mmap=True)
         model.load_state_dict(sd['model']); om.load_state_dict(sd['om']); oa.load_state_dict(sd['oa']); reels.load_state(sd['reels']); step = sd['step']
+        if os.environ.get('KF_REELS_RESEED'):   # rejoining from the other worker's checkpoint: keep its positions (skips that
+            reels.rng = np.random.default_rng([reels.seed, step])   # much of this shard), but draw domains on this worker's own stream
+            print(json.dumps(dict(event='reels_reseeded', seed=reels.seed, step=step)), flush=True)
         groups = om.param_groups + oa.param_groups
     os.makedirs(a.out, exist_ok=True)
     log = open(f'{a.out}/log.jsonl', 'a')
