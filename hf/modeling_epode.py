@@ -12,6 +12,7 @@ Module and parameter names match the training checkpoints, so weights load witho
 KV cache: transformers DynamicCache (layer 0's values are the value-residual source for every later layer).
 """
 import math
+import os
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -105,7 +106,25 @@ class MLP(nn.Module):
         return lin(F.silu(a) * b, s.w2.weight)
 
 
+# Up to this many (token, expert) pairs per layer the experts run as two batched matmuls over a zero-padded
+# (expert, capacity, d) tensor instead of a Python loop of up to 2 x n_exp small GEMMs: generation at batch 64-256 is
+# launch-bound in the loop (~0.5 s per decode step on an A40 with all 44 experts in use). Same math and dtypes
+# (bf16 GEMM inputs, fp32 combine); results agree with the loop to bf16 rounding (check_moe_bmm). EPODE_MOE_BMM_MAX=0
+# turns it off.
+MOE_BMM_MAX = int(os.environ.get('EPODE_MOE_BMM_MAX', '16384'))
+
+
 class MoE(nn.Module):
+    def _experts_bmm(s, xs, es):                       # xs (N, d) grouped by expert, es (N,) sorted expert ids
+        E, N = s.c.n_exp, xs.size(0)
+        counts = torch.bincount(es, minlength=E)
+        rank = torch.arange(N, device=xs.device) - (torch.cumsum(counts, 0) - counts)[es]
+        cap = int(counts.max())                        # the layer's only host sync
+        xp = xs.new_zeros(E, cap, xs.size(1), dtype=s.w13.dtype)
+        xp[es, rank] = xs.to(s.w13.dtype)
+        a, b = torch.bmm(xp, s.w13.transpose(1, 2)).chunk(2, -1)
+        return torch.bmm(F.silu(a) * b, s.w2.transpose(1, 2))[es, rank].float()
+
     def __init__(s, c):
         super().__init__()
         s.c = c
@@ -125,12 +144,16 @@ class MoE(nn.Module):
         tok = torch.arange(x.size(0), device=x.device).repeat_interleave(c.moe_top_k)
         order = torch.argsort(flat, stable=True)                  # (token, expert) pairs grouped by expert
         ts, ws = tok[order], wf[order]
-        counts = torch.bincount(flat, minlength=c.n_exp).tolist() # the layer's only host sync
-        xs = x[ts]; out = torch.empty(xs.size(0), shp[-1], device=x.device, dtype=torch.float32); o = 0
-        for e, n in enumerate(counts):
-            if n:
-                a, b = lin(xs[o:o + n], s.w13[e]).chunk(2, -1)
-                out[o:o + n] = lin(F.silu(a) * b, s.w2[e]).float(); o += n
+        xs = x.to(s.w13.dtype)[ts]                                 # bf16 before the gather: the GEMMs cast to bf16 anyway
+        if flat.numel() <= MOE_BMM_MAX:                            # decode / short inputs: all experts in two bmm calls
+            out = s._experts_bmm(xs, flat[order])
+        else:                                                      # long prefill: one GEMM per expert (big GEMMs anyway)
+            counts = torch.bincount(flat, minlength=c.n_exp).tolist() # the layer's only host sync
+            out = torch.empty(xs.size(0), shp[-1], device=x.device, dtype=torch.float32); o = 0
+            for e, n in enumerate(counts):
+                if n:
+                    a, b = lin(xs[o:o + n], s.w13[e]).chunk(2, -1)
+                    out[o:o + n] = lin(F.silu(a) * b, s.w2[e]).float(); o += n
         y = torch.zeros_like(x, dtype=torch.float32).index_add_(0, ts, out * ws[:, None])
         y = y + s.shared(x).float()
         return y.view(shp)
