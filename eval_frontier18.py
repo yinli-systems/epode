@@ -27,7 +27,9 @@ import fmt18 as F
 
 RAW, DEC = '/opt/evals17/decon18/raw', '/opt/evals17/decon18'
 CTX = 4096
-SCANS = ['/opt/data17/decon_scan18.json', '/opt/data17/decon_scan18_hle.json']
+# worker 1's shard (frontier sets, then HLE) and worker 0's shard (all of them, scanned 2026-11-11 on its copy reels65_w0):
+# an item is excluded from the clean subset if either shard contains it
+SCANS = ['/opt/data17/decon_scan18.json', '/opt/data17/decon_scan18_hle.json', '/opt/data17/decon_scan18_w0.json']
 # Per-item cost beside the trainer, measured on step 3000 (smoke run, 2026-11-10): letter-scored MC ~0.3 s, 24-token answers
 # ~1 s, minerva math ~15 s per problem at 256 tokens (batch 4), BBEH ~30 s per item (long prompts run one at a time),
 # LCB ~16 s at 384 tokens, CRUXEval ~2.5 s, ARC-AGI-2 ~90 s per test input (long outputs, one at a time), RULER ~6 s.
@@ -63,8 +65,9 @@ def flagged():
             else:
                 rowidx = kept
             gl += [(n, rowidx[k]) for k in range(len(kept))]
-        for f in d['flagged']:
-            n, i = gl[f['item']]
+        items = [i for v in d['hit_items'].values() for i in v] if 'hit_items' in d else [f['item'] for f in d['flagged']]
+        for it in items:                                          # hit_items is complete; 'flagged' stops at 3,000 documents
+            n, i = gl[it]
             out[n].add(i)
     return out
 
