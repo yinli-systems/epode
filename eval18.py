@@ -274,6 +274,9 @@ def main():
     ap.add_argument('--gen-batch', type=int, default=8)
     ap.add_argument('--bpb-dir', default='/opt/data17/val_clean18', help='held-out docs absent from the training reels; empty skips')
     ap.add_argument('--bpb-docs', type=int, default=150)
+    ap.add_argument('--bpb-dir2', default='/opt/data17/val_clean18b',
+                    help='held-out docs absent from BOTH workers\' shards (val_clean18 was checked against worker 1 only; 18 of its 863 docs are in worker 0\'s shard); empty skips')
+    ap.add_argument('--bpb-only', action='store_true', help='only the clean BPB blocks (backfill of older checkpoints)')
     ap.add_argument('--mmlu-pro', type=int, default=20, help='MMLU-Pro questions per category (14 categories), 5-shot letters; 0 skips')
     ap.add_argument('--full-logits', action='store_true', help="lm-eval's own loglikelihood (full-vocabulary logits at every position)")
     ap.add_argument('--check-lean', type=int, default=0, help='compare lean and full loglikelihoods on N hellaswag items, then exit')
@@ -311,6 +314,16 @@ def main():
         except Exception as e:
             out['errors']['bpb_clean'] = f'{type(e).__name__}: {e}'[:300]
         out['seconds']['bpb'] = round(time.time() - t1); t1 = time.time()
+    if a.bpb_dir2 and os.path.isdir(a.bpb_dir2):
+        try:
+            out['bpb_clean2'] = clean_bpb(model, tok, a.bpb_dir2, a.bpb_docs)
+        except Exception as e:
+            out['errors']['bpb_clean2'] = f'{type(e).__name__}: {e}'[:300]
+        out['seconds']['bpb2'] = round(time.time() - t1); t1 = time.time()
+    if a.bpb_only:
+        json.dump(out, open(a.out, 'w'), indent=1)
+        print('EVAL18_BPB', json.dumps(dict(step=out['step'], bpb_clean=(out.get('bpb_clean') or {}).get('mean'), bpb_clean2=(out.get('bpb_clean2') or {}).get('mean'))), flush=True)
+        return
     if a.mc:
         r = guarded(lm, a.batch, 'mc', out, lambda: lm_tasks(lm, tm, list(NORM + PLAIN), a.mc, None))
         for t in (NORM + PLAIN if r else ()):
@@ -366,7 +379,8 @@ def main():
                 **{'p_' + t: out['mc'][t]['p_gold'] for t in ('mmlu_cloze', 'mmlu_letters', 'mmlu_cloze_0shot', 'mmlu_letters_0shot', 'mmlu_pro', 'hellaswag', 'arc_challenge') if out['mc'].get(t, {}).get('n')},
                 **{k: (v.get('strict-match', v.get('exact_match'))) for k, v in out['gen'].items()},
                 **{k: v['pass_at_1'] for k, v in out['code'].items() if isinstance(v, dict) and 'pass_at_1' in v},
-                **({'bpb_clean': out['bpb_clean'].get('mean')} if out.get('bpb_clean') else {}), s=out['seconds']['total'],
+                **({'bpb_clean': out['bpb_clean'].get('mean')} if out.get('bpb_clean') else {}),
+                **({'bpb_clean2': out['bpb_clean2'].get('mean')} if out.get('bpb_clean2') else {}), s=out['seconds']['total'],
                 **({'failed_blocks': sorted(out['errors'])} if out['errors'] else {}))
     if not (out['mc'] or out['gen'] or out['code'] or out.get('bpb_clean')):
         print('EVAL18_ALL_BLOCKS_FAILED', json.dumps(out['errors']), flush=True); sys.exit(1)

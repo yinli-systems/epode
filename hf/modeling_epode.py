@@ -89,8 +89,17 @@ class Attn(nn.Module):
         q, k, v = (t.transpose(1, 2).to(s.wo.weight.dtype) for t in (q, k, v))
         if cache is not None:
             k, v = cache.update(k, v, s.layer)
-        with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]):   # cuDNN has no masked kernel on some GPUs (B300)
-            y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, enable_gqa=True)
+        G = c.n_head // c.n_kv
+        if GQA_FOLD and G > 1:
+            # each KV head's G query heads folded into the query axis (B, n_kv, G*T, D): the memory-efficient kernel takes
+            # the boolean mask but not enable_gqa, which falls back to the math kernel with K/V copied G times per call
+            qf = q.reshape(B, c.n_kv, G * T, c.head_dim)
+            mf = mask.repeat(1, 1, G, 1) if mask is not None and mask.size(-2) == T else mask
+            with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]):
+                y = F.scaled_dot_product_attention(qf, k, v, attn_mask=mf).reshape(B, c.n_head, T, c.head_dim)
+        else:
+            with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]):   # cuDNN has no masked kernel on some GPUs (B300)
+                y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, enable_gqa=True)
         y = y.transpose(1, 2).reshape(B, T, -1) * torch.sigmoid(g)
         return lin(y, s.wo.weight).float(), v1
 
@@ -112,6 +121,8 @@ class MLP(nn.Module):
 # (bf16 GEMM inputs, fp32 combine); results agree with the loop to bf16 rounding (check_moe_bmm). EPODE_MOE_BMM_MAX=0
 # turns it off.
 MOE_BMM_MAX = int(os.environ.get('EPODE_MOE_BMM_MAX', '16384'))
+# grouped-query attention without the enable_gqa fallback (see Attn.forward); EPODE_GQA_FOLD=0 restores enable_gqa
+GQA_FOLD = os.environ.get('EPODE_GQA_FOLD', '1') != '0'
 
 
 class MoE(nn.Module):
