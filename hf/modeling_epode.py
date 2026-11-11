@@ -103,6 +103,32 @@ class Attn(nn.Module):
         y = y.transpose(1, 2).reshape(B, T, -1) * torch.sigmoid(g)
         return lin(y, s.wo.weight).float(), v1
 
+    def static_step(s, x, pos, inv, mask, v1, kb, vb, wpos, Lb):
+        """forward() for one new token per sequence with static KV buffers kb, vb (B, n_kv, L, D): the token's K/V go to
+        position wpos (a device tensor), attention covers positions < Lb (mask (B, 1, 1, Lb) excludes the rest)."""
+        c, B, T = s.c, x.size(0), 1
+        q, g = lin(x, s.wqg.weight).split(c.n_head * c.head_dim, -1)
+        k, v = lin(x, s.wkv.weight).split(c.n_kv * c.head_dim, -1)
+        q = apply_rope(s.qn(q.view(B, T, c.n_head, -1)), pos, inv)
+        k = apply_rope(s.kn(k.view(B, T, c.n_kv, -1)), pos, inv)
+        v = v.view(B, T, c.n_kv, -1)
+        if v1 is None:
+            v1 = v
+        else:
+            v = torch.lerp(v.float(), v1.float(), s.lam.float())
+        q, k, v = (t.transpose(1, 2).to(s.wo.weight.dtype) for t in (q, k, v))
+        kb.index_copy_(2, wpos, k); vb.index_copy_(2, wpos, v)
+        K, V = kb[:, :, :Lb], vb[:, :, :Lb]
+        G = c.n_head // c.n_kv
+        with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]):
+            if G > 1:
+                y = F.scaled_dot_product_attention(q.reshape(B, c.n_kv, G * T, c.head_dim), K, V,
+                                                   attn_mask=mask.expand(B, 1, G * T, Lb)).reshape(B, c.n_head, T, c.head_dim)
+            else:
+                y = F.scaled_dot_product_attention(q, K, V, attn_mask=mask)
+        y = y.transpose(1, 2).reshape(B, T, -1) * torch.sigmoid(g)
+        return lin(y, s.wo.weight).float(), v1
+
 
 class MLP(nn.Module):
     def __init__(s, d, ff):
@@ -121,11 +147,26 @@ class MLP(nn.Module):
 # (bf16 GEMM inputs, fp32 combine); results agree with the loop to bf16 rounding (check_moe_bmm). EPODE_MOE_BMM_MAX=0
 # turns it off.
 MOE_BMM_MAX = int(os.environ.get('EPODE_MOE_BMM_MAX', '16384'))
+# Up to this many tokens per layer (decoding: one per sequence) every expert runs on every token and the gate weights
+# of unselected experts are zero: fixed shapes and no host sync, so the CPU can queue the next layers while the GPU
+# works (the bmm path stops once per layer to size its padded tensor). EPODE_MOE_DENSE_MAX=0 turns it off.
+MOE_DENSE_MAX = int(os.environ.get('EPODE_MOE_DENSE_MAX', '256'))
+# Greedy generation with CUDA graphs (EpodeForCausalLM.generate): the prompt runs eagerly, then every decode step is
+# one graph replay over static KV buffers (re-captured each 256 positions), instead of ~2,600 kernel launches.
+# Falls back to transformers' generate for sampling, beams, CPU, right padding or batches above MOE_DENSE_MAX.
+# Opt-in until checked end to end in lm-eval: EPODE_FAST_GEN=1 turns it on.
+FAST_GEN = os.environ.get('EPODE_FAST_GEN', '0') == '1'
 # grouped-query attention without the enable_gqa fallback (see Attn.forward); EPODE_GQA_FOLD=0 restores enable_gqa
 GQA_FOLD = os.environ.get('EPODE_GQA_FOLD', '1') != '0'
 
 
 class MoE(nn.Module):
+    def _experts_dense(s, xb, idx, w):                 # xb (T, d) bf16; idx, w (T, k): chosen experts and their weights
+        gate = torch.zeros(xb.size(0), s.c.n_exp, device=xb.device, dtype=torch.float32).scatter_(1, idx, w)
+        a, b = torch.matmul(xb.unsqueeze(0), s.w13.transpose(1, 2)).chunk(2, -1)       # (E, T, ff) each
+        y = torch.bmm(F.silu(a) * b, s.w2.transpose(1, 2))                             # (E, T, d) bf16, as the loop
+        return torch.einsum('etd,te->td', y.float(), gate)
+
     def _experts_bmm(s, xs, es):                       # xs (N, d) grouped by expert, es (N,) sorted expert ids
         E, N = s.c.n_exp, xs.size(0)
         counts = torch.bincount(es, minlength=E)
@@ -151,6 +192,8 @@ class MoE(nn.Module):
         scores = torch.sigmoid(F.linear(x.float(), s.router.float()))
         idx = torch.topk(scores + s.bias.float(), c.moe_top_k, dim=-1).indices
         w = scores.gather(-1, idx); w = w / w.sum(-1, keepdim=True)
+        if x.size(0) <= MOE_DENSE_MAX:
+            return (s._experts_dense(x.to(s.w13.dtype), idx, w) + s.shared(x).float()).view(shp)
         flat = idx.reshape(-1); wf = w.reshape(-1)
         tok = torch.arange(x.size(0), device=x.device).repeat_interleave(c.moe_top_k)
         order = torch.argsort(flat, stable=True)                  # (token, expert) pairs grouped by expert
@@ -181,6 +224,11 @@ class Block(nn.Module):
 
     def forward(s, x, pos, inv, mask, v1, cache):
         a, v1 = s.attn(s.n1(x), pos, inv, mask, v1, cache)
+        x = x + a
+        return x + s.ffn(s.n2(x)), v1
+
+    def static_step(s, x, pos, inv, mask, v1, kb, vb, wpos, Lb):
+        a, v1 = s.attn.static_step(s.n1(x), pos, inv, mask, v1, kb, vb, wpos, Lb)
         x = x + a
         return x + s.ffn(s.n2(x)), v1
 
@@ -250,6 +298,107 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
         if labels is not None:
             loss = F.cross_entropy(logits[:, :-1].reshape(-1, logits.size(-1)), labels[:, 1:].reshape(-1), ignore_index=-100)
         return CausalLMOutputWithPast(loss=loss, logits=logits, past_key_values=past_key_values if use_cache else None)
+
+
+    def _graph_step(s, st, Lb):
+        """One greedy decode step on the static state st (all device tensors), written so that it can be captured."""
+        c = s.config
+        kp = torch.arange(Lb, device=st['tok'].device)[None]
+        valid = (kp >= st['pad'][:, None]) & (kp <= st['wpos'])
+        mg = valid[:, None, None]; ml = (valid & (st['wpos'] - kp < c.window))[:, None, None]
+        inv = _rope(c, c.rope_theta, kp.device); inv_g = _rope(c, c.rope_theta_global or c.rope_theta, kp.device)
+        x = s.emb(st['tok']).float() * (c.d ** .5)
+        v1 = None
+        for i, b in enumerate(s.blocks):
+            x, v1 = b.static_step(x, st['pos'], inv_g if b.is_global else inv, mg if b.is_global else ml, v1,
+                                  st['k'][i], st['v'][i], st['wpos'], Lb)
+        x = s.norm(x)
+        logits = lin(x, s.head.weight).float()
+        nxt = (c.softcap * torch.tanh(logits / c.softcap))[:, -1].argmax(-1)
+        st['out'].copy_(nxt); st['tok'].copy_(nxt[:, None]); st['pos'].add_(1); st['wpos'].add_(1)
+        st['gen'].index_copy_(1, st['stepi'], nxt[:, None]); st['stepi'].add_(1)
+
+    @torch.no_grad()
+    def generate(s, input_ids=None, attention_mask=None, max_length=None, max_new_tokens=None, stopping_criteria=None,
+                 do_sample=False, **kw):
+        B = input_ids.size(0) if input_ids is not None else 0
+        am = attention_mask if attention_mask is not None else (torch.ones_like(input_ids) if input_ids is not None else None)
+        left = am is not None and bool((am.cummax(1).values == am).all())           # zeros only before the first one
+        if (not FAST_GEN or input_ids is None or not input_ids.is_cuda or do_sample or kw.get('num_beams', 1) != 1
+                or kw.get('num_return_sequences', 1) != 1 or not left or B > MOE_DENSE_MAX or kw.get('streamer') is not None):
+            return super().generate(input_ids=input_ids, attention_mask=attention_mask, max_length=max_length,
+                                    max_new_tokens=max_new_tokens, stopping_criteria=stopping_criteria, do_sample=do_sample, **kw)
+        c, dev, T0 = s.config, input_ids.device, input_ids.size(1)
+        n_new = max_new_tokens if max_new_tokens is not None else (max_length - T0 if max_length else 20)
+        if n_new <= 0:
+            return input_ids
+        eos = kw.get('eos_token_id', c.eos_token_id); eos = set(eos if isinstance(eos, (list, tuple)) else [eos]) - {None}
+        pad_id = kw.get('pad_token_id', c.pad_token_id) or 0
+        o = s(input_ids=input_ids, attention_mask=am, use_cache=True, logits_to_keep=1)
+        first = (o.logits[:, -1]).argmax(-1)
+        L = T0 + n_new
+        dt = s.head.weight.dtype
+        st = dict(k=[], v=[])
+        for lay in o.past_key_values.layers:
+            kb = torch.zeros(B, c.n_kv, L, c.head_dim, device=dev, dtype=dt); kb[:, :, :T0] = lay.keys
+            vb = torch.zeros(B, c.n_kv, L, c.head_dim, device=dev, dtype=dt); vb[:, :, :T0] = lay.values
+            st['k'].append(kb); st['v'].append(vb)
+        del o
+        pad = (am == 0).sum(1)
+        st.update(tok=first[:, None].clone(), pos=(T0 - pad)[:, None].clone(), wpos=torch.full((1,), T0, device=dev, dtype=torch.long),
+                  pad=pad, out=first.clone(), gen=torch.full((B, n_new), pad_id, device=dev, dtype=torch.long),
+                  stepi=torch.ones(1, device=dev, dtype=torch.long))
+        st['gen'][:, 0] = first
+        # stop strings of lm-eval's MultiTokenEOSCriteria are checked on the decoded text every CHECK steps (GPU steps are
+        # queued back to back in between); any other criterion is called on the token ids at the same points
+        crit = list(stopping_criteria or [])
+        seqs = [x.sequence for x in crit if hasattr(x, 'sequence') and hasattr(x, 'tokenizer')]
+        dec = next((x.tokenizer for x in crit if hasattr(x, 'tokenizer')), None)
+        other = [x for x in crit if not (hasattr(x, 'sequence') and hasattr(x, 'tokenizer'))]
+        CHECK = 8
+        graphs, pool, Lb, g, n_done = {}, torch.cuda.graph_pool_handle(), 0, None, 1
+
+        def check(n):
+            gen = st['gen'][:, :n].cpu()
+            hit_eos = torch.zeros(B, dtype=torch.bool)
+            for e in eos:
+                hit_eos |= (gen == e).any(1)
+            done = hit_eos.clone()
+            if seqs and dec is not None:
+                texts = dec.batch_decode(gen)
+                done |= torch.tensor([any(q in t for q in seqs) for t in texts])
+            if other:
+                ids_ = torch.cat([input_ids.cpu(), gen], 1)
+                done |= torch.as_tensor(other[0](ids_, None)).bool().expand(B) if len(other) == 1 else torch.as_tensor(
+                    torch.stack([torch.as_tensor(o_(ids_, None)).bool().expand(B) for o_ in other]).any(0))
+            return gen, bool(done.all())
+
+        gen, stop = check(1)
+        while not stop and n_done < n_new:
+            for _ in range(min(CHECK, n_new - n_done)):
+                w = T0 + n_done - 1                                        # position written by this step
+                if w + 1 > Lb:
+                    Lb = min(L, ((w + 1 + 255) // 256) * 256)
+                    snap = {k: st[k].clone() for k in ('tok', 'pos', 'wpos', 'out', 'stepi')}
+                    side = torch.cuda.Stream(); side.wait_stream(torch.cuda.current_stream())
+                    with torch.cuda.stream(side):
+                        s._graph_step(st, Lb)                              # warm-up (its writes are redone below)
+                    torch.cuda.current_stream().wait_stream(side)
+                    for k, v in snap.items():
+                        st[k].copy_(v)
+                    g = torch.cuda.CUDAGraph()
+                    with torch.cuda.graph(g, pool=pool):
+                        s._graph_step(st, Lb)
+                    graphs[Lb] = g
+                g.replay(); n_done += 1
+            gen, stop = check(n_done)
+        del graphs, st
+        out = gen.clone()
+        for i in range(B):                                                 # like transformers: pad after a row's eos
+            hits = [j for j in range(out.size(1)) if int(out[i, j]) in eos]
+            if hits:
+                out[i, hits[0] + 1:] = pad_id
+        return torch.cat([input_ids.cpu(), out], 1).to(dev)
 
 
 EpodeConfig.register_for_auto_class()
