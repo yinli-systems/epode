@@ -21,7 +21,7 @@ under "errors" and the others are kept.
 usage: eval18.py --ckpt X.pt --out out.json [--cfg kf7b65_cfg.json --tok tok17/bpe65536_r1.json --mem-frac 0.1]
                  [--mc 150 --mc5 3 --gen 40 --qa 50 --he 41 --mbpp 50 and the --*-toks limits]        (0 skips a block)
 """
-import argparse, ast, gc, json, math, multiprocessing as mp, os, re, sys, time
+import argparse, ast, gc, glob, json, math, multiprocessing as mp, os, re, sys, time
 os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')   # the eval lives under a small memory cap beside the trainer
 import torch
 
@@ -62,6 +62,72 @@ def mc_stats(samples, norm):
         return dict(n=0, unparsed=bad)
     return dict(n=n, acc=round(100 * acc / n, 2), acc_norm=round(100 * accn / n, 2), p_gold=round(pg / n, 4), brier=round(br / n, 4),
                 nll_per_char=round(nll / n, 4), chance=round(100 / max(1, len(samples[0]['arguments'])), 1), unparsed=bad)
+
+
+def lean_hflm_class():
+    """lm-eval's HFLM, but loglikelihood requests compute logits only for the continuation tokens (logits_to_keep) on
+    left-padded batches with an attention mask, instead of full-vocabulary log-softmax over every prompt position.
+    Same tokenization (lm-eval's _encode_pair, BOS, left truncation to max_length) and the same (logprob, is_greedy)
+    results; a 2.6K-token 5-shot prompt needs a few MB of logits instead of ~1.4 GB, so MMLU 5-shot fits beside the trainer."""
+    import torch
+    from lm_eval.models.huggingface import HFLM
+
+    class LeanHFLM(HFLM):
+        def _loglikelihood_tokens(self, requests, disable_tqdm=False, override_bs=None):
+            groups = {}                                          # identical inputs (e.g. the 4 letters of one MMLU question): one forward
+            for i, (_, ctx, cont) in enumerate(requests):
+                inp = (ctx + cont)[-(self.max_length + 1):][:-1]
+                groups.setdefault(tuple(inp), []).append((i, cont[-len(inp):] if len(cont) > len(inp) else cont))
+            order = sorted(((list(key), members) for key, members in groups.items()), key=lambda x: -len(x[0]))
+            res = [None] * len(requests); k, bs = 0, self.batch_size_per_gpu
+            pad = self.tokenizer.pad_token_id if self.tokenizer.pad_token_id is not None else 0
+            while k < len(order):
+                chunk = order[k:k + bs]
+                try:
+                    T = max(len(inp) for inp, _ in chunk); K = max(len(cont) for _, members in chunk for _, cont in members)
+                    ids = torch.full((len(chunk), T), pad, dtype=torch.long); att = torch.zeros((len(chunk), T), dtype=torch.long)
+                    for j, (inp, _) in enumerate(chunk):
+                        ids[j, T - len(inp):] = torch.tensor(inp); att[j, T - len(inp):] = 1
+                    with torch.no_grad():
+                        lg = self.model(input_ids=ids.to(self.device), attention_mask=att.to(self.device), logits_to_keep=K).logits.float()
+                    lp = torch.log_softmax(lg, -1)
+                    for j, (_, members) in enumerate(chunk):
+                        for i, cont in members:
+                            c = len(cont); x = lp[j, K - c:]                  # the last c positions predict the c continuation tokens
+                            t = torch.tensor(cont, device=x.device)
+                            res[i] = (float(x.gather(1, t[:, None]).sum()), bool((x.argmax(-1) == t).all()))
+                    k += len(chunk)
+                except torch.OutOfMemoryError:
+                    if bs == 1:
+                        raise
+                    bs = max(1, bs // 2); gc.collect(); torch.cuda.empty_cache()
+            return res
+
+    return LeanHFLM
+
+
+def clean_bpb(model, tok, d, n_docs):
+    """Bits per byte on held-out documents verified absent from the training reels (val_clean18.py), the same way the
+    trainer computes its validation BPB: <|eot|> + the first 6,000 characters (at most 2,048 tokens), total nats / (UTF-8 bytes x ln 2).
+    The trainer's own validation set is not clean: about half of its documents are in the training data."""
+    import torch, torch.nn.functional as Fn
+    bos = tok.convert_tokens_to_ids('<|eot|>'); out = {}
+    for f in sorted(glob.glob(f'{d}/*.jsonl')):
+        nats = byts = 0.0
+        for line in list(open(f))[:n_docs]:
+            t = json.loads(line)['t'][:6000]
+            enc = tok.encode(t, add_special_tokens=False)
+            if len(enc) > 2048:                                  # full-vocabulary logits of 2K positions are ~0.5 GB: stay well inside the cap
+                enc = enc[:2048]; t = tok.decode(enc)
+            ids = torch.tensor([[bos] + enc], device='cuda')
+            with torch.no_grad():
+                lg = model(input_ids=ids).logits[0, :-1].float()
+            nats += float(Fn.cross_entropy(lg, ids[0, 1:], reduction='sum')); byts += len(t.encode())
+            del lg
+        out[os.path.basename(f)[:-6]] = round(nats / (byts * math.log(2)), 4)
+    if out:
+        out['mean'] = round(sum(out.values()) / len(out), 4)
+    return out
 
 
 def lm_tasks(lm, tm, tasks, limit, fewshot, samples=True, max_toks=None):
@@ -177,6 +243,10 @@ def main():
     # generation is cached decoding: little memory (no full-sequence logits), but beside the trainer every step costs ~0.15 s whatever
     # the batch, so its batch is set apart from --batch (which the watcher shrinks when GPU memory is short) and kept large
     ap.add_argument('--gen-batch', type=int, default=8)
+    ap.add_argument('--bpb-dir', default='/opt/data17/val_clean18', help='held-out docs absent from the training reels; empty skips')
+    ap.add_argument('--bpb-docs', type=int, default=150)
+    ap.add_argument('--full-logits', action='store_true', help="lm-eval's own loglikelihood (full-vocabulary logits at every position)")
+    ap.add_argument('--check-lean', type=int, default=0, help='compare lean and full loglikelihoods on N hellaswag items, then exit')
     a = ap.parse_args()
     if a.mem_frac:
         torch.cuda.set_per_process_memory_fraction(a.mem_frac)
@@ -188,10 +258,29 @@ def main():
     t0 = time.time()
     tok = PreTrainedTokenizerFast(tokenizer_file=a.tok, bos_token='<|eot|>', eos_token='<|eot|>', pad_token='<|eot|>')
     model = build_direct(a.ckpt, a.cfg)
-    lm = HFLM(pretrained=model, tokenizer=tok, batch_size=a.batch, max_length=4096, add_bos_token=True)
+    LM = HFLM if a.full_logits else lean_hflm_class()
+    lm = LM(pretrained=model, tokenizer=tok, batch_size=a.batch, max_length=4096, add_bos_token=True)
     tm = TaskManager(include_path=R + '/evals17/tasks')
+    if a.check_lean:                                           # positive control: both loglikelihood paths on the same requests
+        full = HFLM(pretrained=model, tokenizer=tok, batch_size=4, max_length=4096, add_bos_token=True)
+        ra = lm_tasks(lm, tm, ['hellaswag', 'arc_challenge'], a.check_lean, None)['samples']
+        rb = lm_tasks(full, tm, ['hellaswag', 'arc_challenge'], a.check_lean, None)['samples']
+        diffs, same_pred = [], 0
+        for t in ra:
+            for x, y in zip(ra[t], rb[t]):
+                la = [float(v[0][0]) for v in x['resps']]; lb = [float(v[0][0]) for v in y['resps']]
+                diffs += [abs(p - q) for p, q in zip(la, lb)]; same_pred += int(max(range(len(la)), key=la.__getitem__) == max(range(len(lb)), key=lb.__getitem__))
+        n = sum(len(v) for v in ra.values())
+        print('CHECK_LEAN requests', len(diffs), 'max |dlogprob|', round(max(diffs), 4), 'mean', round(sum(diffs) / len(diffs), 5), 'same argmax', same_pred, 'of', n, flush=True)
+        return
     out = dict(ckpt=a.ckpt, step=int(re.search(r'step_(\d+)', a.ckpt).group(1)) if re.search(r'step_(\d+)', a.ckpt) else None, mc={}, gen={}, code={}, seconds={}, errors={})
     t1 = time.time(); out['seconds']['load'] = round(t1 - t0)
+    if a.bpb_dir and os.path.isdir(a.bpb_dir):
+        try:
+            out['bpb_clean'] = clean_bpb(model, tok, a.bpb_dir, a.bpb_docs)
+        except Exception as e:
+            out['errors']['bpb_clean'] = f'{type(e).__name__}: {e}'[:300]
+        out['seconds']['bpb'] = round(time.time() - t1); t1 = time.time()
     if a.mc:
         r = guarded(lm, a.batch, 'mc', out, lambda: lm_tasks(lm, tm, list(NORM + PLAIN), a.mc, None))
         for t in (NORM + PLAIN if r else ()):
@@ -241,9 +330,10 @@ def main():
                 **{t: (out['mc'][t]['acc_norm'] if t in NORM else out['mc'][t]['acc']) for t in out['mc'] if out['mc'][t].get('n')},
                 **{'p_' + t: out['mc'][t]['p_gold'] for t in ('mmlu_cloze', 'mmlu_letters', 'mmlu_cloze_0shot', 'mmlu_letters_0shot', 'hellaswag', 'arc_challenge') if out['mc'].get(t, {}).get('n')},
                 **{k: (v.get('strict-match', v.get('exact_match'))) for k, v in out['gen'].items()},
-                **{k: v['pass_at_1'] for k, v in out['code'].items() if isinstance(v, dict) and 'pass_at_1' in v}, s=out['seconds']['total'],
+                **{k: v['pass_at_1'] for k, v in out['code'].items() if isinstance(v, dict) and 'pass_at_1' in v},
+                **({'bpb_clean': out['bpb_clean'].get('mean')} if out.get('bpb_clean') else {}), s=out['seconds']['total'],
                 **({'failed_blocks': sorted(out['errors'])} if out['errors'] else {}))
-    if not (out['mc'] or out['gen'] or out['code']):
+    if not (out['mc'] or out['gen'] or out['code'] or out.get('bpb_clean')):
         print('EVAL18_ALL_BLOCKS_FAILED', json.dumps(out['errors']), flush=True); sys.exit(1)
     print('EVAL18', json.dumps(line), flush=True)
 

@@ -110,7 +110,9 @@ def main():
         b = by_bench.setdefault(f['bench'], dict(flagged_docs=0, items=set(), domains={}))
         b['flagged_docs'] += 1; b['items'].add(f['item']); b['domains'][f['domain']] = b['domains'].get(f['domain'], 0) + 1
     summ = {b: dict(flagged_docs=v['flagged_docs'], distinct_items=len(v['items']), domains=dict(sorted(v['domains'].items(), key=lambda x: -x[1])[:12])) for b, v in by_bench.items()}
+    hit_items = {b: sorted(v['items']) for b, v in by_bench.items()}   # complete, unlike the evidence list below
     json.dump(dict(names=names, items=int(len(NWIN)), windows=int(len(H)), tokens=ntok, files=len(files), seconds=round(time.time() - t0), by_bench=summ,
+                   hit_items=hit_items,
                    by_domain={d: r for d, r in res.items() if r['flagged_docs'] or r['raw_windows']}, flagged=sorted(flagged, key=lambda x: -x['windows'])[:3000]),
               open(a.out, 'w'), indent=1, ensure_ascii=False)
     print('SCAN18_DONE', round(ntok / 1e9, 1), 'B tokens', round(time.time() - t0), 's  flagged docs', len(flagged), json.dumps(summ)[:1500], flush=True)
