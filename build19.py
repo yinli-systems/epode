@@ -42,6 +42,22 @@ def parquet_rows(pattern, columns=None):
 HEAD = re.compile(r'^[^.!?。]{1,60}$')
 
 
+# The Wikipedia text dumps drop templates (unit conversions, formulas, dates, citations) and leave holes such as "measures  in
+# diameter", "()" or "introduced by , is". A paragraph with any of these signs is not used.
+STRIPPED = [re.compile(r'\(\s*[,;:]?\s*\)|\(\s*[,;]\s|\s[,;]\s*\)|（\s*[?？，；]?\s*）'),            # empty or half-empty brackets
+            re.compile(r'[^\s.!?:;"”’)\]] {2,}\S'),                                                              # a hole inside a sentence
+            re.compile(r'\s[,.;:](\s|$)'),                                                         # punctuation after a hole
+            re.compile(r'\b(by|of|in|and|the|is|are|was|at|to|from|as|with|Therefore|where|presentation|formula|equation)\s*[,:]?\s*$', re.I),
+            re.compile(r'[^.!?"”’)\]。！？」』）]\s*$'),                                             # no sentence end
+            re.compile(r'[{}|<>]|\[\[|\]\]|\\[a-z]+|\[edit\]', re.I)]                             # markup left in
+
+
+def stripped(p): return any(r.search(p) for r in STRIPPED)
+
+
+def tidy(t): return re.sub(r'(?<=[.!?:;"”’)\]]) {2,}', ' ', t)                                     # two spaces after a sentence -> one
+
+
 def lead_of(title, text, lo=250, hi=1800):
     if not text or title.startswith(('List of', 'Lists of', 'Index of', 'Outline of')) or '(disambiguation)' in title: return None
     out = []; n = 0
@@ -55,36 +71,82 @@ def lead_of(title, text, lo=250, hi=1800):
     if len(lead) < lo or re.search(r'\b(may|can|could) (also )?refer to\b', lead[:300]): return None
     if len(lead) > hi:
         cut = lead.rfind('. ', 0, hi); lead = lead[:cut + 1] if cut > lo else lead[:hi]
+    if any(stripped(p) for p in lead.split('\n\n')): return None
     return lead
 
 
 def b_wikilead(a, decon):
     w = D.Writer('wikilead19', decon); rng = random.Random(19)
-    src = (f"{r['title']}\n\n{x}" for r in parquet_rows(f'{D.RAW}/wiki_en/**/*.parquet', ['title', 'text']) if (x := lead_of(r['title'], r['text'])))
+    src = (f"{r['title']}\n\n{tidy(x)}" for r in parquet_rows(f'{D.RAW}/wiki_en/**/*.parquet', ['title', 'text']) if (x := lead_of(r['title'], r['text'])))
     for i, t in enumerate(D.shuffled(src, rng)):
         if a.limit and i >= a.limit: break
         w.add(t)
     w.close()
 
 
+END_SIMPLE = re.compile(r'^(References|Other websites|Related pages|Notes|Sources|Further reading|Gallery|Footnotes|Bibliography)\s*$')
+
+
+def simple_of(title, text, lo=400, hi=8000):
+    """Prose of a Simple English article: clean paragraphs with their headings; None when the lead is damaged or little is left."""
+    if not text or title.startswith(('List of', 'Lists of')) or '(disambiguation)' in title or re.search(r'\bmay (also )?(refer to|mean)\b', text[:300]): return None
+    out = []; head = None; n = 0
+    for k, b in enumerate(x.strip() for x in text.split('\n\n')):
+        if not b: continue
+        if END_SIMPLE.match(b.split('\n', 1)[0].strip()): break
+        if '\n' not in b and HEAD.match(b) and len(b) < 60: head = b; continue                      # section heading, kept only with a paragraph
+        paras = [q.strip() for q in b.split('\n') if q.strip()]
+        good = [q for q in paras if len(q) >= 80 and not stripped(q)]
+        if k == 0 and len(good) < len(paras): return None                                          # damaged lead
+        if not good: continue
+        if head: out.append(head); head = None
+        out.append('\n'.join(good)); n += sum(len(q) for q in good)
+        if n >= hi: break
+    return '\n\n'.join(out) if n >= lo else None
+
+
 def b_wikisimple(a, decon):
     w = D.Writer('wikisimple19', decon)
     for i, r in enumerate(parquet_rows(f'{D.RAW}/wiki_simple/**/*.parquet', ['title', 'text'])):
         if a.limit and i >= a.limit: break
-        t = (r['text'] or '').strip()
-        if len(t) >= 400 and '(disambiguation)' not in r['title'] and not re.search(r'\bmay (also )?(refer to|mean)\b', t[:300]):
-            t = re.split(r'\n\s*(References|Other websites|Related pages|Notes|Sources|Further reading)\s*\n', t)[0].strip()
-            if len(t) >= 400: w.add(f"{r['title']}\n\n{t[:8000]}")
+        t = simple_of(r['title'], (r['text'] or '').strip())
+        if t: w.add(f"{r['title']}\n\n{tidy(t)}")
     w.close()
 
 
+END_ZH = re.compile(r'^(参考文献|参考资料|参考來源|参考来源|资料来源|外部链接|外部连结|注释|注释及参考|参见|参看|相关条目|延伸阅读|脚注|注脚|来源|参考|扩展阅读|内部链接)\s*$')
+
+
+ZH_HOLE = re.compile(r'(只有|约为|大约为?|达到?|共有|长约?|高约?|宽约?|面积为?|人口为?|距离?为?|等于|位于|称为|简称|又称|即)[。，；]|[，、]\s*[。，；]|^[0-9]{1,3}是')
+
+
+def zh_of(text, lo=200, hi=8000):
+    """Chinese Wikipedia article in simplified script: stops at the reference sections, drops category and markup lines, damaged
+    lines and headings with nothing under them."""
+    out = []; n = 0; head = None
+    for k, line in enumerate(x.strip() for x in text.split('\n')):
+        if not line: continue
+        if END_ZH.match(line): break
+        if re.match(r'(?i)^(category|分类|file|image|文件)\s*[:：]', line): continue
+        line = re.sub(r'[（(]\s*[?？]\s*[）)]', '', line)                                            # unknown-date placeholder
+        if len(line) < 25 and not re.search(r'[。！？；，]', line): head = line; continue             # heading, kept only with a paragraph
+        if stripped(line) or ZH_HOLE.search(line):
+            if k == 0: return None
+            continue
+        if head: out.append(head); head = None
+        out.append(line); n += len(line)
+        if n >= hi: break
+    return '\n'.join(out) if n >= lo else None
+
+
 def b_zhwiki(a, decon):
-    w = D.Writer('zhwiki19', decon)
+    import opencc
+    cc = opencc.OpenCC('t2s'); w = D.Writer('zhwiki19', decon)
     rows = json.load(open(f'{D.RAW}/wiki_zh_filtered/wikipedia-cn-20230720-filtered.json'))
     for i, r in enumerate(rows):
         if a.limit and i >= a.limit: break
-        t = (r.get('completion') or '').strip()
-        if len(t) >= 200: w.add(t[:8000])
+        t = zh_of(cc.convert((r.get('completion') or '').strip()))
+        if t: w.add(t)
     w.close()
 
 
@@ -93,6 +155,51 @@ NUM = re.compile(r'(?<![A-Za-z0-9_.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)
 ANN = re.compile(r'<<([^<>=]+)=([^<>]+)>>')
 SAFE = re.compile(r'^[0-9+\-*/(). ]+$')
 PROTECT = {Fraction(x) for x in (1, 7, 12, 24, 30, 31, 52, 60, 100, 180, 360, 365, 1000, 3600)}       # unit constants are never varied
+
+
+# Constants a solution may use without the number standing in the question: unit constants, and numbers the question spells out.
+BASE = PROTECT | {Fraction(2), Fraction(1, 2), Fraction(1, 100)}
+WORDS = {'one': [1], 'two': [2], 'three': [3], 'four': [4], 'five': [5], 'six': [6], 'seven': [7], 'eight': [8], 'nine': [9], 'ten': [10], 'eleven': [11], 'twelve': [12],
+         'thirteen': [13], 'fourteen': [14], 'fifteen': [15], 'sixteen': [16], 'seventeen': [17], 'eighteen': [18], 'nineteen': [19], 'twenty': [20], 'thirty': [30],
+         'forty': [40], 'fifty': [50], 'sixty': [60], 'seventy': [70], 'eighty': [80], 'ninety': [90], 'hundred': [100], 'thousand': [1000], 'million': [1000000],
+         'half': [2, '1/2'], 'halves': [2, '1/2'], 'twice': [2], 'double': [2], 'doubles': [2], 'doubled': [2], 'pair': [2], 'pairs': [2], 'couple': [2], 'both': [2],
+         'triple': [3], 'triples': [3], 'tripled': [3], 'thrice': [3], 'third': [3, '1/3'], 'thirds': [3], 'quarter': [4, '1/4', 25], 'quarters': [4, '1/4', 25],
+         'fourth': [4, '1/4'], 'fourths': [4], 'fifth': [5, '1/5'], 'fifths': [5], 'tenth': [10, '1/10'], 'dozen': [12], 'dozens': [12], 'percent': [100, '1/100'],
+         'dime': [10], 'dimes': [10], 'nickel': [5], 'nickels': [5], 'decade': [10], 'century': [100], 'fortnight': [14]}
+RAWNUM = re.compile(r'\d[\d,]*(?:\.\d+)?')
+UNANNOTATED = re.compile(r'=\s*\$?\s*\.?\d')
+
+
+EQ = re.compile(r'(?<![\w.])((?:[\d,]+(?:\.\d+)?)(?:\s*[-+*/]\s*[\d,]+(?:\.\d+)?)+)\s*=\s*\$?([\d,]+(?:\.\d+)?)(?![\d.]*\s*[-+*/x])')
+
+
+def unseen(text):
+    """Values of the numbers in `text` that the rewriter (NUM) does not see, such as "12GB", "65th" or "5x"."""
+    spans = [m.span(1) for m in NUM.finditer(text)]
+    out = set()
+    for m in RAWNUM.finditer(text):
+        if not any(a <= m.start() and m.end() <= b for a, b in spans):
+            try: out.add(val(m.group(0).rstrip(',')))
+            except Exception: pass
+    return out
+
+
+def equations_hold(text):
+    """Every plain "a op b = c" line of a solution (annotations removed) must be true; expressions that continue or are
+    part of a longer product are skipped."""
+    for m in EQ.finditer(text):
+        if re.search(r'[-+*/x×]\s*$', text[:m.start()]): continue
+        try:
+            if ev(m.group(1).replace(',', '')) != val(m.group(2)): return False
+        except Exception: continue
+    return True
+
+
+def word_consts(q):
+    out = set()
+    for w in re.findall(r"[a-z]+", q.lower().replace('%', ' percent ')):
+        for x in WORDS.get(w, ()): out.add(Fraction(x))
+    return out
 
 
 def val(s):
@@ -151,8 +258,23 @@ class Problem:
         qn = [(m.start(1), m.end(1), m.group(1), val(m.group(1))) for m in NUM.finditer(q)]
         cnt = collections.Counter(v for *_, v in qn)
         lits = {val(x) for e, _ in self.anns for x in re.findall(r'\d+(?:\.\d+)?', e)}
+        # The chain must be complete: no computation outside an annotation, and every number in an annotation or in the
+        # solution text must come from the question, from an earlier result, or be a constant the question names.
+        plain = re.sub(r'<<[^<>]*>>\s*\$?[\d,]*\.?\d*', ' ', body)
+        if UNANNOTATED.search(plain): return
+        qvals = {v for *_, v in qn}; allowed = qvals | set(res) | BASE | word_consts(q)
+        if not lits <= allowed: return
+        try:
+            if not {val(m.group(1)) for m in NUM.finditer(plain)} <= allowed: return
+            raw = unseen(q) | unseen(re.sub(r'<<[^<>]*>>', ' ', body))
+        except Exception: return
+        if any(not re.search(r'[-+*/]', e) for e, _ in self.anns): return               # an annotation that computes nothing, e.g. <<1250=1250>>
+        if not equations_hold(re.sub(r'<<[^<>]*>>', '', body).replace('–', '-').replace('×', '*')): return
+        frac = lambda s, e: (q[e:e + 1] == '/' and q[e + 1:e + 2].isdigit()) or (s > 0 and q[s - 1] == '/' and q[s - 2:s - 1].isdigit()) or q[e:e + 1] == ':' or (s > 0 and q[s - 1] == ':')
+        year = lambda t, v: ',' not in t and v.denominator == 1 and 1900 <= v <= 2100
         self.vars = [(s, e, t, v, q[e:e + 1] == '%' or q[e:e + 8].lstrip().startswith('percent')) for s, e, t, v in qn
-                     if v in lits and cnt[v] == 1 and v not in PROTECT and v not in res and v > 1]
+                     if v in lits and cnt[v] == 1 and v not in BASE and v not in word_consts(q) and v not in res and v > 1 and not frac(s, e) and not year(t, v)]
+        if raw & ({v for *_, v, _ in self.vars} | set(res)): return                  # a number written in a form the rewriter does not see ("5x", "3-day")
         self.fixed = {v for *_, v in qn} - {v for *_, v, _ in self.vars}
         self.consts = lits - {v for *_, v, _ in self.vars} - set(res)
         self.ok = len(self.vars) >= 1
@@ -207,6 +329,7 @@ class Problem:
         try:
             if val(final.strip()) != m[self.final] or m[self.final].denominator != 1: return None
         except Exception: return None
+        if not equations_hold(re.sub(r'<<[^<>]*>>', '', body).replace('–', '-').replace('×', '*')): return None
         return q2, a2
 
 
@@ -433,6 +556,12 @@ def b_textbook(a, decon):
 
 
 # ------------------------------------------------------------------ PAQ
+TIME_Q = re.compile(r"\b(current|currently|now|right now|latest|newest|next|upcoming|tonight|today|this (year|season|week|month)|so far|still|yet|"
+                    r"(is|are|was|were) (playing|hosting|going|coming|starting|running)|going to|will be|will the)\b|"
+                    r"^(when (does|do|is|are|will)|what (channel|time|day|network) (is|does|do)|who (is|are) (playing|hosting|in the|on the|the new)|how many (episodes|seasons) (are|is|of))\b")
+CUT_Q = re.compile(r"(\b(in|the|of|a|an|to|for|on|at|by|with|was|is|and|or|from|as)|[,;:(])$")
+
+
 def b_paq(a, decon):
     import gzip, urllib.request
     nq = f'{D.RAW}/paq/NQ-open.test.jsonl'
@@ -448,7 +577,9 @@ def b_paq(a, decon):
                 if st['kept'] >= cap: return
                 st['seen'] += 1
                 r = json.loads(line); q = r['question'].strip().rstrip('?').strip(); ans = (r.get('answer') or [''])[0].strip()
-                if len({x['passage_id'] for x in r['answers']}) < 2 and len({x['extractor'] for x in r['answers']}) < 2: st['single_passage'] += 1; continue
+                if len({x['passage_id'] for x in r['answers']}) < a.paq_passages: st['few_passages'] += 1; continue
+                if TIME_Q.search(q.lower()): st['time_dependent'] += 1; continue
+                if CUT_Q.search(q.lower()): st['cut_question'] += 1; continue
                 if not (20 <= len(q) <= 150) or not (1 <= len(ans) <= 50) or ans.lower() in q.lower() or '\n' in ans: st['shape'] += 1; continue
                 k = hash(q.lower())
                 if k in seen: st['duplicate'] += 1; continue
@@ -472,7 +603,7 @@ def b_paq(a, decon):
 BUILD = dict(paq=b_paq, wikilead=b_wikilead, wikisimple=b_wikisimple, zhwiki=b_zhwiki, gsmx=b_gsmx, gsmmeta=b_gsmmeta, arith=b_arith, mathshort=b_mathshort, mcq10=b_mcq10, textbook=b_textbook)
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('names'); ap.add_argument('--limit', type=int, default=0); ap.add_argument('--variants', type=int, default=40); ap.add_argument('--paq-pairs', type=int, default=24_000_000)
+    ap = argparse.ArgumentParser(); ap.add_argument('names'); ap.add_argument('--limit', type=int, default=0); ap.add_argument('--variants', type=int, default=40); ap.add_argument('--paq-pairs', type=int, default=24_000_000); ap.add_argument('--paq-passages', type=int, default=3)
     a = ap.parse_args(); decon = D.Decon()
     for n in a.names.split(','):
         print('BUILD19', n, flush=True); BUILD[n](a, decon)

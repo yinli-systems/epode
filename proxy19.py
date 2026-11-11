@@ -12,8 +12,11 @@ usage: proxy19.py mix --out v19_49.u16 [--tokens 60000000]
 import argparse, glob, json, os, random, shutil, sys, time
 import numpy as np
 
-SHARE = dict(wikilead19=.20, paq19=.16, tbr19=.08, textbook19=.03, wikisimple19=.03, mcq10_19=.08, mcq10cot_19=.08, gsmx19_native=.04, gsmx19_cot=.04,
-             gsmmeta19=.05, mathshort19_minerva=.05, mathshort19_plain=.04, arith19=.02, exec19_out=.03, exec19_in=.02, exec19_py=.02, zhwiki19=.03)
+# v19b shares (2026-11-11 audit): tbr19, textbook19 and medtext19 are out (wrong worked answers, extraction damage, unit
+# errors); the Wikipedia domains, PAQ and the GSM variants are the rebuilt, filtered versions; the model-written sets
+# (mcq10, mathshort) keep a smaller share until their keys are checked.
+SHARE = dict(wikilead19=.30, wikisimple19=.03, zhwiki19=.05, paq19=.04, mcq10_19=.10, mcq10cot_19=.04, gsmx19_native=.06, gsmx19_cot=.06,
+             gsmmeta19=.05, mathshort19_minerva=.03, mathshort19_plain=.02, arith19=.03, exec19_out=.04, exec19_in=.03, exec19_py=.03)
 
 
 def cmd_mix(a):
