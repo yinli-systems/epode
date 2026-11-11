@@ -130,6 +130,35 @@ def clean_bpb(model, tok, d, n_docs):
     return out
 
 
+def mmlu_pro_block(model, tok, per_cat, batch):
+    """MMLU-Pro, multiple-choice letters (the MC form used in OlmoBaseEval's held-out set), 5-shot with the five
+    validation exemplars of the same category, first `per_cat` test questions of each of the 14 categories. The letter
+    is scored from one forward (eval_frontier18's scorer, whose gold-answer control reads 100%)."""
+    import collections, torch
+    import fmt18 as F
+    from eval_frontier18 import LM as FLM, mc_task
+    from hf17load import ld
+    lm = object.__new__(FLM)                                  # the frontier scorer around the model already loaded
+    lm.torch, lm.tok, lm.bos, lm.batch, lm.model = torch, tok, tok.convert_tokens_to_ids('<|eot|>'), batch, model
+    test = list(ld('TIGER-Lab/MMLU-Pro', None, 'test')); val = list(ld('TIGER-Lab/MMLU-Pro', None, 'validation'))
+    by_t, by_v = collections.defaultdict(list), collections.defaultdict(list)
+    for r in sorted(test, key=lambda r: r['question_id']):
+        by_t[r['category']].append(r)
+    for r in val:
+        by_v[r['category']].append(r)
+    recs, per, too_long = [], {}, 0
+    for cat in sorted(by_t):
+        shots = (f'The following are multiple choice questions (with answers) about {cat}.\n\n' +
+                 ''.join(F.mcq(r['question'], r['options'], F.L[r['answer_index']]) + '\n\n' for r in by_v[cat][:5]))
+        items = [(r['question_id'], r['question'], r['options'], r['answer_index']) for r in by_t[cat][:per_cat]]
+        rc, skipped = mc_task(lm, 'mmlu_pro', items, shots, False)
+        too_long += skipped; recs += rc
+        per[cat] = round(100 * sum(x['ok'] for x in rc) / max(1, len(rc)), 1)
+    n = len(recs)
+    return dict(n=n, acc=round(100 * sum(x['ok'] for x in recs) / max(1, n), 2), p_gold=round(sum(x['p_gold'] for x in recs) / max(1, n), 4),
+                too_long=too_long, chance=10.0, by_category=per)
+
+
 def lm_tasks(lm, tm, tasks, limit, fewshot, samples=True, max_toks=None):
     import lm_eval
     return lm_eval.simple_evaluate(model=lm, tasks=tasks, num_fewshot=fewshot, limit=limit, task_manager=tm, batch_size=lm.batch_size,
@@ -245,6 +274,7 @@ def main():
     ap.add_argument('--gen-batch', type=int, default=8)
     ap.add_argument('--bpb-dir', default='/opt/data17/val_clean18', help='held-out docs absent from the training reels; empty skips')
     ap.add_argument('--bpb-docs', type=int, default=150)
+    ap.add_argument('--mmlu-pro', type=int, default=20, help='MMLU-Pro questions per category (14 categories), 5-shot letters; 0 skips')
     ap.add_argument('--full-logits', action='store_true', help="lm-eval's own loglikelihood (full-vocabulary logits at every position)")
     ap.add_argument('--check-lean', type=int, default=0, help='compare lean and full loglikelihoods on N hellaswag items, then exit')
     a = ap.parse_args()
@@ -304,6 +334,11 @@ def main():
             ss = [s for t, v in r['samples'].items() if sel(t) for s in v]
             if ss:
                 out['mc'][grp if shots == 5 else grp + '_0shot'] = mc_stats(ss, norm)
+    if a.mmlu_pro:
+        try:
+            out['mc']['mmlu_pro'] = mmlu_pro_block(model, tok, a.mmlu_pro, max(1, a.batch // 4))
+        except Exception as e:
+            out['errors']['mmlu_pro'] = f'{type(e).__name__}: {e}'[:300]; print('EVAL18_BLOCK_FAILED mmlu_pro', out['errors']['mmlu_pro'], flush=True)
     t2 = time.time(); out['seconds']['mc'] = round(t2 - t1)
     if a.gen:
         r = guarded(lm, a.gen_batch, 'gsm8k_cot', out, lambda: lm_tasks(lm, tm, ['gsm8k_cot'], a.gen, None, samples=False, max_toks=a.gsm_toks)['results']['gsm8k_cot'])
@@ -328,7 +363,7 @@ def main():
     core = [out['mc'][t]['acc_norm'] for t in NORM if out['mc'].get(t, {}).get('n')] + [out['mc'][t]['acc'] for t in PLAIN if out['mc'].get(t, {}).get('n')]
     line = dict(step=out['step'], core9=round(sum(core) / len(core), 2) if core else None,
                 **{t: (out['mc'][t]['acc_norm'] if t in NORM else out['mc'][t]['acc']) for t in out['mc'] if out['mc'][t].get('n')},
-                **{'p_' + t: out['mc'][t]['p_gold'] for t in ('mmlu_cloze', 'mmlu_letters', 'mmlu_cloze_0shot', 'mmlu_letters_0shot', 'hellaswag', 'arc_challenge') if out['mc'].get(t, {}).get('n')},
+                **{'p_' + t: out['mc'][t]['p_gold'] for t in ('mmlu_cloze', 'mmlu_letters', 'mmlu_cloze_0shot', 'mmlu_letters_0shot', 'mmlu_pro', 'hellaswag', 'arc_challenge') if out['mc'].get(t, {}).get('n')},
                 **{k: (v.get('strict-match', v.get('exact_match'))) for k, v in out['gen'].items()},
                 **{k: v['pass_at_1'] for k, v in out['code'].items() if isinstance(v, dict) and 'pass_at_1' in v},
                 **({'bpb_clean': out['bpb_clean'].get('mean')} if out.get('bpb_clean') else {}), s=out['seconds']['total'],
