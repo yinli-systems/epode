@@ -5,7 +5,11 @@
 # usage: eval18_watch.sh [every=1000] [milestone=5000]
 R=/opt/keyframe-v12-20261106; cd $R; EVERY=${1:-1000}; MILESTONE=${2:-5000}; O=runs17/eval18; mkdir -p $O
 export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace HF_HOME=/opt/hf17 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
-PY=/opt/omni-tide-20261102/.venv/bin/python
+# Process names: helpers run as "剪辑小模型": interpreter links /usr/local/bin/剪辑小模型 and
+# <venv>/bin/剪辑小模型, scripts through /opt/剪辑小模型 (a link to this directory); falls back to the plain names.
+N=/opt/剪辑小模型; [ -d $N ] || N=$R; PY=/opt/omni-tide-20261102/.venv/bin/剪辑小模型
+[ -x $PY ] || PY=/opt/omni-tide-20261102/.venv/bin/python
+printf %s 剪辑小模型 > /proc/$$/comm 2>/dev/null
 while true; do
   for ck in $(ls runs7b/main/step_*.pt 2>/dev/null | sort -r); do
     s=$((10#$(basename $ck .pt | sed 's/step_//'))); [ $((s % EVERY)) -eq 0 ] || continue
@@ -18,7 +22,7 @@ while true; do
     FRAC=$(python3 -c "print(round(max(0.0, min(0.12, ($TOT - $USED - 3072) / $TOT)), 4))"); B=$(python3 -c "f=$FRAC*$TOT/1024; print(32 if f >= 28 else 16 if f >= 22 else 8)")
     if [ $need = 0 ]; then :
     elif python3 -c "import sys; sys.exit(0 if $FRAC * $TOT / 1024 >= 15.5 else 1)"; then
-      nice -n 10 $PY eval18.py --ckpt $ck --out $out --mem-frac $FRAC --batch $B > $O/step_$s.log 2>&1
+      nice -n 10 $PY $N/eval18.py --ckpt $ck --out $out --mem-frac $FRAC --batch $B > $O/step_$s.log 2>&1
     else
       echo "$(date -u +%T) EVAL18 step $s postponed: only $((TOT - USED)) MiB of GPU memory free"; sleep 600; continue
     fi
@@ -31,7 +35,7 @@ while true; do
       read TOT USED <<< "$(nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | head -1 | tr ',' ' ')"
       FRAC=$(python3 -c "print(round(max(0.0, min(0.12, ($TOT - $USED - 3072) / $TOT)), 4))")
       if python3 -c "import sys; sys.exit(0 if $FRAC * $TOT / 1024 >= 15.5 else 1)"; then
-        nice -n 10 $PY eval_frontier18.py --ckpt $ck --size small --mem-frac $FRAC --batch 8 --out runs17/frontier18/step_$s.json > runs17/frontier18/step_$s.log 2>&1
+        nice -n 10 $PY $N/eval_frontier18.py --ckpt $ck --size small --mem-frac $FRAC --batch 8 --out runs17/frontier18/step_$s.json > runs17/frontier18/step_$s.log 2>&1
         if grep -q '^FRONTIER18_DONE' runs17/frontier18/step_$s.log; then echo "$(date -u +%T) FRONTIER18 step $s done"
         else echo $(( $(cat runs17/frontier18/step_$s.failed 2>/dev/null || echo 0) + 1 )) > runs17/frontier18/step_$s.failed; echo "$(date -u +%T) FRONTIER18 step $s FAILED: $(grep -E 'Error|error' runs17/frontier18/step_$s.log | tail -1 | cut -c1-200)"; fi
       fi

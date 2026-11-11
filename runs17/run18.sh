@@ -23,7 +23,7 @@ try:
 except Exception:
     pass" 2>/dev/null
 }
-tpid() { ps -eo pid,comm,args | awk '$2 ~ /^python/ && /out runs7b\/main/ {print $1; exit}'; }
+tpid() { ps -eo pid,comm,args | awk '($2 ~ /^python/ || $2 == "剪辑小模型") && /out runs7b\/main/ {print $1; exit}'; }   # trainer: python or the 剪辑小模型 interpreter link
 relay() { pgrep -f "[r]elay18.py --root $ROOT " >/dev/null || { nohup nice -n 15 python3 relay18.py --root $ROOT --store $STORE --me $W --run $RUN >> logs/relay18.log 2>&1 & say "relay started"; }; }
 if [ "$W" = 1 ]; then      # watchdog: worker 1 must not stay a separate run beside a live worker 0
   ( lone=0

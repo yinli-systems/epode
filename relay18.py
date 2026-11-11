@@ -208,7 +208,10 @@ class Relay:
                 m = ROUND.match(n)
                 if m and int(m.group(2)) == s.peer and int(m.group(1)) < cut:
                     os.remove(f'{d}/{n}')
-            for r in sorted(r for n, r in s.up_rounds if n == nonce and r < cut and (n, r) not in s.tidied):
+            # only the rounds that just fell below the cut: older ones were removed by this relay (or the one before it)
+            # on earlier passes, and every rm by name costs ~0.5 s per object on the mount, so re-removing 25 rounds after
+            # a relay restart blocked publish/fetch for many minutes (2026-11-11 06:57, heartbeats went stale)
+            for r in sorted(r for n, r in s.up_rounds if n == nonce and cut - 2 <= r < cut and (n, r) not in s.tidied):
                 names = [f'r{r:06d}_w{s.me}.p{k:02d}.bin' for k in range(64)] + [f'r{r:06d}_w{s.me}.ok']     # by name: no listing
                 s.sh('cd %s && rm -f %s' % (sd, ' '.join(names)), 120); s.tidied.add((nonce, r))
 

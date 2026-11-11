@@ -19,6 +19,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--host', required=True); ap.add_argument('--port', type=int, default=22); ap.add_argument('--key', default='', help='identity file; empty = the SSH agent (e.g. a forwarded one)')
     ap.add_argument('--src', required=True); ap.add_argument('--dst', required=True); ap.add_argument('--flows', type=int, default=16)
+    ap.add_argument('--remote-nice', action='store_true', help='run the sending rsync at nice 19 / idle IO (the source pod is training)')
     ap.add_argument('--bwlimit-mb', type=float, default=0, help='MB/s per flow (0 = unlimited). Limit it on a pod that trains: an unthrottled pull at 3 GB/s stalled that pod\'s /workspace mount (2026-11-10)')
     ap.add_argument('--exclude', nargs='*', default=[], help='fnmatch patterns on the path relative to --src (e.g. "runs*" "*/__pycache__/*")')
     a = ap.parse_args()
@@ -54,7 +55,7 @@ def main():
             return
         fl = f'{tmp}/list{i}'; open(fl, 'w').write('\n'.join(names) + '\n')
         for k in range(4):
-            r = subprocess.run(['rsync', '-a', '-W', '--timeout=300'] + ([f'--bwlimit={int(a.bwlimit_mb * 1024)}'] if a.bwlimit_mb else []) + [f'--files-from={fl}', '-e', e, f'{a.host}:{a.src}/', f'{a.dst}/'],
+            r = subprocess.run(['rsync', '-a', '-W', '--timeout=300'] + ([f'--bwlimit={int(a.bwlimit_mb * 1024)}'] if a.bwlimit_mb else []) + (['--rsync-path=nice -n 19 ionice -c3 rsync'] if a.remote_nice else []) + [f'--files-from={fl}', '-e', e, f'{a.host}:{a.src}/', f'{a.dst}/'],
                                capture_output=True, text=True)
             if r.returncode == 0:
                 return
