@@ -332,6 +332,7 @@ def t_math(lm, size, bad, ctl, rng):
         prompts = [shots + F.comp_math(r['problem']) for r in rows]
         gens = [f" x\nFinal Answer: The final answer is ${r['answer']}$. I hope it is correct." for r in rows] if ctl else lm.generate(prompts, size['math_toks'], ['Problem:'])
         recs = [dict(idx=i, ok=int(norm_math(math_answer(g)) == norm_math(r['answer'])), pred=norm_math(math_answer(g))) for i, (r, g) in enumerate(zip(rows, gens))]
+        out.setdefault('_samples', {})[name] = [dict(gold=str(r['answer']), pred=x['pred'], tail=g[-240:]) for r, g, x in list(zip(rows, gens, recs))[:3]]
         out[name] = summarize(name, recs, bad.get(name, set()), dict(answered=sum(r['pred'] is not None for r in recs)))
     return out
 
@@ -346,13 +347,14 @@ def t_bbeh(lm, size, bad, ctl, rng):
         too_long += len(ix) - len(cand); pick += rng.sample(cand, min(size['bbeh'], len(cand)))
     pick.sort()
     gens = [f" so. The answer is: {rows[i]['target']}" for i in pick] if ctl else lm.generate([F.bbeh(rows[i]['input']) for i in pick], size['bbeh_toks'], ['\nQ:'])
-    recs = [dict(idx=i, ok=int(bbeh_match(bbeh_pred(g), rows[i]['target'])), task=rows[i]['task']) for i, g in zip(pick, gens)]
+    recs = [dict(idx=i, ok=int(bbeh_match(bbeh_pred(g), rows[i]['target'])), task=rows[i]['task'], answered=bbeh_pred(g) is not None) for i, g in zip(pick, gens)]
+    samples = [dict(task=rows[i]['task'], target=rows[i]['target'], pred=bbeh_pred(g), tail=g[-300:]) for i, g in list(zip(pick, gens))[:6]]
     per = collections.defaultdict(list)
     for r in recs:
         per[r['task']].append(r['ok'])
     acc = {t: 100 * sum(v) / len(v) for t, v in per.items()}
     hm = len(acc) / sum(1 / (a + 1) for a in acc.values()) - 1 if acc else None    # BBEH's harmonic mean with +1 smoothing
-    return summarize('bbeh', recs, bad.get('bbeh', set()), dict(too_long_for_context=too_long, tasks=len(acc), harmonic_mean=round(hm, 2) if hm is not None else None,
+    return summarize('bbeh', recs, bad.get('bbeh', set()), dict(too_long_for_context=too_long, tasks=len(acc), harmonic_mean=round(hm, 2) if hm is not None else None, answered=sum(r['answered'] for r in recs), samples=samples,
                                                              per_task={t: round(a, 1) for t, a in sorted(acc.items())}))
 
 
