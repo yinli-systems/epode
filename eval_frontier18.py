@@ -222,6 +222,9 @@ def summarize(name, recs, bad, extra=None):
         n = len(rs)
         return dict(n=n, score=round(100 * sum(r['ok'] for r in rs) / n, 2) if n else None)
     full = agg(recs); clean = agg([r for r in recs if r['idx'] not in bad])
+    if os.environ.get('KF_FRONTIER_ITEMS'):                   # per-item records (index, right/wrong, picked and gold option) for error analysis
+        with open(os.environ['KF_FRONTIER_ITEMS'], 'a') as f:
+            for r in recs: f.write(json.dumps(dict(task=name, **r), ensure_ascii=False, default=str) + '\n')
     return dict(full=full, clean=clean, excluded_flagged=len([r for r in recs if r['idx'] in bad]), **(extra or {}))
 
 
@@ -246,7 +249,7 @@ def mc_task(lm, name, items, shots, ctl):
     recs = []
     for it, lp in zip(keep, lps):
         pr = [math.exp(x) for x in lp]
-        recs.append(dict(idx=it[0], ok=int(max(range(len(lp)), key=lambda j: lp[j]) == it[3]), p_gold=pr[it[3]]))
+        recs.append(dict(idx=it[0], ok=int(max(range(len(lp)), key=lambda j: lp[j]) == it[3]), p_gold=pr[it[3]], pred=max(range(len(lp)), key=lambda j: lp[j]), gold=it[3], n=len(lp), lp=[round(x, 3) for x in lp]))
     return recs, len(items) - len(keep)
 
 
@@ -310,12 +313,12 @@ def t_hle(lm, size, bad, ctl, rng):
         lps = [[0.0 if j == it[3] else -9.0 for j in range(it[4])] for it, _ in keep]
     else:
         lps = lm.letters([p for _, p in keep], [it[4] for it, _ in keep])
-    rmc = [dict(idx=it[0], ok=int(max(range(len(lp)), key=lambda j: lp[j]) == it[3])) for (it, _), lp in zip(keep, lps)]
+    rmc = [dict(idx=it[0], ok=int(max(range(len(lp)), key=lambda j: lp[j]) == it[3]), pred=max(range(len(lp)), key=lambda j: lp[j]), gold=it[3], n=len(lp), lp=[round(x, 3) for x in lp]) for (it, _), lp in zip(keep, lps)]
     pe = [(i, F.hle_exact(rows[i]['question'])) for i in ex]; pe = [(i, p) for i, p in pe if lm.ntok(p) + 48 <= CTX]
     gens = [rows[i]['answer'] for i, _ in pe] if ctl else lm.generate([p for _, p in pe], 48, ['\n'])
     def same(g, ans):                                          # answers made only of symbols (e.g. a formula) compare unnormalized
         return norm_text(g) == norm_text(ans) if norm_text(ans) else ' '.join(str(g).split()).lower() == ' '.join(str(ans).split()).lower()
-    rex = [dict(idx=i, ok=int(same(g, rows[i]['answer']))) for (i, _), g in zip(pe, gens)]
+    rex = [dict(idx=i, ok=int(same(g, rows[i]['answer'])), gen=str(g)[:200], ans=str(rows[i]['answer'])[:120], cat=rows[i].get('category')) for (i, _), g in zip(pe, gens)]
     b = bad.get('hle', set())
     return dict(multiple_choice=summarize('hle_mc', rmc, b, dict(no_parsable_letters=nolet)), exact_match=summarize('hle_exact', rex, b),
                 all=summarize('hle', rmc + rex, b), note='text-only items; exact match after normalization (the official grader is an LLM judge)')
