@@ -9,7 +9,7 @@ for run in "$@"; do
   until [ -s $ck ]; do sleep 20; done
   while :; do
     read TOT USED <<< "$(nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | head -1 | tr ',' ' ')"
-    ps -eo args | grep "train_text13.py" | grep -v grep | grep -q . && [ "$USED" -gt 250000 ] && ! ps -eo args | grep "fulleval7b.py" | grep -v grep | grep -q . && break; sleep 30
+    ps -eo args | grep "train_text13.py" | grep -v grep | grep -q . && [ "$USED" -gt 200000 ] && ! ps -eo args | grep "fulleval7b.py" | grep -v grep | grep -q . && break; sleep 30
   done
   FRAC=$(python3 -c "print(round(max(0.0, min(0.10, ($TOT - $USED - 3072) / $TOT)), 4))")
   nice -n 10 $PY runs17/fulleval7b.py --ckpt $ck --out $O/$tag --mem-frac $FRAC --specs $spec > $O/$tag.log 2>&1

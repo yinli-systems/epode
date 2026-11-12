@@ -39,7 +39,7 @@ while true; do
       fi
     fi
     read TOT USED <<< "$(nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | head -1 | tr ',' ' ')"
-    if ! ps -eo args | grep "train_text13.py" | grep -v grep | grep -q . || [ "$USED" -lt 250000 ]; then
+    if ! ps -eo args | grep "train_text13.py" | grep -v grep | grep -q . || [ "$USED" -lt 200000 ]; then
       echo "$(date -u +%T) AVG8 step $s postponed: the trainer is not up ($USED MiB in use)"; sleep 300; continue 2
     fi
     FRAC=$(python3 -c "print(round(max(0.0, min(0.10, ($TOT - $USED - 3072) / $TOT)), 4))")
