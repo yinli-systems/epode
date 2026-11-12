@@ -148,6 +148,17 @@
    "openbookqa": 35.2,
    "sciq": 93.4,
    "model": "HellaSwag on worker 0, the rest on worker 1"
+  },
+  "15500": {
+   "hellaswag": 53.58,
+   "arc_challenge": 44.88,
+   "arc_easy": 74.71,
+   "piqa": 71.22,
+   "winogrande": 58.33,
+   "boolq": 66.02,
+   "openbookqa": 36.4,
+   "sciq": 93.9,
+   "model": "mean of the two workers (xw20.py)"
   }
  },
  "val": {
@@ -213,5 +224,40 @@
   "13500": "peak LR 3e-3 -> 2.4e-3",
   "14500": "mix v3, letter-balanced MC, LR anneal starts",
   "15500": "mix v4"
+ },
+ "workers_15500": {
+  "N": {
+   "hellaswag": 53.1,
+   "arc_challenge": 42.58,
+   "arc_easy": 73.74,
+   "piqa": 71.22,
+   "winogrande": 58.41,
+   "boolq": 65.29,
+   "openbookqa": 35.0,
+   "sciq": 94.0,
+   "avg8": 61.67
+  },
+  "M": {
+   "hellaswag": 53.1,
+   "arc_challenge": 44.88,
+   "arc_easy": 73.11,
+   "piqa": 70.51,
+   "winogrande": 56.91,
+   "boolq": 64.68,
+   "openbookqa": 37.6,
+   "sciq": 93.9,
+   "avg8": 61.84
+  },
+  "mean": {
+   "hellaswag": 53.58,
+   "arc_challenge": 44.88,
+   "arc_easy": 74.71,
+   "piqa": 71.22,
+   "winogrande": 58.33,
+   "boolq": 66.02,
+   "openbookqa": 36.4,
+   "sciq": 93.9,
+   "avg8": 62.38
+  }
  }
 }

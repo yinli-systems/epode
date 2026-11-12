@@ -20,6 +20,7 @@ SUB = sorted((int(s), avg(r)) for s, r in H['subset'].items())
 FULL = sorted((int(s), avg(r)) for s, r in H['full'].items())
 ACT, TOT = 1.39e9, 6.93e9
 LAST_S, LAST_V = FULL[-1]
+VL = max(H['val']['N'], key=int)
 OL = B['allenai__OLMoE-1B-7B-0125']; OLT = TB['allenai__OLMoE-1B-7B-0125']
 
 def head(W, Hh, title, sub, sub2):
@@ -61,7 +62,7 @@ for st, v in SUB:
 for st, v in FULL:
     a(f'<circle cx="{X(tok(st)):.1f}" cy="{Y(v):.1f}" r="{R(ACT) if st == LAST_S else 6:.1f}" fill="{C2}" stroke="{SURF}" stroke-width="2"><title>step {st}, {tok(st) / 1e9:.1f}B tokens: avg8 {v:.2f} (every item)</title></circle>')
 a(f'<text x="{X(tok(LAST_S)) + 20:.1f}" y="{Y(LAST_V) + 30:.1f}" font-size="12.5" fill="{INK}" font-weight="700">Epode Saga 7B <tspan>{LAST_V:.2f}</tspan></text>')
-a(f'<text x="{X(tok(LAST_S)) + 20:.1f}" y="{Y(LAST_V) + 44:.1f}" font-size="10.5" fill="{MUTED}">{ACT / 1e9:.2f}B active / {TOT / 1e9:.2f}B total, step {LAST_S:,}, {tok(LAST_S) / 1e9:.1f}B tok</text>')
+a(f'<text x="{X(tok(LAST_S)) + 20:.1f}" y="{Y(LAST_V) + 44:.1f}" font-size="10.5" fill="{MUTED}">{ACT / 1e9:.2f}B active / {TOT / 1e9:.2f}B total, step {LAST_S:,} (two-worker mean), {tok(LAST_S) / 1e9:.1f}B tok</text>')
 # OLMoE
 ox, oy = X(OLT['tokens']), Y(OL['avg8'])
 a(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{R(OLT["active"]):.1f}" fill="{C1}" fill-opacity="0.55" stroke="{SURF}" stroke-width="2"><title>OLMoE-1B-7B-0125: avg8 {OL["avg8"]:.2f}, 5.03T tokens</title></circle>')
@@ -86,7 +87,7 @@ for act in (0.5e9, 1.0e9, 1.39e9):
     yy += 2 * r + 12
 a(f'<text x="24" y="{Hh - 64}" font-size="10.5" fill="{MUTED}">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ (lm-eval 0.4.13, 0-shot; acc_norm except WinoGrande and BoolQ).</text>')
 a(f'<text x="24" y="{Hh - 49}" font-size="10.5" fill="{MUTED}">Our tokens: 1.05M per step per worker, one worker until step 2,512, two after. '
-  f'Step {LAST_S:,}: HellaSwag scored on worker 0, the other tasks on worker 1.</text>')
+  f'Step 15,000: HellaSwag on worker 0, the rest on worker 1. Step {LAST_S:,}: mean of the two workers\' weights.</text>')
 a(f'<text x="24" y="{Hh - 34}" font-size="10.5" fill="{MUTED}">Left out: ibm-research moe-7b-1b-active (avg8 70.05, no stated token count); LFM2-8B-A1B (released only post-trained).</text>')
 a(f'<text x="24" y="{Hh - 19}" font-size="10.5" fill="{MUTED}">Dense 7B-20B models have no avg8 from our harness yet; their published scores use other shots and scoring (reports/competitors_7b_21b.md).</text>')
 a('</svg>')
@@ -100,7 +101,7 @@ pB, hB = 430, 230          # BPB panel
 xr = (2000, 16500)
 X = lambda st: px + (st - xr[0]) / (xr[1] - xr[0]) * pw
 s = head(W, Hh, 'Epode Saga 7B during training',
-         f'avg8 rose from {SUB[0][1]:.1f} at step 3,000 to {LAST_V:.2f} at step {LAST_S:,}; held-out BPB fell from {H["val"]["N"]["3000"]:.3f} (step 3,000) to {H["val"]["N"][str(LAST_S + 500)]:.3f} (step {LAST_S + 500:,}).',
+         f'avg8 rose from {SUB[0][1]:.1f} at step 3,000 to {LAST_V:.2f} at step {LAST_S:,}; held-out BPB fell from {H["val"]["N"]["3000"]:.3f} (step 3,000) to {H["val"]["N"][VL]:.3f} (step {int(VL):,}).',
          'Top: avg8. Bottom: bits per byte on 7 held-out domains (lower is better). Dashed lines: changes made during the run.')
 a = s.append
 for x in range(4000, 16001, 2000):
@@ -141,7 +142,7 @@ for w, col, lab in (('N', C2, 'worker 0'), ('M', C1, 'worker 1')):
     lst, lv = vv[-1]
     a(f'<text x="{X(lst) + 10:.1f}" y="{YB(lv) + (14 if w == "M" else -6):.1f}" font-size="11.5" fill="{INK}" font-weight="{"700" if w == "N" else "500"}">{lab} {lv:.4f}</text>')
 a(f'<text x="24" y="{Hh - 34}" font-size="10.5" fill="{MUTED}">Held-out domains: code_doc, code_py, edu_en, math, math_web, wiki_en, wiki_zh. The drop at 14,000 follows the LR change at 13,500.</text>')
-a(f'<text x="24" y="{Hh - 19}" font-size="10.5" fill="{MUTED}">Step 15,000 avg8: HellaSwag scored on worker 0, the other tasks on worker 1.</text>')
+a(f'<text x="24" y="{Hh - 19}" font-size="10.5" fill="{MUTED}">Step 15,000 avg8: HellaSwag scored on worker 0, the other tasks on worker 1. Step 15,500: mean of the two workers\' weights (worker 0 alone 61.67, worker 1 alone 61.84).</text>')
 a('</svg>')
 open('reports/charts/saga7b_training.svg', 'w').write('\n'.join(s))
 print('wrote saga7b_tokens_vs_avg8.svg, saga7b_training.svg', FULL, f'ratio {ratio:.0f}')

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="670" viewBox="0 0 1080 670" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
 <rect width="1080" height="670" fill="#fcfcfb"/>
 <text x="24" y="32" font-size="19" font-weight="700" fill="#0b0b0b">7B-class MoE base models: avg8 vs tokens trained</text>
-<text x="24" y="54" font-size="12.5" fill="#52514e">Epode Saga 7B: 61.12 after 28.8B tokens. OLMoE-1B-7B: 69.86 after 175x as many. Planned run: about 199B tokens.</text>
+<text x="24" y="54" font-size="12.5" fill="#52514e">Epode Saga 7B: 62.38 after 29.9B tokens. OLMoE-1B-7B: 69.86 after 168x as many. Planned run: about 199B tokens.</text>
 <text x="24" y="72" font-size="11.5" fill="#7a7974">Same harness, same items for every model. Marker area = active parameters per token.</text>
 <line x1="90" x2="850" y1="520.0" y2="520.0" stroke="#e6e5e1"/>
 <text x="82" y="524.0" font-size="11" fill="#7a7974" text-anchor="end">52</text>
@@ -34,8 +34,8 @@
 <line x1="90" x2="850" y1="520" y2="520" stroke="#bdbcb7"/>
 <text x="470.0" y="560" font-size="12" fill="#52514e" text-anchor="middle">tokens trained (log scale)</text>
 <text x="40" y="315.0" font-size="12" fill="#52514e" text-anchor="middle" transform="rotate(-90 40 315.0)">avg8 (8 zero-shot tasks, %)</text>
-<rect x="287.1" y="110" width="172.2" height="410" fill="#eb6834" fill-opacity="0.06"/>
-<text x="373.2" y="510" font-size="10.5" fill="#eb6834" text-anchor="middle" font-weight="600">rest of the planned run (to step 96,000)</text>
+<rect x="290.3" y="110" width="169.0" height="410" fill="#eb6834" fill-opacity="0.06"/>
+<text x="374.8" y="510" font-size="10.5" fill="#eb6834" text-anchor="middle" font-weight="600">rest of the planned run (to step 96,000)</text>
 <polyline points="103.0,475.6 143.4,388.4 171.1,386.8 192.2,379.9 209.3,371.4 223.6,339.0 236.0,369.7 246.8,388.5 256.5,366.2 265.2,368.0 273.1,391.8 280.4,356.0" fill="none" stroke="#eb6834" stroke-opacity="0.45" stroke-width="2"/>
 <circle cx="103.0" cy="475.6" r="4.5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>step 3000, 3.7B tokens: avg8 54.17 (150 items per task)</title></circle>
 <circle cx="143.4" cy="388.4" r="4.5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>step 4000, 5.8B tokens: avg8 58.42 (150 items per task)</title></circle>
@@ -51,16 +51,17 @@
 <circle cx="280.4" cy="356.0" r="4.5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>step 14000, 26.7B tokens: avg8 60.00 (150 items per task)</title></circle>
 <circle cx="223.6" cy="374.9" r="6.0" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>step 8000, 14.1B tokens: avg8 59.08 (every item)</title></circle>
 <circle cx="283.8" cy="328.3" r="6.0" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>step 14500, 27.8B tokens: avg8 61.35 (every item)</title></circle>
-<circle cx="287.1" cy="333.0" r="16.0" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>step 15000, 28.8B tokens: avg8 61.12 (every item)</title></circle>
-<text x="307.1" y="363.0" font-size="12.5" fill="#0b0b0b" font-weight="700">Epode Saga 7B <tspan>61.12</tspan></text>
-<text x="307.1" y="377.0" font-size="10.5" fill="#7a7974">1.39B active / 6.93B total, step 15,000, 28.8B tok</text>
+<circle cx="287.1" cy="333.0" r="6.0" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>step 15000, 28.8B tokens: avg8 61.12 (every item)</title></circle>
+<circle cx="290.3" cy="307.2" r="16.0" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>step 15500, 29.9B tokens: avg8 62.38 (every item)</title></circle>
+<text x="310.3" y="337.2" font-size="12.5" fill="#0b0b0b" font-weight="700">Epode Saga 7B <tspan>62.38</tspan></text>
+<text x="310.3" y="351.2" font-size="10.5" fill="#7a7974">1.39B active / 6.93B total, step 15,500 (two-worker mean), 29.9B tok</text>
 <circle cx="747.7" cy="153.9" r="15.6" fill="#2a78d6" fill-opacity="0.55" stroke="#fcfcfb" stroke-width="2"><title>OLMoE-1B-7B-0125: avg8 69.86, 5.03T tokens</title></circle>
 <text x="727.7" y="157.9" font-size="11.5" fill="#52514e" text-anchor="end">OLMoE-1B-7B-0125 <tspan font-weight="700">69.86</tspan></text>
 <text x="727.7" y="171.9" font-size="10.5" fill="#7a7974" text-anchor="end">1.30B active / 6.92B total, 5.0T tok</text>
-<line x1="301.1" x2="731.7" y1="121.9" y2="121.9" stroke="#52514e" stroke-width="1.2" stroke-dasharray="4 3"/>
-<line x1="301.1" x2="301.1" y1="116.9" y2="126.9" stroke="#52514e" stroke-width="1.2"/>
+<line x1="304.3" x2="731.7" y1="121.9" y2="121.9" stroke="#52514e" stroke-width="1.2" stroke-dasharray="4 3"/>
+<line x1="304.3" x2="304.3" y1="116.9" y2="126.9" stroke="#52514e" stroke-width="1.2"/>
 <line x1="731.7" x2="731.7" y1="116.9" y2="126.9" stroke="#52514e" stroke-width="1.2"/>
-<text x="516.4" y="113.9" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="650">175x the tokens, +8.74 avg8</text>
+<text x="518.0" y="113.9" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="650">168x the tokens, +7.48 avg8</text>
 <circle cx="888" cy="120" r="7" fill="#eb6834"/><text x="902" y="124" font-size="12" fill="#0b0b0b" font-weight="650">Epode Saga 7B, every item</text>
 <circle cx="888" cy="144" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"/><text x="902" y="148" font-size="12" fill="#52514e">ours, 150 items per task</text>
 <circle cx="888" cy="168" r="7" fill="#2a78d6" fill-opacity="0.55"/><text x="902" y="172" font-size="12" fill="#52514e">public MoE base model</text>
@@ -69,7 +70,7 @@
 <circle cx="896" cy="266.4" r="14.2" fill="none" stroke="#9a9994" stroke-width="1.5"/><text x="920" y="270.4" font-size="11" fill="#52514e">1B</text>
 <circle cx="896" cy="306.8" r="16.0" fill="none" stroke="#9a9994" stroke-width="1.5"/><text x="920" y="310.8" font-size="11" fill="#52514e">1.39B</text>
 <text x="24" y="606" font-size="10.5" fill="#7a7974">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ (lm-eval 0.4.13, 0-shot; acc_norm except WinoGrande and BoolQ).</text>
-<text x="24" y="621" font-size="10.5" fill="#7a7974">Our tokens: 1.05M per step per worker, one worker until step 2,512, two after. Step 15,000: HellaSwag scored on worker 0, the other tasks on worker 1.</text>
+<text x="24" y="621" font-size="10.5" fill="#7a7974">Our tokens: 1.05M per step per worker, one worker until step 2,512, two after. Step 15,000: HellaSwag on worker 0, the rest on worker 1. Step 15,500: mean of the two workers' weights.</text>
 <text x="24" y="636" font-size="10.5" fill="#7a7974">Left out: ibm-research moe-7b-1b-active (avg8 70.05, no stated token count); LFM2-8B-A1B (released only post-trained).</text>
 <text x="24" y="651" font-size="10.5" fill="#7a7974">Dense 7B-20B models have no avg8 from our harness yet; their published scores use other shots and scoring (reports/competitors_7b_21b.md).</text>
 </svg>
