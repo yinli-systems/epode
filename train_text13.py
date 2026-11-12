@@ -28,6 +28,11 @@ def main():
     ap.add_argument('--micro', type=int, default=32); ap.add_argument('--accum', type=int, default=8)
     ap.add_argument('--lr', type=float, default=1e-3); ap.add_argument('--emb-lr', type=float, default=3e-4); ap.add_argument('--router-bias-lr', type=float, default=1e-3)
     ap.add_argument('--warmup', type=int, default=300); ap.add_argument('--decay-steps', type=int, default=0)
+    ap.add_argument('--flat-lr', type=float, default=0., help='AdamW LR of the vector/scalar parameters (norm gains, QK-norm gains, lambdas); 0 = --lr')
+    ap.add_argument('--flat-wd', type=float, default=0., help='AdamW weight decay of the vector/scalar parameters')
+    ap.add_argument('--anneal-start', type=int, default=0, help='with --anneal-to: step from which the stable LR falls linearly')
+    ap.add_argument('--anneal-to', type=float, default=0., help='>0: the matrix (Muon) LR and the router LR fall linearly to this value (router: a tenth of it) at the decay start; '
+                    'the embedding LR and --flat-lr are AdamW rates already in the usual range and stay constant until the decay')
     ap.add_argument('--save-every', type=int, default=1000); ap.add_argument('--seed', type=int, default=20261106)
     ap.add_argument('--outer-every', type=int, default=0); ap.add_argument('--outer-dir', default=''); ap.add_argument('--worker-id', type=int, default=0); ap.add_argument('--num-workers', type=int, default=1)
     ap.add_argument('--outer-overlap', type=int, default=0, help='>0: overlapped int8 DiLoCo (outer_sync17), the outer update lands this many steps after its round starts')
@@ -109,9 +114,18 @@ def main():
     else:
         om = NorMuon(muon, lr=a.lr, orthogonalize=K.newton_schulz)
     oa = torch.optim.AdamW([dict(params=[model.emb.base.weight], lr=a.emb_lr, weight_decay=0.), dict(params=router, lr=a.lr * .1, weight_decay=0.),
-                            dict(params=flat, lr=a.lr, weight_decay=0.)], betas=(.9, .95), eps=1e-10, fused=True)
+                            dict(params=flat, lr=a.flat_lr or a.lr, weight_decay=a.flat_wd)], betas=(.9, .95), eps=1e-10, fused=True)
     groups = om.param_groups + oa.param_groups
     base = [g['lr'] for g in groups]
+    annealed = [True, False, True, not a.flat_lr]          # muon, embedding, router, flat
+    def anneal(step):
+        """Linear fall of the stable-phase LR from --anneal-start to the decay start, to --anneal-to / --lr; then held.
+        Applied to the groups in `annealed` (Muon matrices, router; the flat group only while it shares --lr)."""
+        if not a.anneal_to:
+            return 1.
+        end = a.steps - a.decay_steps
+        frac = min(1., max(0., (step - a.anneal_start) / max(1, end - a.anneal_start)))
+        return 1. - (1. - a.anneal_to / a.lr) * frac
     shadow = K.Shadow(model)
     reels = MixedReels(a.reels, a.mix, c.seq, a.seed + 100003 * a.worker_id)
     step = 0
@@ -129,6 +143,8 @@ def main():
             reels.rng = np.random.default_rng([reels.seed, step])   # much of this shard), but draw domains on this worker's own stream
             print(json.dumps(dict(event='reels_reseeded', seed=reels.seed, step=step)), flush=True)
         groups = om.param_groups + oa.param_groups
+        oa.param_groups[2]['weight_decay'] = a.flat_wd   # the loaded optimizer state carries the old weight decay
+    print(json.dumps(dict(event='opt_groups', base_lr=base, annealed=annealed, weight_decay=[g.get('weight_decay') for g in groups], anneal_to=a.anneal_to, anneal_start=a.anneal_start)), flush=True)
     os.makedirs(a.out, exist_ok=True)
     log = open(f'{a.out}/log.jsonl', 'a')
     def emit(d):
@@ -174,9 +190,11 @@ def main():
             print(ka.table(sort_by='self_cuda_time_total', row_limit=70), flush=True)
             print(ka.table(sort_by='cuda_time_total', row_limit=40), flush=True)
             prof.export_chrome_trace(f'{a.out}/profile_trace.json'); prof = None
-        f = lr_factor(step, a.steps, a.warmup, 'wsd', 0, a.decay_steps)
-        for g, b in zip(groups, base):
-            g['lr'] = b * f
+        f = lr_factor(step, a.steps, a.warmup, 'wsd', 0, a.decay_steps); fa = anneal(step)
+        for g, b, an in zip(groups, base, annealed):
+            g['lr'] = b * f * (fa if an else 1.)
+        if os.environ.get('KF_LR_DEBUG') and step % 10 == 0:
+            print(json.dumps(dict(event='lr_debug', step=step, lr=[round(g['lr'], 8) for g in groups])), flush=True)
         total = torch.zeros((), device='cuda')
         tm = TIMING and step >= TIMING
         if tm:

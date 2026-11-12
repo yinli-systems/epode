@@ -42,6 +42,9 @@ done
 # 100B tokens per worker: 96000 steps x 256 rows x 4096 = 1.05M tokens per step; decay over the last 20%
 STEPS=${KF_STEPS:-96000}; DECAY=$((STEPS / 5)); END=$((STEPS - DECAY)); W=${KF_WORKER:-0}; MICRO=${2:-16}; ACC=$((256 / MICRO))
 C="--reels $M --cfg $R/${KF_CFG:-kf7b65_cfg.json} --steps $STEPS --micro $MICRO --accum $ACC --lr $KF_LR --emb-lr 3e-4 --router-bias-lr 3e-3 --warmup 2000 --decay-steps $DECAY --save-every ${KF_SAVE_EVERY:-1000}"
+# optional (unset = unchanged): vector/scalar AdamW LR and weight decay, linear stable-phase anneal
+[ -n "${KF_FLAT_LR:-}" ] && C="$C --flat-lr $KF_FLAT_LR"; [ -n "${KF_FLAT_WD:-}" ] && C="$C --flat-wd $KF_FLAT_WD"
+[ -n "${KF_ANNEAL_TO:-}" ] && C="$C --anneal-start ${KF_ANNEAL_START:-0} --anneal-to $KF_ANNEAL_TO"
 O="--outer-every 125 --outer-overlap 24 --worker-id $W --num-workers 2"; OD=${KF_OUTER_ROOT:-/workspace/keyframe_v12_20261106/outer}
 [ -n "${KF_NO_SAVE:-}" ] && O="$O --no-save"
 RUN=${KF_OUT:-runs7b/main}; TAG=${KF_OUTER_TAG:-7b17}; STOP=${KF_STOP:-$END}
