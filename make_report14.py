@@ -172,7 +172,7 @@ REF = [('SmolLM2-360M', 'HuggingFaceTB__SmolLM2-360M'), ('Qwen2.5-0.5B', 'Qwen__
 
 def chart_500m_scores(D, base):
     B = D['bounds']; rows = evals_500m(); body = []
-    specs = [('avg8', 'avg8 (ARC-C/E, BoolQ, HellaSwag, OBQA, PIQA, SciQ, WinoGrande)', (44, 64)), ('mmlu', 'MMLU (5-shot letter)', (20, 56)),
+    specs = [('avg8', 'avg8 (ARC-C/E, BoolQ, HellaSwag, OBQA, PIQA, SciQ, WinoGrande)', (44, 64)), ('mmlu', 'MMLU (0-shot letter, 2,000 questions)', (20, 56)),
              ('gsm8k', 'GSM8K (400 problems)', (0, 55)), ('he', 'HumanEval pass@1 (raw prompt)', (0, 32))]
     for i, (key, title, yr) in enumerate(specs):
         x0, y0 = 70 + (i % 2) * 470, 95 + (i // 2) * 270
@@ -322,7 +322,7 @@ def chart_1b_scores(base):
     py = base.get('EleutherAI__pythia-1b@step14000', {})
     refs = [('LFM2-1.2B (10T tok)', 'LiquidAI__LFM2-1.2B'), ('MiniCPM5-1B', 'openbmb__MiniCPM5-1B'),
             ('Pythia-1B final (300B)', 'EleutherAI__pythia-1b')]
-    specs = [('avg8', 'avg8', (44, 68)), ('mmlu', 'MMLU (5-shot letter)', (20, 58)), ('gsm8k', 'GSM8K', (0, 55)), ('he', 'HumanEval pass@1 (raw prompt)', (0, 25))]
+    specs = [('avg8', 'avg8', (44, 68)), ('mmlu', 'MMLU (0-shot letter, 2,000 questions)', (20, 58)), ('gsm8k', 'GSM8K', (0, 55)), ('he', 'HumanEval pass@1 (raw prompt)', (0, 25))]
     body, xmax = [], 52
     for i, (key, title, yr) in enumerate(specs):
         p = Panel(body, 70 + (i % 2) * 470, 95 + (i // 2) * 270, 400, 190, (0, xmax), yr, title=title)

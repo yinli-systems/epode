@@ -49,7 +49,7 @@ s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}"
      f'<text x="{px}" y="{top - 12}" font-size="11" class="t3" text-anchor="end">params</text>',
      f'<text x="{tx}" y="{top - 12}" font-size="11" class="t3" text-anchor="end">tokens</text>',
      f'<text x="{a0}" y="{top - 12}" font-size="12" font-weight="600" class="t1">avg8</text>',
-     f'<text x="{m0}" y="{top - 12}" font-size="12" font-weight="600" class="t1">MMLU (5-shot letter)</text>']
+     f'<text x="{m0}" y="{top - 12}" font-size="12" font-weight="600" class="t1">MMLU (0-shot letter, 2,000 questions)</text>']
 yb = top + len(rows) * (bh + gap)
 for v in range(40, 71, 5):
     s.append(f'<line x1="{AX(v):.1f}" y1="{top - 4}" x2="{AX(v):.1f}" y2="{yb}" class="grid"/>'
