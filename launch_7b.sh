@@ -45,7 +45,8 @@ C="--reels $M --cfg $R/${KF_CFG:-kf7b65_cfg.json} --steps $STEPS --micro $MICRO 
 # optional (unset = unchanged): vector/scalar AdamW LR and weight decay, linear stable-phase anneal
 [ -n "${KF_FLAT_LR:-}" ] && C="$C --flat-lr $KF_FLAT_LR"; [ -n "${KF_FLAT_WD:-}" ] && C="$C --flat-wd $KF_FLAT_WD"
 [ -n "${KF_ANNEAL_TO:-}" ] && C="$C --anneal-start ${KF_ANNEAL_START:-0} --anneal-to $KF_ANNEAL_TO"
-O="--outer-every 125 --outer-overlap 24 --worker-id $W --num-workers 2"; OD=${KF_OUTER_ROOT:-/workspace/keyframe_v12_20261106/outer}
+# sync interval / landing delay in steps: KF_OUTER_EVERY / KF_OUTER_OVERLAP (default 125 / 24; 50 / 12 from step 16500, run18_v5.sh). Both workers must use the same values.
+O="--outer-every ${KF_OUTER_EVERY:-125} --outer-overlap ${KF_OUTER_OVERLAP:-24} --worker-id $W --num-workers 2"; OD=${KF_OUTER_ROOT:-/workspace/keyframe_v12_20261106/outer}
 [ -n "${KF_NO_SAVE:-}" ] && O="$O --no-save"
 RUN=${KF_OUT:-runs7b/main}; TAG=${KF_OUTER_TAG:-7b17}; STOP=${KF_STOP:-$END}
 SOLO=""; [ -n "${KF_SOLO:-}" ] && { O="--worker-id $W --num-workers 1"; SOLO="--solo"; }
