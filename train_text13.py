@@ -157,7 +157,9 @@ def main():
         outer = OuterSync18(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every,
                             overlap=a.outer_overlap, emit=emit, nonce=os.environ.get('KF_ATTACH_NONCE', ''), theta_sha=os.environ.get('KF_ATTACH_SHA', ''),
                             grace=float(os.environ.get('KF_SYNC18_GRACE', '1800')), stale=float(os.environ.get('KF_SYNC18_STALE', '300')),
-                            join=float(os.environ.get('KF_SYNC18_JOIN', '1800')))
+                            join=float(os.environ.get('KF_SYNC18_JOIN', '1800')),
+                            lr=float(os.environ.get('KF_OUTER_LR', '0.7')), mom=float(os.environ.get('KF_OUTER_MOM', '0.9')))   # outer Nesterov step: steady-state gain lr / (1 - mom); both workers must use the same values
+        emit(dict(event='outer_cfg', every=a.outer_every, overlap=a.outer_overlap, lr=outer.lr, mom=outer.mom, gain=round(outer.lr / (1 - outer.mom), 2)))
     elif o17:
         from outer_sync17 import OuterSync17
         outer = OuterSync17(list(model.parameters()), [m.bias for m in moes], a.outer_dir, a.worker_id, a.num_workers, a.outer_every,
