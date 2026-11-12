@@ -34,6 +34,8 @@ ROMAN_STEM = re.compile(r'(?m)^(I|II|III|IV)\. ')
 POLAR = re.compile(r'\b(EXCEPT|NOT|LEAST|FALSE|INCORRECT)\b|(?i:\b(not true|incorrect|false|untrue|least likely|is true|are true|is correct|are correct|is accurate|best describes|statements?)\b)')
 NUM = re.compile(r'[-+$€£]?\d[\d,.]*\s?[%°a-zA-Zμ/^²³]{0,12}')
 MINGAP, POOL = 64, 4096
+KEEP_CONTEXT = os.environ.get('MCQ19_KEEP_CONTEXT', '0') == '1'   # 1: the passage is in the document (reading comprehension), keep such questions
+MULTI = os.environ.get('MCQ19_MULTI', '0') == '1'                 # 1: several questions per document are the intended layout (few-shot style sets)
 BORROW = os.environ.get('MCQ19_BORROW', '1') == '1'      # 0: never add options (shuffle and 2-4 options only); for sets whose
                                                          # questions are vague enough that a borrowed option could also be right
 ADD = [(2, .05), (3, .10), (4, .45), (5, .12), (6, .06), (7, .04), (8, .05), (9, .03), (10, .10)]      # short-answer questions
@@ -68,7 +70,7 @@ def fix_block(stem, blk, gold, rng, st, pool, qn):
     texts = [body[cuts[i][0] + 3:(cuts[i + 1][0] if i + 1 < len(cuts) else len(body))].rstrip('\n') for i in range(len(cuts))]
     if any(REF.search(t) or LETREF.search(t) for t in texts): st['cross_reference'] += 1; return None
     if len(set(norm(t) for t in texts)) < len(texts) or any(not norm(t) for t in texts): st['duplicate_options'] += 1; return None
-    if CONTEXT.search(stem): st['absent_context'] += 1; return None
+    if not KEEP_CONTEXT and CONTEXT.search(stem): st['absent_context'] += 1; return None
     g = letters.index(gold); wrong = [t for i, t in enumerate(texts) if i != g]; rng.shuffle(wrong)
     roman = bool(ROMAN_STEM.search(stem)) or any(ROMAN.search(t.strip()) for t in texts)
     sigs = [sig(t) for t in texts]
@@ -96,7 +98,7 @@ def fix_doc(doc, rng, st, pool, qn):
     """The document with every question rebuilt, or None when any of its questions had to be dropped."""
     out, last = [], 0
     ms = list(BLOCK.finditer(doc))
-    if len(ms) > 1: st['multi_question'] += 1; return None      # several questions glued with "%%%"-style separators: dropped
+    if len(ms) > 1 and not MULTI: st['multi_question'] += 1; return None      # several questions glued with "%%%"-style separators: dropped
     for m in ms:
         stem = doc[last:m.start()]; qn[0] += 1
         r = fix_block(stem, m.group(0), m.group(1), rng, st, pool, qn[0])
