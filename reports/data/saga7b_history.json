@@ -1,0 +1,217 @@
+{
+ "_note": "Epode Saga 7B history. subset = eval18 watcher, 150 items per task (avg8 +-~1.5). full = every item (lm-eval 0.4.13, runs17/fulleval7b.py). val = mean BPB over 7 held-out domains at every 500 steps, per worker. tokens(step) = 1,048,576 x (2 x step - 2512): one worker until step 2512, two after.",
+ "subset": {
+  "3000": {
+   "hellaswag": 44.67,
+   "arc_challenge": 34.0,
+   "arc_easy": 64.0,
+   "piqa": 67.33,
+   "winogrande": 42.67,
+   "boolq": 55.33,
+   "openbookqa": 34.67,
+   "sciq": 90.67
+  },
+  "4000": {
+   "hellaswag": 48.67,
+   "arc_challenge": 38.67,
+   "arc_easy": 72.67,
+   "piqa": 68.67,
+   "winogrande": 50.0,
+   "boolq": 62.0,
+   "openbookqa": 36.67,
+   "sciq": 90.0
+  },
+  "5000": {
+   "hellaswag": 50.67,
+   "arc_challenge": 39.33,
+   "arc_easy": 74.67,
+   "piqa": 66.67,
+   "winogrande": 48.0,
+   "boolq": 59.33,
+   "openbookqa": 36.0,
+   "sciq": 93.33
+  },
+  "6000": {
+   "hellaswag": 48.67,
+   "arc_challenge": 36.67,
+   "arc_easy": 72.67,
+   "piqa": 70.67,
+   "winogrande": 48.67,
+   "boolq": 64.0,
+   "openbookqa": 35.33,
+   "sciq": 94.0
+  },
+  "7000": {
+   "hellaswag": 51.33,
+   "arc_challenge": 39.33,
+   "arc_easy": 72.67,
+   "piqa": 70.67,
+   "winogrande": 44.0,
+   "boolq": 66.0,
+   "openbookqa": 34.0,
+   "sciq": 96.0
+  },
+  "8000": {
+   "hellaswag": 48.0,
+   "arc_challenge": 43.33,
+   "arc_easy": 75.33,
+   "piqa": 69.33,
+   "winogrande": 52.0,
+   "boolq": 66.0,
+   "openbookqa": 37.33,
+   "sciq": 95.33
+  },
+  "9000": {
+   "hellaswag": 52.67,
+   "arc_challenge": 42.0,
+   "arc_easy": 73.33,
+   "piqa": 67.33,
+   "winogrande": 46.0,
+   "boolq": 60.67,
+   "openbookqa": 38.67,
+   "sciq": 94.0
+  },
+  "10000": {
+   "hellaswag": 53.33,
+   "arc_challenge": 44.67,
+   "arc_easy": 72.0,
+   "piqa": 68.0,
+   "winogrande": 42.67,
+   "boolq": 56.0,
+   "openbookqa": 37.33,
+   "sciq": 93.33
+  },
+  "11000": {
+   "hellaswag": 51.33,
+   "arc_challenge": 42.67,
+   "arc_easy": 72.67,
+   "piqa": 71.33,
+   "winogrande": 42.0,
+   "boolq": 68.0,
+   "openbookqa": 33.33,
+   "sciq": 94.67
+  },
+  "12000": {
+   "hellaswag": 51.33,
+   "arc_challenge": 38.67,
+   "arc_easy": 71.33,
+   "piqa": 73.33,
+   "winogrande": 48.67,
+   "boolq": 62.67,
+   "openbookqa": 34.0,
+   "sciq": 95.33
+  },
+  "13000": {
+   "hellaswag": 48.67,
+   "arc_challenge": 38.67,
+   "arc_easy": 68.67,
+   "piqa": 66.0,
+   "winogrande": 43.33,
+   "boolq": 66.67,
+   "openbookqa": 38.0,
+   "sciq": 96.0
+  },
+  "14000": {
+   "hellaswag": 51.33,
+   "arc_challenge": 44.67,
+   "arc_easy": 71.33,
+   "piqa": 70.67,
+   "winogrande": 43.33,
+   "boolq": 64.0,
+   "openbookqa": 38.67,
+   "sciq": 96.0
+  }
+ },
+ "full": {
+  "8000": {
+   "avg8_only": 59.08,
+   "model": "worker 0"
+  },
+  "14500": {
+   "hellaswag": 51.87,
+   "arc_challenge": 45.73,
+   "arc_easy": 73.32,
+   "piqa": 69.86,
+   "winogrande": 56.75,
+   "boolq": 62.39,
+   "openbookqa": 36.6,
+   "sciq": 94.3,
+   "model": "worker 0"
+  },
+  "15000": {
+   "hellaswag": 53.09,
+   "arc_challenge": 41.64,
+   "arc_easy": 73.4,
+   "piqa": 70.02,
+   "winogrande": 58.33,
+   "boolq": 63.91,
+   "openbookqa": 35.2,
+   "sciq": 93.4,
+   "model": "HellaSwag on worker 0, the rest on worker 1"
+  }
+ },
+ "val": {
+  "N": {
+   "2500": 0.9917,
+   "3000": 0.9574,
+   "3500": 0.9275,
+   "4000": 0.904,
+   "4500": 0.8908,
+   "5000": 0.8811,
+   "5500": 0.8776,
+   "6000": 0.8748,
+   "6500": 0.8702,
+   "7000": 0.8715,
+   "7500": 0.8701,
+   "8000": 0.8669,
+   "8500": 0.8655,
+   "9000": 0.8617,
+   "9500": 0.8624,
+   "10000": 0.8584,
+   "10500": 0.8586,
+   "11000": 0.8579,
+   "11500": 0.8556,
+   "12000": 0.8541,
+   "12500": 0.8558,
+   "13000": 0.8531,
+   "13500": 0.8506,
+   "14000": 0.8271,
+   "14500": 0.8312,
+   "15000": 0.8193,
+   "15500": 0.8194
+  },
+  "M": {
+   "3000": 0.9562,
+   "3500": 0.9283,
+   "4000": 0.9038,
+   "4500": 0.8916,
+   "5000": 0.8814,
+   "5500": 0.8774,
+   "6000": 0.8751,
+   "6500": 0.871,
+   "7000": 0.872,
+   "7500": 0.8701,
+   "8000": 0.8663,
+   "8500": 0.8651,
+   "9000": 0.8623,
+   "9500": 0.8617,
+   "10000": 0.8596,
+   "10500": 0.8572,
+   "11000": 0.8581,
+   "11500": 0.8564,
+   "12000": 0.8551,
+   "12500": 0.8528,
+   "13000": 0.8542,
+   "13500": 0.8509,
+   "14000": 0.8289,
+   "14500": 0.8303,
+   "15000": 0.817,
+   "15500": 0.8192
+  }
+ },
+ "events": {
+  "13500": "peak LR 3e-3 -> 2.4e-3",
+  "14500": "mix v3, letter-balanced MC, LR anneal starts",
+  "15500": "mix v4"
+ }
+}
