@@ -10,9 +10,9 @@ had seen 1.6% of each (about 400 ten-option questions), always in the same optio
                            (<set>_p1, _p2: mcq_pad22.py version 4) at 1 pass each; unlettered format sets 1 -> 2 or 3 passes
   B  reasoning             drill22 (computed drills) 2 passes, gsmx19 1.5 -> 4,
                            gsmmeta19 1 -> 2, mathshort19 1 -> 3, logic20 1.5 -> 3, msol16o_gsm / _sol 2 passes
-  C  frontier layouts      b18_bbeh, b18_hle_exact, b18_hle_mc, b18_lcb, b18_simpleqa 1 pass, b18_comp_math (AIME / HMMT
-                           layout, pre-2025 contests) 2 passes: until now decay / mid-training only
-  D  commonsense and code  cs15_howto, cs15_cf, cs15_facts, cs15_story 1 pass; code_he 1 pass; code15_inst, code15_comp 2 passes
+  C  frontier layouts      b18_lcb (LiveCodeBench layout) 1 pass; the BBEH, HLE, SimpleQA and AIME layout sets failed the sample read
+  D  code                  code_he (docstring -> function) and code15_comp (contest problem -> solution) 1 pass; the commonsense
+                           sets cs15_* and code15_inst failed the sample read
   E  knowledge             textbook19 1.5 -> 3, tbr19 0.5 -> 1.5, medtext19 1 -> 2, wikisimple19 2 -> 3 passes
   F  dialogue, instruction talk20 2 -> 3 passes, tulu_sft share x 2
 Not included: cs15_mc (gold E in 4.2%), b17_boolq (not balanced), mcq10_19 (about 5% wrong keys), code15_mbpp (to check
@@ -36,8 +36,11 @@ PASSES = dict(gsmx19_native=4.0, gsmx19_cot=4.0, gsmmeta19=2.0, mathshort19_mine
               textbook19=3.0, tbr19=1.5, medtext19=2.0, wikisimple19=3.0, talk20=3.0)
 for f in UNLETTERED3: OLD[f + '_c'] = 1.0; PASSES[f + '_c'] = 3.0
 for f in UNLETTERED2: OLD[f + '_c'] = 1.0; PASSES[f + '_c'] = 2.0
-NEW = dict(drill22=2.0, msol16o_gsm=2.0, msol16o_sol=2.0, b18_bbeh=1.0, b18_hle_exact=1.0, b18_hle_mc=1.0, b18_lcb=1.0, b18_simpleqa=1.0,
-           b18_comp_math=2.0, cs15_howto=1.0, cs15_cf=1.0, cs15_facts=1.0, cs15_story=1.0, code_he=1.0, code15_inst=2.0, code15_comp=2.0)
+NEW = dict(drill22=2.0, msol16o_gsm=2.0, msol16o_sol=1.0, b18_lcb=1.0, code_he=1.0, code15_comp=1.0)
+# Left out after the sample read of 2026-11-13 (14-30 documents each): cs15_story (17 of 24 not coherent), cs15_facts (17 of 24
+# wrong or garbled), cs15_howto (generator residue, 5 of 14 with a wrong statement), cs15_cf (3 of 24 wrong), code15_inst
+# (5 of 14 with a bug), b18_bbeh (2 of 21 keys wrong), b18_hle_exact (6 of 42 answers wrong), b18_hle_mc (about a fifth
+# wrong or not unique), b18_simpleqa (stale facts), b18_comp_math (6 of 14 with an invalid proof or step).
 for f, k in LETTERED.items():
     for v in range(2, k + 1): NEW[f'{f}_c{v}'] = 1.0
 for f in PADDED: NEW[f + '_p1'] = 1.0; NEW[f + '_p2'] = 1.0
