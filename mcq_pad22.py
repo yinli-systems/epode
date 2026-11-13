@@ -12,8 +12,10 @@ by question inside its document:
     distribution of option counts. A borrowed option must look like the question's own options: of 150 random candidates
     the ones with the highest character-trigram overlap with any of its options are taken (a first version borrowed at
     random and put "He was a local reporter." into a question about electrolytes: such options are eliminated at a
-    glance and train nothing). A candidate that overlaps the correct option by more than 0.6 is skipped (a near
-    duplicate of the answer could be right as well)
+    glance and train nothing). Candidates come from questions on the same subject: the questions that share the rarest
+    words of this question's stem (an index over the set), scored by the overlap with its options and with its stem.
+    Only WRONG options of those questions are borrowed, and a candidate that overlaps the correct option by more than
+    0.6 is skipped (a near duplicate of the answer could be right as well)
   * shuffles all options; the key is uniform over the letters of that question
   * drops the "Question: " prefix of the stem, so the layout is the benchmark's
 Questions whose options refer to positions ("all of the above", "both A and B") and questions answered with an
@@ -38,6 +40,18 @@ def tri(s):
 
 def jac(a, b):
     return len(a & b) / (len(a | b) or 1)
+
+
+STOP = set('which what when where does that this with from have were they their there about would could should following these those than then them into most more some many much also been being because between other such only very each both after before during under over statement statements correct true false best describes example called known used likely least except question answer'.split())
+
+
+def words(s):
+    return frozenset(w for w in re.findall(r'[a-z]{4,}', s.lower()) if w not in STOP)
+
+
+class Pool(list):
+    def __init__(self, items, index, df):
+        super().__init__(items); self.index, self.df = index, df
 
 
 def blocks(lines):
@@ -74,10 +88,14 @@ def pad_doc(doc, pool, rng, st):
         mean = sum(len(o) for o in opts) / len(opts); extra = []; need = want - len(opts)
         if need > 0:
             to = [tri(o) for o in opts]; tg = to[key]; scored = []
-            for _ in range(150):
-                c, tc = pool[rng.randrange(len(pool))]
+            qw = words(' '.join(stem[-3:]) + ' ' + ' '.join(opts)); cand = set()
+            for w in sorted((w for w in qw if w in pool.index), key=lambda w: pool.df[w])[:8]:       # questions on the same subject: rarest shared words first
+                lst = pool.index[w]; cand.update(lst if len(lst) <= 60 else rng.sample(lst, 60))
+            cand.update(rng.randrange(len(pool)) for _ in range(60))
+            for n in cand:
+                c, tc, cw = pool[n]
                 if not (0.4 * mean <= len(c) <= 2.5 * mean + 8) or norm(c) in nset or jac(tc, tg) > 0.6: continue
-                scored.append((max(jac(tc, x) for x in to), rng.random(), c))
+                scored.append((max(jac(tc, x) for x in to) + 0.6 * len(qw & cw) / (len(qw | cw) or 1) ** 0.5 / 3, rng.random(), c))
             scored.sort(reverse=True)
             for _, _, c in scored[:need * 2]:                     # the closest candidates, any `need` of them
                 if len(extra) >= need: break
@@ -99,9 +117,18 @@ def work(src, dst, tokp, seed, max_tokens):
     a = np.fromfile(src, dtype=np.uint16, count=max_tokens if max_tokens else -1); z = np.flatnonzero(a == 0)
     docs = [a[z[i] + 1:z[i + 1]].tolist() for i in range(len(z) - 1)]; docs = [d for d in docs if d]
     texts = [x for s in range(0, len(docs), 4096) for x in t.decode_batch(docs[s:s + 4096], skip_special_tokens=False)]
-    pool = [o for x in texts for _, _, opts, key in blocks(x.split('\n')) for n, o in enumerate(opts) if n != key and 0 < len(o) <= 300 and not POSREF.search(o)]
-    if len(pool) > 300000: pool = rng.sample(pool, 300000)
-    pool = [(o, tri(o)) for o in pool]
+    pool = []
+    for x in texts:
+        lines = x.split('\n'); cur = 0
+        for i, j, opts, key in blocks(lines):
+            w = words(' '.join(lines[cur:i][-3:]) + ' ' + opts[key]); cur = j + 1
+            pool += [(o, w) for n, o in enumerate(opts) if n != key and 0 < len(o) <= 300 and not POSREF.search(o)]
+    if len(pool) > 400000: pool = rng.sample(pool, 400000)
+    df = collections.Counter(w for _, ws in pool for w in ws); index = collections.defaultdict(list)
+    for n, (o, ws) in enumerate(pool):
+        for w in ws:
+            if 2 <= df[w] <= 4000: index[w].append(n)
+    pool = Pool([(o, tri(o), ws) for o, ws in pool], index, df)
     st['docs_in'] = len(texts); st['pool'] = len(pool); out = []; keep = []
     if len(pool) < 2000: return st, keep
     for s in range(0, len(texts), 4096):
