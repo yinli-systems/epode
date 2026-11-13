@@ -12,7 +12,7 @@ and many documents chain several questions. mcq_fix19 dropped all of those (MedM
   * options that depend on their position ("all of the above", "both A and C") or are duplicated drop the question;
     "none of these" / "all of these" do not depend on position and are kept
   * a dropped question is cut out of its document (its stem, options and answer); the other questions stay
-usage: mcq_fix20.py --src DIR --out DIR --tok TOK"""
+usage: mcq_fix20.py --src DIR --out DIR --tok TOK [--seed N]"""
 import argparse, collections, glob, json, os, random, re
 import numpy as np
 
@@ -115,8 +115,9 @@ def work(job):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--src'); ap.add_argument('--out'); ap.add_argument('--tok')
+    ap.add_argument('--seed', type=int, default=2020, help='another seed gives another shuffle of the same questions (fmt_versions22.sh)')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); tot = collections.Counter()
-    for i, f in enumerate(sorted(glob.glob(f'{a.src}/*.u16'))): tot.update(work((f, f'{a.out}/{os.path.basename(f)}', a.tok, 2020 + i)))
+    for i, f in enumerate(sorted(glob.glob(f'{a.src}/*.u16'))): tot.update(work((f, f'{a.out}/{os.path.basename(f)}', a.tok, a.seed + i)))
     by = collections.defaultdict(dict)
     for k, v in tot.items():
         if k.startswith('key|'): _, n, L = k.split('|'); by[int(n)][L] = v
