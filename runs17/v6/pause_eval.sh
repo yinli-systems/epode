@@ -20,46 +20,61 @@ eval)
   [ -s $avg ] || { $PY xw20.py mean $avg.part $own $peer 2>&1 | tail -1 && mv $avg.part $avg; }
   [ -s $avg ] || { echo "EV23 mean failed"; exit 1; }
   echo "$(date -u +%T) EV23 mean ready; queues start"
-  # q <name> <mem-frac> <shard i/n or -> specs...   (shards: every n-th item, merged by "sum")
+  # q <name> <mem-frac> <shard i/n or -> specs...   scores the two-worker mean; qs: the same for the multi-step average
+  CK=$avg; OD=$O
   q() { n=$1; f=$2; sh=$3; shift 3; [ "$sh" = - ] && sh="" || sh="--shard $sh"
-        $PY runs17/fulleval7b.py --ckpt $avg --out $O/$n --mem-frac $f $sh --specs "$@" > $O/$n.log 2>&1 < /dev/null &
+        $PY runs17/fulleval7b.py --ckpt $CK --out $OD/$n --mem-frac $f $sh --specs "$@" > $OD/$n.log 2>&1 < /dev/null &
         sleep 3; }
   M4=128
+  # Caps: the model takes ~23 GB with a batch loaded; the GPU saturates, so more processes do not shorten the wall time.
   if [ $ME = N ]; then
-    q hs0 0.10 0/2 hellaswag:0:64
-    q hs1 0.10 1/2 hellaswag:0:64
-    q mmlu 0.14 - mmlu:5:32
-    q gsm 0.13 - gsm8k_cot:8:128
-    q math_alg 0.13 - minerva_math_algebra:4:$M4
-    q math_pre 0.13 - minerva_math_prealgebra:4:$M4
-    q math_nc 0.13 - minerva_math_num_theory:4:$M4 minerva_math_counting_and_prob:4:$M4
+    q hs 0.10 - hellaswag:0:64
+    q mmlu 0.12 - mmlu:5:32
+    q gsm 0.12 - gsm8k_cot:8:128
+    q math_alg 0.115 - minerva_math_algebra:4:$M4
+    q math_pre 0.115 - minerva_math_prealgebra:4:$M4
+    q math_nc 0.115 - minerva_math_num_theory:4:$M4 minerva_math_counting_and_prob:4:$M4
+    q math_ia 0.115 - minerva_math_intermediate_algebra:4:$M4
+    q math_gp 0.115 - minerva_math_geometry:4:$M4 minerva_math_precalc:4:$M4
   else
     q core 0.10 - arc_challenge,arc_easy,piqa,winogrande,boolq,openbookqa,sciq,commonsense_qa:0:64
-    q pro0 0.12 0/3 leaderboard_mmlu_pro:5:32
-    q pro1 0.12 1/3 leaderboard_mmlu_pro:5:32
-    q pro2 0.12 2/3 leaderboard_mmlu_pro:5:32
-    q he 0.10 - humaneval:0:128 humaneval_plus:0:128
-    q mbpp 0.10 - mbpp:3:128 mbpp_plus:3:128
-    q math_ia 0.12 - minerva_math_intermediate_algebra:4:$M4
-    q math_gp 0.12 - minerva_math_geometry:4:$M4 minerva_math_precalc:4:$M4
+    q pro 0.12 - leaderboard_mmlu_pro:5:32
+    q he 0.12 - humaneval:0:64 humaneval_plus:0:64
+    q mbpp 0.15 - mbpp:3:64 mbpp_plus:3:64
+    # the average of this step's mean with the means of the earlier steps in SOUP (built beforehand: avg_<step>.f16.pt)
+    if [ -n "$SOUP" ]; then
+      ins="$avg"; ok=1; for s in $SOUP; do [ -s $X/avg_$s.f16.pt ] && ins="$ins $X/avg_$s.f16.pt" || ok=0; done
+      SF=$X/soup_$(echo $SOUP | tr ' ' '_')_$S.f16.pt
+      if [ $ok = 1 ]; then
+        [ -s $SF ] || { nice -n 5 $PY xw20.py mean $SF.part $ins 2>&1 | tail -1 && mv $SF.part $SF; }
+        if [ -s $SF ]; then
+          echo "$(date -u +%T) EV23 multi-step average ready: $SF"; CK=$SF; OD=$O/soup; mkdir -p $OD
+          q hs 0.10 - hellaswag:0:64
+          q core 0.10 - arc_challenge,arc_easy,piqa,winogrande,boolq,openbookqa,sciq,commonsense_qa:0:64
+          q mmlu 0.12 - mmlu:5:32
+          q gsm 0.12 - gsm8k_cot:8:128
+        else echo "EV23 multi-step average failed: skipped"; fi
+      else echo "EV23 multi-step average skipped: an input mean is missing"; fi
+    fi
   fi
   wait
-  for l in $O/*.log; do grep -q '^FULLEVAL_ALL_DONE' $l && echo "ok $(basename $l)" || echo "FAILED $(basename $l): $(grep -aE 'Error|error|Traceback' $l | tail -1 | cut -c1-200)"; done
+  for l in $O/*.log $O/soup/*.log; do [ -e $l ] || continue; grep -q '^FULLEVAL_ALL_DONE' $l && echo "ok $(basename $l)" || echo "FAILED $(basename $l): $(grep -aE 'Error|error|Traceback' $l | tail -1 | cut -c1-200)"; done
   echo "$(date -u +%T) EV23_DONE" ;;
 sum)
   python3 - $O <<'PY'
 import json, glob, sys, os, collections
-acc = collections.defaultdict(lambda: collections.defaultdict(float)); W = collections.Counter(); parts = collections.Counter(); secs = collections.Counter()
-for f in sorted(glob.glob(sys.argv[1] + '/*/*.json')):
-    if f.endswith('summary.json'): continue
-    d = json.load(open(f))
-    for t, m in d['results'].items():
-        if t.startswith('mmlu_'): continue
-        w = m.get('sample_len', 1) or 1; W[t] += w; parts[t] += 1; secs[t] = max(secs[t], d.get('seconds') or 0)
-        for k, v in m.items():
-            if 'stderr' not in k and k != 'sample_len' and isinstance(v, float): acc[t][k.replace(',none', '')] += w * v
-for t in acc:
-    print('EV23_RES', t, 'n', W[t], 'parts', parts[t], secs[t], 's', json.dumps({k: round(100 * v / W[t], 2) for k, v in acc[t].items()}))
+for tag, pat in (('EV23_RES', '/*/*.json'), ('EV23_SOUP', '/soup/*/*.json')):
+    acc = collections.defaultdict(lambda: collections.defaultdict(float)); W = collections.Counter(); parts = collections.Counter(); secs = collections.Counter()
+    for f in sorted(glob.glob(sys.argv[1] + pat)):
+        if f.endswith('summary.json'): continue
+        d = json.load(open(f))
+        for t, m in d['results'].items():
+            if t.startswith('mmlu_'): continue
+            w = m.get('sample_len', 1) or 1; W[t] += w; parts[t] += 1; secs[t] = max(secs[t], d.get('seconds') or 0)
+            for k, v in m.items():
+                if 'stderr' not in k and k != 'sample_len' and isinstance(v, float): acc[t][k.replace(',none', '')] += w * v
+    for t in acc:
+        print(tag, t, 'n', W[t], 'parts', parts[t], secs[t], 's', json.dumps({k: round(100 * v / W[t], 2) for k, v in acc[t].items()}))
 PY
   ;;
 kill)
