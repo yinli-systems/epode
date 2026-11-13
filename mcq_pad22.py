@@ -12,10 +12,14 @@ by question inside its document:
     distribution of option counts. A borrowed option must look like the question's own options: of 150 random candidates
     the ones with the highest character-trigram overlap with any of its options are taken (a first version borrowed at
     random and put "He was a local reporter." into a question about electrolytes: such options are eliminated at a
-    glance and train nothing). Candidates come from questions on the same subject: the questions that share the rarest
-    words of this question's stem (an index over the set), scored by the overlap with its options and with its stem.
-    Only WRONG options of those questions are borrowed, and a candidate that overlaps the correct option by more than
-    0.6 is skipped (a near duplicate of the answer could be right as well)
+    glance and train nothing). A second and third version borrowed from questions on the same subject; three readers
+    then found a second defensible answer in 11 of 26 medical questions (worst for "which is NOT ..." stems, where
+    every borrowed option is also "not"), spelling variants and the same number written twice. So this version puts
+    correctness first: options are borrowed at random from the same human-written set, a question with a negated stem is
+    left as it is, and a candidate is refused when it is a spelling variant of any option, has the same numbers, or
+    shares half of its words (or more than 0.35 of its character trigrams) with the correct option. The borrowed options
+    are therefore often easy to discard: this set trains the layout and the use of all ten letters, not fine
+    discrimination. Model-written question sets are not padded (7 of 13 sampled questions of one were unsound)
   * shuffles all options; the key is uniform over the letters of that question
   * drops the "Question: " prefix of the stem, so the layout is the benchmark's
 Questions whose options refer to positions ("all of the above", "both A and B") and questions answered with an
@@ -47,6 +51,39 @@ STOP = set('which what when where does that this with from have were they their 
 
 def words(s):
     return frozenset(w for w in re.findall(r'[a-z]{4,}', s.lower()) if w not in STOP)
+
+
+NEG = re.compile(r"(?i)\b(not|except|false|incorrect|untrue|wrong|least|never|no longer|cannot|isn't|aren't|doesn't|don't|exception)\b")
+NUM = re.compile(r'\d+(?:[.,/]\d+)*')
+
+
+def nums(s):
+    return tuple(x.replace(',', '').rstrip('0').rstrip('.') if '.' in x else x.replace(',', '') for x in NUM.findall(s))
+
+
+def shape(o):
+    """Coarse type of an option, so that borrowed options look like the question's own."""
+    o = o.strip()
+    if re.fullmatch(r'\d+\s*:\s*\d+(\s*:\s*\d+)?', o): return 'ratio'
+    if '%' in o and NUM.search(o): return 'pct'
+    if re.match(r'(rs\.?|\$|€|£)\s*\d', o.lower()): return 'money'
+    if re.fullmatch(r'[-+]?\d[\d,]*(\.\d+)?(/\d+)?', o): return 'num'
+    if NUM.search(o) and len(o) <= 25: return 'numtext'
+    return 'text'
+
+
+def clash(c, tc, opts, key):
+    """True when candidate c could be read as the same answer as an option of the question: same text, a spelling
+    variant, the same numbers, one contained in the other, or a high trigram overlap with the correct option."""
+    import difflib
+    nc = norm(c); wc = set(nc.split()); kc = nums(c)
+    for n, o in enumerate(opts):
+        no = norm(o)
+        if nc == no or (kc and kc == nums(o)): return True
+        if difflib.SequenceMatcher(None, nc, no).ratio() > (0.6 if n == key else 0.82): return True
+        wo = set(no.split())
+        if n == key and wc and wo and (wc <= wo or wo <= wc or len(wc & wo) / min(len(wc), len(wo)) >= 0.5 or jac(tc, tri(o)) > 0.35): return True
+    return False
 
 
 class Pool(list):
@@ -85,25 +122,17 @@ def pad_doc(doc, pool, rng, st):
         for n, p in COUNTS:
             acc += p
             if r < acc: want = n; break
-        mean = sum(len(o) for o in opts) / len(opts); extra = []; need = want - len(opts)
-        if need > 0:
-            to = [tri(o) for o in opts]; tg = to[key]; scored = []
-            qw = words(' '.join(stem[-3:]) + ' ' + ' '.join(opts)); cand = set()
-            for w in sorted((w for w in qw if w in pool.index), key=lambda w: pool.df[w])[:8]:       # questions on the same subject: rarest shared words first
-                lst = pool.index[w]; cand.update(lst if len(lst) <= 60 else rng.sample(lst, 60))
-            cand.update(rng.randrange(len(pool)) for _ in range(60))
-            for n in cand:
-                c, tc, cw = pool[n]
-                if not (0.4 * mean <= len(c) <= 2.5 * mean + 8) or norm(c) in nset or jac(tc, tg) > 0.6: continue
-                scored.append((max(jac(tc, x) for x in to) + 0.6 * len(qw & cw) / (len(qw | cw) or 1) ** 0.5 / 3, rng.random(), c))
-            scored.sort(reverse=True)
-            for _, _, c in scored[:need * 2]:                     # the closest candidates, any `need` of them
-                if len(extra) >= need: break
-                if norm(c) in nset or rng.random() < 0.3: continue
-                nset.add(norm(c)); extra.append(c)
-            for _, _, c in scored[need * 2:]:
-                if len(extra) >= need: break
-                if norm(c) not in nset: nset.add(norm(c)); extra.append(c)
+        mean = sum(len(o) for o in opts) / len(opts); extra = []; need = want - len(opts); tries = 0
+        qline = next((x for x in reversed(stem) if x.strip()), '')     # the question itself: the last line before the options (a passage above it is not searched)
+        if NEG.search(qline[-400:]):                              # "which is NOT ...": any borrowed option would also be "not", so the key would stop being unique
+            out += lines[i:j + 1]; st['left_negated'] += 1; st[f'key|{len(opts)}|{L10[key]}'] += 1; continue
+        sg = shape(opts[key])
+        while len(extra) < need and tries < 900:
+            tries += 1; c, tc, _ = pool[rng.randrange(len(pool))]
+            if sg != 'text' and tries < 700 and shape(c) != sg: continue          # a ratio among ratios, a sum of money among sums of money
+            if sg == 'text' and shape(c) != 'text' and tries < 700: continue
+            if not (0.4 * mean <= len(c) <= 2.5 * mean + 8) or clash(c, tc, opts + extra, key): continue
+            extra.append(c)
         gold = opts[key]; allo = opts + extra; rng.shuffle(allo); k = allo.index(gold)
         out += [f'{L10[x]}. {o}' for x, o in enumerate(allo)] + [f'Answer: {L10[k]}']
         st['padded'] += bool(extra); st[f'key|{len(allo)}|{L10[k]}'] += 1
