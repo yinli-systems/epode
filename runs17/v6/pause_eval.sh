@@ -20,34 +20,46 @@ eval)
   [ -s $avg ] || { $PY xw20.py mean $avg.part $own $peer 2>&1 | tail -1 && mv $avg.part $avg; }
   [ -s $avg ] || { echo "EV23 mean failed"; exit 1; }
   echo "$(date -u +%T) EV23 mean ready; queues start"
-  q() { n=$1; f=$2; shift 2; $PY runs17/fulleval7b.py --ckpt $avg --out $O/$n --mem-frac $f --specs "$@" > $O/$n.log 2>&1 < /dev/null &
-        sleep 8; }
+  # q <name> <mem-frac> <shard i/n or -> specs...   (shards: every n-th item, merged by "sum")
+  q() { n=$1; f=$2; sh=$3; shift 3; [ "$sh" = - ] && sh="" || sh="--shard $sh"
+        $PY runs17/fulleval7b.py --ckpt $avg --out $O/$n --mem-frac $f $sh --specs "$@" > $O/$n.log 2>&1 < /dev/null &
+        sleep 3; }
   M4=128
   if [ $ME = N ]; then
-    q hs 0.12 hellaswag:0:64
-    q mmlu 0.14 mmlu:5:32
-    q gsm 0.15 gsm8k_cot:8:128
-    q math1 0.15 minerva_math_algebra:4:$M4 minerva_math_prealgebra:4:$M4 minerva_math_num_theory:4:$M4 minerva_math_counting_and_prob:4:$M4
+    q hs0 0.10 0/2 hellaswag:0:64
+    q hs1 0.10 1/2 hellaswag:0:64
+    q mmlu 0.14 - mmlu:5:32
+    q gsm 0.13 - gsm8k_cot:8:128
+    q math_alg 0.13 - minerva_math_algebra:4:$M4
+    q math_pre 0.13 - minerva_math_prealgebra:4:$M4
+    q math_nc 0.13 - minerva_math_num_theory:4:$M4 minerva_math_counting_and_prob:4:$M4
   else
-    q core 0.12 arc_challenge,arc_easy,piqa,winogrande,boolq,openbookqa,sciq,commonsense_qa:0:64
-    q pro 0.15 leaderboard_mmlu_pro:5:32
-    q he 0.14 humaneval:0:128 humaneval_plus:0:128
-    q mbpp 0.14 mbpp:3:128 mbpp_plus:3:128
-    q math2 0.15 minerva_math_intermediate_algebra:4:$M4 minerva_math_geometry:4:$M4 minerva_math_precalc:4:$M4
+    q core 0.10 - arc_challenge,arc_easy,piqa,winogrande,boolq,openbookqa,sciq,commonsense_qa:0:64
+    q pro0 0.12 0/3 leaderboard_mmlu_pro:5:32
+    q pro1 0.12 1/3 leaderboard_mmlu_pro:5:32
+    q pro2 0.12 2/3 leaderboard_mmlu_pro:5:32
+    q he 0.10 - humaneval:0:128 humaneval_plus:0:128
+    q mbpp 0.10 - mbpp:3:128 mbpp_plus:3:128
+    q math_ia 0.12 - minerva_math_intermediate_algebra:4:$M4
+    q math_gp 0.12 - minerva_math_geometry:4:$M4 minerva_math_precalc:4:$M4
   fi
   wait
   for l in $O/*.log; do grep -q '^FULLEVAL_ALL_DONE' $l && echo "ok $(basename $l)" || echo "FAILED $(basename $l): $(grep -aE 'Error|error|Traceback' $l | tail -1 | cut -c1-200)"; done
   echo "$(date -u +%T) EV23_DONE" ;;
 sum)
   python3 - $O <<'PY'
-import json, glob, sys, os
+import json, glob, sys, os, collections
+acc = collections.defaultdict(lambda: collections.defaultdict(float)); W = collections.Counter(); parts = collections.Counter(); secs = collections.Counter()
 for f in sorted(glob.glob(sys.argv[1] + '/*/*.json')):
     if f.endswith('summary.json'): continue
     d = json.load(open(f))
     for t, m in d['results'].items():
-        if t.startswith('mmlu_') or (t.startswith('leaderboard_mmlu_pro') is False and t.startswith('mmlu_pro_')): continue
-        keep = {k.replace(',none', ''): round(100 * v, 2) for k, v in m.items() if 'stderr' not in k and k != 'sample_len' and isinstance(v, float)}
-        print('EV23_RES', os.path.basename(os.path.dirname(f)), t, d.get('seconds'), 's', json.dumps(keep))
+        if t.startswith('mmlu_'): continue
+        w = m.get('sample_len', 1) or 1; W[t] += w; parts[t] += 1; secs[t] = max(secs[t], d.get('seconds') or 0)
+        for k, v in m.items():
+            if 'stderr' not in k and k != 'sample_len' and isinstance(v, float): acc[t][k.replace(',none', '')] += w * v
+for t in acc:
+    print('EV23_RES', t, 'n', W[t], 'parts', parts[t], secs[t], 's', json.dumps({k: round(100 * v / W[t], 2) for k, v in acc[t].items()}))
 PY
   ;;
 kill)
