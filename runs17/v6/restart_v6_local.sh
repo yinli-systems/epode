@@ -17,9 +17,9 @@ PY=/opt/omni-tide-20261102/.venv/bin/python
 if [ "$MODE" = prepare ]; then
   ssh-add -l > /dev/null || { echo "no key in the ssh agent"; exit 1; }
   for S in "$NS" "$MS"; do $S 'mkdir -p /opt/t18/stage_v6 /opt/t18/xw6 /opt/t18/start_v6' || exit 1; done
-  scp -q $O -P $N_PORT $D/make_start21.py $D/stop_now.sh $D/stage_v6.sh $D/start_v6.sh $D/rollback_v6.sh $D/avg8_watch5.sh $D/xw_send.sh $D/../../train_text13.py root@$N_HOST:/opt/t18/stage_v6/ || exit 1
-  scp -q $O -P $M_PORT $D/stop_now.sh $D/stage_v6.sh $D/start_v6.sh $D/rollback_v6.sh $D/avg8_watch5.sh $D/xw_send.sh $D/../../train_text13.py root@$M_HOST:/opt/t18/stage_v6/ || exit 1
-  scp -q $O -P $E_PORT $D/xw_send.sh root@$E_HOST:/opt/t18/xw_send6.sh || exit 1
+  scp -q $O -P $N_PORT "$D/make_start21.py" "$D/stop_now.sh" "$D/stage_v6.sh" "$D/start_v6.sh" "$D/rollback_v6.sh" "$D/avg8_watch5.sh" "$D/xw_send.sh" "$D/../../train_text13.py" root@$N_HOST:/opt/t18/stage_v6/ || exit 1
+  scp -q $O -P $M_PORT "$D/stop_now.sh" "$D/stage_v6.sh" "$D/start_v6.sh" "$D/rollback_v6.sh" "$D/avg8_watch5.sh" "$D/xw_send.sh" "$D/../../train_text13.py" root@$M_HOST:/opt/t18/stage_v6/ || exit 1
+  scp -q $O -P $E_PORT "$D/xw_send.sh" root@$E_HOST:/opt/t18/xw_send6.sh || exit 1
   $NS "[ -s $R/runs7b/main/step_$P7.pt ]" || { echo "N has no step $BASE_STEP checkpoint"; exit 1; }
   $ES "[ -s /opt/t18/xw/$WEIGHTS ]" || { echo "eval pod has no $WEIGHTS"; exit 1; }
   for S in "$NS" "$MS"; do $S "python3 -c \"import ast; ast.parse(open('/opt/t18/stage_v6/train_text13.py').read())\" && grep -c KF_OUTER_MOM /opt/t18/stage_v6/train_text13.py > /dev/null && [ -s $R/runs17/run18_v5.sh ] && [ -s $R/mix7b65_v4.env ]" || { echo "staged trainer / run18_v5.sh / mix check failed"; exit 1; }; done
