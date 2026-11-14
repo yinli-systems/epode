@@ -208,7 +208,7 @@ def arith(sol):
     """(number of written computations, number that do not re-compute).  Each side of every '=' is evaluated as a whole
     expression, so chains like '60 + 60 + 100 + 48 = 120 + 100 + 48 = 268' are checked step by step."""
     tot = bad = 0
-    for line in re.split(r'[\n]|(?<=[a-z])\.\s', sol):
+    for line in re.split(r'[\n]|(?<=[a-z])\.\s|(?<=\d)\.\s+', sol):
         line = line.replace('×', '*').replace('÷', '/').replace('$', '').replace(',', '').replace('\\times', '*').replace('\\cdot', '*')
         parts = line.split('=')
         for j in range(len(parts) - 1):

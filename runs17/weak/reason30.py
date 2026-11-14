@@ -220,6 +220,9 @@ if __name__ == '__main__':
     if what in ('aqua', 'all'): aqua(dec, random.Random(30))
     if what in ('med', 'all', 'medfmt'): med(Decon30(commonsense=False), random.Random(30))
     if what in ('fmt', 'all', 'medfmt'): fmt(dec, random.Random(30))
+    if what == 'long':                                       # long30 again with the fixed equation splitter
+        F.writers = lambda name, _dec: W2(name.replace('29', '30'), dec); F.route = lambda W, t: W.add(t)
+        F.close = lambda name, W, extra: W.close(extra); F.long(dec, random.Random(29))
     if what == 'rest':                                       # after the dis30 crash: aqua30 again + dis / long / moral
         aqua(dec, random.Random(30)); os.environ['FMT30_ONLY'] = 'rest'; fmt(dec, random.Random(30))
     print('BUILD30_DONE', flush=True)
