@@ -15,7 +15,7 @@ setsid timeout 1200 /opt/vllm-venv/bin/python parity_vllm.py vllm $W $MD > $W/vl
 OP=$!; wait $OP; orc=$?; kill -9 -- -$OP 2>/dev/null           # own group: no EngineCore of the offline run outlives it
 say "vllm offline rc=$orc $(grep -a -E 'VLLM_DONE|Error|error:' $W/vllm_parity.log | tail -3 | cut -c1-300 | tr '\n' ' ')"
 for i in $(seq 1 20); do pgrep -f VLLM::EngineCore > /dev/null || break; sleep 3; done
-[ -s $W/vllm_out.json ] && PYTHONPATH=/opt/t18/mathlibs:$P $EV parity_vllm.py ref $W /opt/t18/xw23/soup6_21500_26000.f16.pt $P > $W/ref_parity.log 2>&1
+[ -s $W/vllm_out.json ] && PYTHONPATH=/opt/t18/mathlibs:$P:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace $EV parity_vllm.py ref $W /opt/t18/xw23/soup6_21500_26000.f16.pt $P > $W/ref_parity.log 2>&1
 say "ref rc=$? $(grep -a -E 'PARITY_|Error' $W/ref_parity.log | cut -c1-600 | tr '\n' ' ')"
 ok=$(python3 -c "
 import json; r = json.load(open('$W/parity.json'))['vllm_vs_hf']
