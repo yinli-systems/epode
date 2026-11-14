@@ -1,5 +1,5 @@
 {
- "start": 31000,
+ "start": 30000,
  "cap": 4.0,
  "scale_stable": 1.0051501782370964,
  "scale_decay": 1.0023919504367436,
@@ -29,15 +29,19 @@
   "msol16o_gsm"
  ],
  "capped": {
-  "bench_gsm": 4.0,
-  "msol16o_sol_v7": 4.0,
-  "cs15_cf": 4.0,
-  "cs15_facts": 4.0,
-  "bench_en": 4.0,
   "obqa15_arcsci": 4.0,
+  "b17_csqa_c": 4.0,
+  "cs15_story": 4.0,
   "code15_inst": 4.0,
+  "bench_gsm": 4.0,
+  "cs15_facts": 4.0,
+  "sci_mmlu_bal": 4.0,
+  "cs15_cf": 4.0,
+  "bench_en": 4.0,
+  "b17_arc_c": 4.0,
+  "b17c_gsm8k_native_c": 4.0,
   "cs15_mc": 4.0,
-  "cs15_story": 4.0
+  "msol16o_sol_v7": 4.0
  },
  "domains": {
   "aqua30": {
@@ -48,7 +52,7 @@
    "avail": 1474995,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 1.948
+   "total_epochs": 1.983
   },
   "arcx23": {
    "v8_stable": 3e-05,
@@ -57,8 +61,8 @@
    "v9_decay": 0.0,
    "avail": 591078,
    "shared": false,
-   "consumed_epochs": 0.471,
-   "total_epochs": 1.873
+   "consumed_epochs": 0.478,
+   "total_epochs": 1.933
   },
   "arith19": {
    "v8_stable": 0.00037,
@@ -67,8 +71,8 @@
    "v9_decay": 0.0,
    "avail": 24072190,
    "shared": false,
-   "consumed_epochs": 0.213,
-   "total_epochs": 0.637
+   "consumed_epochs": 0.217,
+   "total_epochs": 0.658
   },
   "b17_aqua_c": {
    "v8_stable": 0.000146,
@@ -107,8 +111,9 @@
    "v9_decay": 0.0,
    "avail": 521157,
    "shared": true,
-   "consumed_epochs": 1.211,
-   "total_epochs": 3.86
+   "consumed_epochs": 1.25,
+   "total_epochs": 4.0,
+   "capped_from": 4.0
   },
   "b17_coqa_c_v8": {
    "v8_stable": 0.000104,
@@ -117,8 +122,8 @@
    "v9_decay": 0.0,
    "avail": 2859186,
    "shared": true,
-   "consumed_epochs": 0.996,
-   "total_epochs": 3.005
+   "consumed_epochs": 1.013,
+   "total_epochs": 3.099
   },
   "b17_cot_ecqa_c": {
    "v8_stable": 3.8e-05,
@@ -127,8 +132,8 @@
    "v9_decay": 0.0,
    "avail": 819766,
    "shared": true,
-   "consumed_epochs": 1.199,
-   "total_epochs": 3.76
+   "consumed_epochs": 1.234,
+   "total_epochs": 3.892
   },
   "b17_csqa_c": {
    "v8_stable": 3.1e-05,
@@ -137,8 +142,9 @@
    "v9_decay": 0.0,
    "avail": 652960,
    "shared": true,
-   "consumed_epochs": 1.255,
-   "total_epochs": 3.877
+   "consumed_epochs": 1.286,
+   "total_epochs": 4.0,
+   "capped_from": 4.0
   },
   "b17_drop_c": {
    "v8_stable": 0.000395,
@@ -147,8 +153,8 @@
    "v9_decay": 0.0,
    "avail": 11938214,
    "shared": true,
-   "consumed_epochs": 0.847,
-   "total_epochs": 2.675
+   "consumed_epochs": 0.869,
+   "total_epochs": 2.766
   },
   "b17_gsm8k_c": {
    "v8_stable": 5.8e-05,
@@ -157,8 +163,8 @@
    "v9_decay": 0.0,
    "avail": 1172734,
    "shared": true,
-   "consumed_epochs": 1.013,
-   "total_epochs": 3.745
+   "consumed_epochs": 1.052,
+   "total_epochs": 3.887
   },
   "b17_hellaswag_c_v7": {
    "v8_stable": 0.000461,
@@ -167,8 +173,8 @@
    "v9_decay": 0.0,
    "avail": 9996220,
    "shared": true,
-   "consumed_epochs": 1.285,
-   "total_epochs": 3.832
+   "consumed_epochs": 1.311,
+   "total_epochs": 3.955
   },
   "b17_logic_mc_c": {
    "v8_stable": 4.7e-05,
@@ -177,8 +183,8 @@
    "v9_decay": 0.0,
    "avail": 3048974,
    "shared": true,
-   "consumed_epochs": 0.442,
-   "total_epochs": 1.293
+   "consumed_epochs": 0.446,
+   "total_epochs": 1.33
   },
   "b17_logic_mc_c2": {
    "v8_stable": 5.1e-05,
@@ -187,8 +193,8 @@
    "v9_decay": 0.0,
    "avail": 3032990,
    "shared": true,
-   "consumed_epochs": 0.371,
-   "total_epochs": 1.3
+   "consumed_epochs": 0.381,
+   "total_epochs": 1.345
   },
   "b17_logic_mc_c3": {
    "v8_stable": 5.1e-05,
@@ -197,8 +203,8 @@
    "v9_decay": 0.0,
    "avail": 3032990,
    "shared": true,
-   "consumed_epochs": 0.381,
-   "total_epochs": 1.31
+   "consumed_epochs": 0.384,
+   "total_epochs": 1.348
   },
   "b17_logic_mc_p1": {
    "v8_stable": 6.9e-05,
@@ -207,8 +213,8 @@
    "v9_decay": 0.0,
    "avail": 4158770,
    "shared": true,
-   "consumed_epochs": 0.386,
-   "total_epochs": 1.302
+   "consumed_epochs": 0.389,
+   "total_epochs": 1.34
   },
   "b17_logic_mc_p2": {
    "v8_stable": 6.9e-05,
@@ -217,8 +223,8 @@
    "v9_decay": 0.0,
    "avail": 4165682,
    "shared": true,
-   "consumed_epochs": 0.394,
-   "total_epochs": 1.309
+   "consumed_epochs": 0.405,
+   "total_epochs": 1.355
   },
   "b17_math_c": {
    "v8_stable": 7.3e-05,
@@ -227,8 +233,8 @@
    "v9_decay": 0.0,
    "avail": 1546783,
    "shared": true,
-   "consumed_epochs": 1.2,
-   "total_epochs": 3.806
+   "consumed_epochs": 1.224,
+   "total_epochs": 3.93
   },
   "b17_medmcqa_c2_v7": {
    "v8_stable": 0.000126,
@@ -267,8 +273,8 @@
    "v9_decay": 0.0,
    "avail": 1284098,
    "shared": true,
-   "consumed_epochs": 0.456,
-   "total_epochs": 1.316
+   "consumed_epochs": 0.466,
+   "total_epochs": 1.359
   },
   "b17_medqa_c2": {
    "v8_stable": 2.1e-05,
@@ -277,8 +283,8 @@
    "v9_decay": 0.0,
    "avail": 1274282,
    "shared": true,
-   "consumed_epochs": 0.344,
-   "total_epochs": 1.254
+   "consumed_epochs": 0.35,
+   "total_epochs": 1.295
   },
   "b17_medqa_c3": {
    "v8_stable": 2.1e-05,
@@ -287,8 +293,8 @@
    "v9_decay": 0.0,
    "avail": 1274282,
    "shared": true,
-   "consumed_epochs": 0.325,
-   "total_epochs": 1.235
+   "consumed_epochs": 0.328,
+   "total_epochs": 1.273
   },
   "b17_medqa_p1": {
    "v8_stable": 2.5e-05,
@@ -297,8 +303,8 @@
    "v9_decay": 0.0,
    "avail": 1556570,
    "shared": true,
-   "consumed_epochs": 0.411,
-   "total_epochs": 1.298
+   "consumed_epochs": 0.424,
+   "total_epochs": 1.345
   },
   "b17_medqa_p2": {
    "v8_stable": 2.5e-05,
@@ -307,8 +313,8 @@
    "v9_decay": 0.0,
    "avail": 1557251,
    "shared": true,
-   "consumed_epochs": 0.376,
-   "total_epochs": 1.263
+   "consumed_epochs": 0.381,
+   "total_epochs": 1.302
   },
   "b17_mmlu_aux_c2_v8": {
    "v8_stable": 0.000224,
@@ -317,8 +323,8 @@
    "v9_decay": 0.0,
    "avail": 12620370,
    "shared": true,
-   "consumed_epochs": 0.402,
-   "total_epochs": 1.382
+   "consumed_epochs": 0.409,
+   "total_epochs": 1.427
   },
   "b17_mmlu_aux_c3_v8": {
    "v8_stable": 0.000224,
@@ -327,8 +333,8 @@
    "v9_decay": 0.0,
    "avail": 12620370,
    "shared": true,
-   "consumed_epochs": 0.382,
-   "total_epochs": 1.362
+   "consumed_epochs": 0.39,
+   "total_epochs": 1.408
   },
   "b17_mmlu_aux_c_v8": {
    "v8_stable": 0.00021,
@@ -337,8 +343,8 @@
    "v9_decay": 0.0,
    "avail": 12627724,
    "shared": true,
-   "consumed_epochs": 0.448,
-   "total_epochs": 1.367
+   "consumed_epochs": 0.457,
+   "total_epochs": 1.41
   },
   "b17_mmlu_aux_p1_v8": {
    "v8_stable": 0.000244,
@@ -347,8 +353,8 @@
    "v9_decay": 0.0,
    "avail": 13708765,
    "shared": true,
-   "consumed_epochs": 0.385,
-   "total_epochs": 1.368
+   "consumed_epochs": 0.397,
+   "total_epochs": 1.417
   },
   "b17_mmlu_aux_p2_v8": {
    "v8_stable": 0.000243,
@@ -357,8 +363,8 @@
    "v9_decay": 0.0,
    "avail": 13709297,
    "shared": true,
-   "consumed_epochs": 0.411,
-   "total_epochs": 1.39
+   "consumed_epochs": 0.424,
+   "total_epochs": 1.44
   },
   "b17_mmlupro_style_c2_v8": {
    "v8_stable": 0.000253,
@@ -367,8 +373,8 @@
    "v9_decay": 0.0,
    "avail": 14219120,
    "shared": true,
-   "consumed_epochs": 0.369,
-   "total_epochs": 1.352
+   "consumed_epochs": 0.379,
+   "total_epochs": 1.399
   },
   "b17_mmlupro_style_c3_v8": {
    "v8_stable": 0.000253,
@@ -377,8 +383,8 @@
    "v9_decay": 0.0,
    "avail": 14219120,
    "shared": true,
-   "consumed_epochs": 0.373,
-   "total_epochs": 1.356
+   "consumed_epochs": 0.384,
+   "total_epochs": 1.404
   },
   "b17_mmlupro_style_c4": {
    "v8_stable": 0.000253,
@@ -387,8 +393,8 @@
    "v9_decay": 0.0,
    "avail": 15316257,
    "shared": true,
-   "consumed_epochs": 0.384,
-   "total_epochs": 1.297
+   "consumed_epochs": 0.394,
+   "total_epochs": 1.341
   },
   "b17_mmlupro_style_c_v8": {
    "v8_stable": 0.000237,
@@ -397,8 +403,8 @@
    "v9_decay": 0.0,
    "avail": 14380741,
    "shared": true,
-   "consumed_epochs": 0.44,
-   "total_epochs": 1.351
+   "consumed_epochs": 0.448,
+   "total_epochs": 1.393
   },
   "b17_nq_c": {
    "v8_stable": 2.7e-05,
@@ -407,8 +413,8 @@
    "v9_decay": 0.0,
    "avail": 834218,
    "shared": true,
-   "consumed_epochs": 0.766,
-   "total_epochs": 2.554
+   "consumed_epochs": 0.796,
+   "total_epochs": 2.651
   },
   "b17_piqa_c": {
    "v8_stable": 7.7e-05,
@@ -417,8 +423,8 @@
    "v9_decay": 0.0,
    "avail": 1613679,
    "shared": true,
-   "consumed_epochs": 1.155,
-   "total_epochs": 3.791
+   "consumed_epochs": 1.188,
+   "total_epochs": 3.924
   },
   "b17_race_c": {
    "v8_stable": 0.000229,
@@ -427,8 +433,8 @@
    "v9_decay": 0.0,
    "avail": 14971268,
    "shared": true,
-   "consumed_epochs": 0.439,
-   "total_epochs": 1.284
+   "consumed_epochs": 0.449,
+   "total_epochs": 1.326
   },
   "b17_race_c2_v8": {
    "v8_stable": 0.000247,
@@ -437,8 +443,8 @@
    "v9_decay": 0.0,
    "avail": 13963018,
    "shared": true,
-   "consumed_epochs": 0.391,
-   "total_epochs": 1.368
+   "consumed_epochs": 0.399,
+   "total_epochs": 1.413
   },
   "b17_race_c3_v8": {
    "v8_stable": 0.000247,
@@ -447,8 +453,8 @@
    "v9_decay": 0.0,
    "avail": 13963018,
    "shared": true,
-   "consumed_epochs": 0.378,
-   "total_epochs": 1.355
+   "consumed_epochs": 0.39,
+   "total_epochs": 1.404
   },
   "b17_race_p1_v8": {
    "v8_stable": 0.000278,
@@ -457,8 +463,8 @@
    "v9_decay": 0.0,
    "avail": 15721681,
    "shared": true,
-   "consumed_epochs": 0.387,
-   "total_epochs": 1.364
+   "consumed_epochs": 0.398,
+   "total_epochs": 1.412
   },
   "b17_race_p2_v8": {
    "v8_stable": 0.000278,
@@ -467,8 +473,8 @@
    "v9_decay": 0.0,
    "avail": 15720979,
    "shared": true,
-   "consumed_epochs": 0.366,
-   "total_epochs": 1.343
+   "consumed_epochs": 0.376,
+   "total_epochs": 1.39
   },
   "b17_sciq_c": {
    "v8_stable": 5.6e-05,
@@ -477,8 +483,8 @@
    "v9_decay": 0.0,
    "avail": 1654671,
    "shared": true,
-   "consumed_epochs": 0.881,
-   "total_epochs": 2.751
+   "consumed_epochs": 0.899,
+   "total_epochs": 2.839
   },
   "b17_siqa_c": {
    "v8_stable": 0.000135,
@@ -487,8 +493,8 @@
    "v9_decay": 0.0,
    "avail": 2761135,
    "shared": true,
-   "consumed_epochs": 1.125,
-   "total_epochs": 3.825
+   "consumed_epochs": 1.15,
+   "total_epochs": 3.953
   },
   "b17_squad_c": {
    "v8_stable": 0.000256,
@@ -497,8 +503,8 @@
    "v9_decay": 0.0,
    "avail": 7801876,
    "shared": true,
-   "consumed_epochs": 0.741,
-   "total_epochs": 2.554
+   "consumed_epochs": 0.759,
+   "total_epochs": 2.641
   },
   "b17_triviaqa_c": {
    "v8_stable": 3.6e-05,
@@ -507,8 +513,8 @@
    "v9_decay": 0.0,
    "avail": 1097420,
    "shared": true,
-   "consumed_epochs": 0.724,
-   "total_epochs": 2.536
+   "consumed_epochs": 0.735,
+   "total_epochs": 2.616
   },
   "b17_winogrande_c": {
    "v8_stable": 0.000112,
@@ -517,8 +523,8 @@
    "v9_decay": 0.0,
    "avail": 2320069,
    "shared": true,
-   "consumed_epochs": 1.157,
-   "total_epochs": 3.823
+   "consumed_epochs": 1.195,
+   "total_epochs": 3.963
   },
   "b17c_drop_c": {
    "v8_stable": 0.00037,
@@ -527,8 +533,8 @@
    "v9_decay": 0.0,
    "avail": 11211450,
    "shared": true,
-   "consumed_epochs": 0.838,
-   "total_epochs": 2.661
+   "consumed_epochs": 0.861,
+   "total_epochs": 2.753
   },
   "b17c_gsm8k_cot_c": {
    "v8_stable": 5.7e-05,
@@ -537,8 +543,8 @@
    "v9_decay": 0.0,
    "avail": 1160474,
    "shared": true,
-   "consumed_epochs": 1.094,
-   "total_epochs": 3.807
+   "consumed_epochs": 1.133,
+   "total_epochs": 3.949
   },
   "b17c_gsm8k_native_c": {
    "v8_stable": 6.7e-05,
@@ -547,8 +553,9 @@
    "v9_decay": 0.0,
    "avail": 1379714,
    "shared": true,
-   "consumed_epochs": 1.197,
-   "total_epochs": 3.879
+   "consumed_epochs": 1.229,
+   "total_epochs": 4.0,
+   "capped_from": 4.0
   },
   "b17c_math_minerva_c": {
    "v8_stable": 7.9e-05,
@@ -557,8 +564,8 @@
    "v9_decay": 0.0,
    "avail": 1655298,
    "shared": true,
-   "consumed_epochs": 1.183,
-   "total_epochs": 3.819
+   "consumed_epochs": 1.213,
+   "total_epochs": 3.949
   },
   "b17c_nq_c": {
    "v8_stable": 2.9e-05,
@@ -567,8 +574,8 @@
    "v9_decay": 0.0,
    "avail": 879383,
    "shared": true,
-   "consumed_epochs": 0.787,
-   "total_epochs": 2.609
+   "consumed_epochs": 0.815,
+   "total_epochs": 2.706
   },
   "b18_arc_c": {
    "v8_stable": 6.2e-05,
@@ -577,8 +584,8 @@
    "v9_decay": 0.0,
    "avail": 1298628,
    "shared": true,
-   "consumed_epochs": 1.139,
-   "total_epochs": 3.776
+   "consumed_epochs": 1.161,
+   "total_epochs": 3.898
   },
   "b18_lcb": {
    "v8_stable": 3.8e-05,
@@ -587,8 +594,8 @@
    "v9_decay": 0.0,
    "avail": 2344009,
    "shared": true,
-   "consumed_epochs": 0.362,
-   "total_epochs": 1.257
+   "consumed_epochs": 0.372,
+   "total_epochs": 1.302
   },
   "b18_mcq10_c": {
    "v8_stable": 0.000124,
@@ -597,8 +604,8 @@
    "v9_decay": 0.0,
    "avail": 8035515,
    "shared": true,
-   "consumed_epochs": 0.427,
-   "total_epochs": 1.279
+   "consumed_epochs": 0.435,
+   "total_epochs": 1.32
   },
   "b18_mcq10_c2": {
    "v8_stable": 0.000132,
@@ -607,8 +614,8 @@
    "v9_decay": 0.0,
    "avail": 7929931,
    "shared": true,
-   "consumed_epochs": 0.337,
-   "total_epochs": 1.256
+   "consumed_epochs": 0.349,
+   "total_epochs": 1.304
   },
   "b18_mcq10_c3": {
    "v8_stable": 0.000132,
@@ -617,8 +624,8 @@
    "v9_decay": 0.0,
    "avail": 7929931,
    "shared": true,
-   "consumed_epochs": 0.348,
-   "total_epochs": 1.267
+   "consumed_epochs": 0.356,
+   "total_epochs": 1.311
   },
   "b18_mcq10_c4": {
    "v8_stable": 0.000132,
@@ -627,8 +634,8 @@
    "v9_decay": 0.0,
    "avail": 7929931,
    "shared": true,
-   "consumed_epochs": 0.344,
-   "total_epochs": 1.263
+   "consumed_epochs": 0.357,
+   "total_epochs": 1.311
   },
   "b18_mcq10_p1": {
    "v8_stable": 0.000132,
@@ -637,8 +644,8 @@
    "v9_decay": 0.0,
    "avail": 7969657,
    "shared": true,
-   "consumed_epochs": 0.332,
-   "total_epochs": 1.247
+   "consumed_epochs": 0.344,
+   "total_epochs": 1.294
   },
   "b18_mcq10_p2": {
    "v8_stable": 0.000132,
@@ -647,8 +654,8 @@
    "v9_decay": 0.0,
    "avail": 7969657,
    "shared": true,
-   "consumed_epochs": 0.336,
-   "total_epochs": 1.25
+   "consumed_epochs": 0.344,
+   "total_epochs": 1.294
   },
   "b18_mcq4_c": {
    "v8_stable": 0.000199,
@@ -657,8 +664,8 @@
    "v9_decay": 0.0,
    "avail": 12888074,
    "shared": true,
-   "consumed_epochs": 0.433,
-   "total_epochs": 1.285
+   "consumed_epochs": 0.441,
+   "total_epochs": 1.326
   },
   "b18_mcq4_c2": {
    "v8_stable": 0.000212,
@@ -667,8 +674,8 @@
    "v9_decay": 0.0,
    "avail": 12804092,
    "shared": true,
-   "consumed_epochs": 0.343,
-   "total_epochs": 1.258
+   "consumed_epochs": 0.353,
+   "total_epochs": 1.302
   },
   "b18_mcq4_c3": {
    "v8_stable": 0.000212,
@@ -677,8 +684,8 @@
    "v9_decay": 0.0,
    "avail": 12804092,
    "shared": true,
-   "consumed_epochs": 0.346,
-   "total_epochs": 1.261
+   "consumed_epochs": 0.355,
+   "total_epochs": 1.304
   },
   "b18_mcq4_p1": {
    "v8_stable": 0.000247,
@@ -687,8 +694,8 @@
    "v9_decay": 0.0,
    "avail": 14947819,
    "shared": true,
-   "consumed_epochs": 0.361,
-   "total_epochs": 1.274
+   "consumed_epochs": 0.374,
+   "total_epochs": 1.322
   },
   "b18_mcq4_p2": {
    "v8_stable": 0.000247,
@@ -697,8 +704,8 @@
    "v9_decay": 0.0,
    "avail": 14950918,
    "shared": true,
-   "consumed_epochs": 0.341,
-   "total_epochs": 1.254
+   "consumed_epochs": 0.35,
+   "total_epochs": 1.297
   },
   "bench_en": {
    "v8_stable": 0.0,
@@ -790,8 +797,8 @@
    "v9_decay": 0.003,
    "avail": 45728560,
    "shared": false,
-   "consumed_epochs": 0.239,
-   "total_epochs": 3.669
+   "consumed_epochs": 0.261,
+   "total_epochs": 3.784
   },
   "code_he": {
    "v8_stable": 0.001342,
@@ -800,18 +807,18 @@
    "v9_decay": 0.00854,
    "avail": 81216256,
    "shared": false,
-   "consumed_epochs": 0.179,
-   "total_epochs": 2.212
+   "consumed_epochs": 0.184,
+   "total_epochs": 2.234
   },
   "code_v7": {
    "v8_stable": 0.04887,
    "v8_decay": 0.0,
-   "v9_stable": 0.049122,
+   "v9_stable": 0.049123,
    "v9_decay": 0.0,
    "avail": 9024531838,
    "shared": false,
-   "consumed_epochs": 0.136,
-   "total_epochs": 0.285
+   "consumed_epochs": 0.137,
+   "total_epochs": 0.293
   },
   "crane_code": {
    "v8_stable": 0.043439,
@@ -820,8 +827,8 @@
    "v9_decay": 0.054002,
    "avail": 4583217788,
    "shared": false,
-   "consumed_epochs": 0.318,
-   "total_epochs": 0.757
+   "consumed_epochs": 0.321,
+   "total_epochs": 0.769
   },
   "crane_math_v7": {
    "v8_stable": 0.050009,
@@ -830,8 +837,8 @@
    "v9_decay": 0.060003,
    "avail": 2485196192,
    "shared": false,
-   "consumed_epochs": 0.559,
-   "total_epochs": 1.477
+   "consumed_epochs": 0.565,
+   "total_epochs": 1.504
   },
   "cs15_cf": {
    "v8_stable": 0.0,
@@ -862,8 +869,8 @@
    "v9_decay": 0.010681,
    "avail": 120491514,
    "shared": true,
-   "consumed_epochs": 0.085,
-   "total_epochs": 3.919
+   "consumed_epochs": 0.097,
+   "total_epochs": 3.976
   },
   "cs15_mc": {
    "v8_stable": 0.0,
@@ -900,22 +907,22 @@
   "dclm13_v7": {
    "v8_stable": 0.050269,
    "v8_decay": 0.053252,
-   "v9_stable": 0.050528,
+   "v9_stable": 0.050529,
    "v9_decay": 0.053382,
    "avail": 8749960421,
    "shared": false,
-   "consumed_epochs": 0.311,
-   "total_epochs": 0.561
+   "consumed_epochs": 0.313,
+   "total_epochs": 0.569
   },
   "dclm16f_v7": {
    "v8_stable": 0.085236,
    "v8_decay": 0.042598,
-   "v9_stable": 0.085675,
+   "v9_stable": 0.085676,
    "v9_decay": 0.0852,
    "avail": 7009226918,
    "shared": false,
-   "consumed_epochs": 0.498,
-   "total_epochs": 1.016
+   "consumed_epochs": 0.501,
+   "total_epochs": 1.032
   },
   "dialog20": {
    "v8_stable": 5.2e-05,
@@ -924,8 +931,8 @@
    "v9_decay": 0.0,
    "avail": 1110628,
    "shared": false,
-   "consumed_epochs": 0.682,
-   "total_epochs": 1.975
+   "consumed_epochs": 0.697,
+   "total_epochs": 2.039
   },
   "dis30": {
    "v8_stable": 0.0,
@@ -935,7 +942,7 @@
    "avail": 1486001,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 3.497
+   "total_epochs": 3.554
   },
   "drill22": {
    "v8_stable": 0.00103,
@@ -944,8 +951,8 @@
    "v9_decay": 0.0,
    "avail": 31142042,
    "shared": false,
-   "consumed_epochs": 0.375,
-   "total_epochs": 1.289
+   "consumed_epochs": 0.385,
+   "total_epochs": 1.333
   },
   "edu_zh": {
    "v8_stable": 0.00889,
@@ -955,7 +962,7 @@
    "avail": 11626220756,
    "shared": false,
    "consumed_epochs": 0.025,
-   "total_epochs": 0.06
+   "total_epochs": 0.061
   },
   "fc_mmlu_bal": {
    "v8_stable": 0.003333,
@@ -965,7 +972,7 @@
    "avail": 3242055083,
    "shared": true,
    "consumed_epochs": 0.031,
-   "total_epochs": 0.483
+   "total_epochs": 0.485
   },
   "fc_mmlu_cf": {
    "v8_stable": 0.003333,
@@ -974,8 +981,8 @@
    "v9_decay": 0.015001,
    "avail": 2039680232,
    "shared": true,
-   "consumed_epochs": 0.204,
-   "total_epochs": 0.515
+   "consumed_epochs": 0.205,
+   "total_epochs": 0.52
   },
   "finemath13_v8": {
    "v8_stable": 0.033338,
@@ -984,8 +991,8 @@
    "v9_decay": 0.042702,
    "avail": 9463795564,
    "shared": true,
-   "consumed_epochs": 0.24,
-   "total_epochs": 0.57
+   "consumed_epochs": 0.242,
+   "total_epochs": 0.579
   },
   "flan_v7": {
    "v8_stable": 0.00778,
@@ -994,38 +1001,38 @@
    "v9_decay": 0.011001,
    "avail": 4535529496,
    "shared": true,
-   "consumed_epochs": 0.121,
-   "total_epochs": 0.289
+   "consumed_epochs": 0.122,
+   "total_epochs": 0.293
   },
   "fwedu13_v7": {
    "v8_stable": 0.094459,
    "v8_decay": 0.074551,
-   "v9_stable": 0.075,
+   "v9_stable": 0.075001,
    "v9_decay": 0.074733,
    "avail": 4643947569,
    "shared": true,
-   "consumed_epochs": 1.229,
-   "total_epochs": 2.599
+   "consumed_epochs": 1.24,
+   "total_epochs": 2.644
   },
   "fwedu4_27": {
    "v8_stable": 0.045575,
    "v8_decay": 0.0,
-   "v9_stable": 0.04,
+   "v9_stable": 0.040001,
    "v9_decay": 0.0,
    "avail": 1989282195,
    "shared": false,
-   "consumed_epochs": 0.073,
-   "total_epochs": 0.626
+   "consumed_epochs": 0.079,
+   "total_epochs": 0.653
   },
   "fwedu4b_28": {
    "v8_stable": 0.045575,
    "v8_decay": 0.0,
-   "v9_stable": 0.04,
+   "v9_stable": 0.040001,
    "v9_decay": 0.0,
    "avail": 1944722587,
    "shared": false,
-   "consumed_epochs": 0.047,
-   "total_epochs": 0.612
+   "consumed_epochs": 0.054,
+   "total_epochs": 0.641
   },
   "gen_reason_v8": {
    "v8_stable": 0.011124,
@@ -1035,7 +1042,7 @@
    "avail": 6240478117,
    "shared": true,
    "consumed_epochs": 0.105,
-   "total_epochs": 0.299
+   "total_epochs": 0.304
   },
   "ground20": {
    "v8_stable": 0.000193,
@@ -1044,8 +1051,8 @@
    "v9_decay": 0.0,
    "avail": 8347716,
    "shared": false,
-   "consumed_epochs": 0.32,
-   "total_epochs": 0.958
+   "consumed_epochs": 0.326,
+   "total_epochs": 0.989
   },
   "gsmmeta19": {
    "v8_stable": 0.000472,
@@ -1054,18 +1061,18 @@
    "v9_decay": 0.0,
    "avail": 13841991,
    "shared": false,
-   "consumed_epochs": 0.391,
-   "total_epochs": 1.333
+   "consumed_epochs": 0.402,
+   "total_epochs": 1.38
   },
   "infimath13_v7": {
    "v8_stable": 0.022226,
    "v8_decay": 0.031953,
-   "v9_stable": 0.02234,
+   "v9_stable": 0.022341,
    "v9_decay": 0.032031,
    "avail": 5899243240,
    "shared": true,
-   "consumed_epochs": 0.274,
-   "total_epochs": 0.645
+   "consumed_epochs": 0.276,
+   "total_epochs": 0.655
   },
   "law29": {
    "v8_stable": 0.0,
@@ -1075,7 +1082,7 @@
    "avail": 45400951,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 2.862
+   "total_epochs": 2.908
   },
   "life29": {
    "v8_stable": 0.0,
@@ -1085,7 +1092,7 @@
    "avail": 1021688424,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 1.259
+   "total_epochs": 1.285
   },
   "logic20": {
    "v8_stable": 0.000385,
@@ -1094,8 +1101,8 @@
    "v9_decay": 0.0,
    "avail": 7752428,
    "shared": false,
-   "consumed_epochs": 0.607,
-   "total_epochs": 1.979
+   "consumed_epochs": 0.622,
+   "total_epochs": 2.045
   },
   "long30": {
    "v8_stable": 0.0,
@@ -1105,7 +1112,7 @@
    "avail": 4549816,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 2.856
+   "total_epochs": 2.902
   },
   "mathshort19_minerva": {
    "v8_stable": 0.002,
@@ -1114,8 +1121,8 @@
    "v9_decay": 0.0,
    "avail": 39996132,
    "shared": false,
-   "consumed_epochs": 0.576,
-   "total_epochs": 1.957
+   "consumed_epochs": 0.592,
+   "total_epochs": 2.025
   },
   "mathshort19_plain": {
    "v8_stable": 0.001939,
@@ -1124,8 +1131,8 @@
    "v9_decay": 0.0,
    "avail": 39118883,
    "shared": false,
-   "consumed_epochs": 0.588,
-   "total_epochs": 1.957
+   "consumed_epochs": 0.603,
+   "total_epochs": 2.024
   },
   "med30": {
    "v8_stable": 0.0,
@@ -1135,7 +1142,7 @@
    "avail": 8425083,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 1.72
+   "total_epochs": 1.745
   },
   "medtext19": {
    "v8_stable": 0.000361,
@@ -1144,8 +1151,8 @@
    "v9_decay": 0.0,
    "avail": 10954485,
    "shared": false,
-   "consumed_epochs": 0.421,
-   "total_epochs": 1.331
+   "consumed_epochs": 0.43,
+   "total_epochs": 1.375
   },
   "mmlux23_v8": {
    "v8_stable": 0.000386,
@@ -1154,8 +1161,8 @@
    "v9_decay": 0.0,
    "avail": 10833323,
    "shared": false,
-   "consumed_epochs": 0.335,
-   "total_epochs": 1.319
+   "consumed_epochs": 0.344,
+   "total_epochs": 1.365
   },
   "moral30": {
    "v8_stable": 0.0,
@@ -1165,7 +1172,7 @@
    "avail": 843493,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 3.081
+   "total_epochs": 3.13
   },
   "msol16_r1_v8": {
    "v8_stable": 0.008334,
@@ -1174,8 +1181,8 @@
    "v9_decay": 0.010681,
    "avail": 580139212,
    "shared": false,
-   "consumed_epochs": 0.354,
-   "total_epochs": 1.027
+   "consumed_epochs": 0.358,
+   "total_epochs": 1.046
   },
   "msol16o_gsm": {
    "v8_stable": 0.0,
@@ -1201,8 +1208,8 @@
    "v9_decay": 0.0,
    "avail": 4080304491,
    "shared": false,
-   "consumed_epochs": 0.1,
-   "total_epochs": 0.175
+   "consumed_epochs": 0.101,
+   "total_epochs": 0.179
   },
   "obqa15_arcsci": {
    "v8_stable": 0.0,
@@ -1232,8 +1239,8 @@
    "v9_decay": 0.0,
    "avail": 218720,
    "shared": false,
-   "consumed_epochs": 0.356,
-   "total_epochs": 1.745
+   "consumed_epochs": 0.393,
+   "total_epochs": 1.835
   },
   "para20": {
    "v8_stable": 0.000228,
@@ -1242,18 +1249,18 @@
    "v9_decay": 0.0,
    "avail": 7323776,
    "shared": false,
-   "consumed_epochs": 0.431,
-   "total_epochs": 1.291
+   "consumed_epochs": 0.438,
+   "total_epochs": 1.331
   },
   "pes2o16_v7": {
    "v8_stable": 0.071064,
    "v8_decay": 0.031953,
-   "v9_stable": 0.07143,
+   "v9_stable": 0.071431,
    "v9_decay": 0.032031,
    "avail": 5063378501,
    "shared": false,
-   "consumed_epochs": 0.446,
-   "total_epochs": 0.929
+   "consumed_epochs": 0.45,
+   "total_epochs": 0.948
   },
   "pg19_28": {
    "v8_stable": 0.010128,
@@ -1262,8 +1269,8 @@
    "v9_decay": 0.0,
    "avail": 184500057,
    "shared": false,
-   "consumed_epochs": 0.11,
-   "total_epochs": 1.625
+   "consumed_epochs": 0.125,
+   "total_epochs": 1.698
   },
   "phys23_v7": {
    "v8_stable": 0.000176,
@@ -1272,8 +1279,8 @@
    "v9_decay": 0.0,
    "avail": 5114775,
    "shared": false,
-   "consumed_epochs": 0.316,
-   "total_epochs": 1.267
+   "consumed_epochs": 0.327,
+   "total_epochs": 1.313
   },
   "rc_c327": {
    "v8_stable": 5e-05,
@@ -1282,8 +1289,8 @@
    "v9_decay": 0.0,
    "avail": 649605,
    "shared": false,
-   "consumed_epochs": 0.265,
-   "total_epochs": 2.39
+   "consumed_epochs": 0.271,
+   "total_epochs": 2.478
   },
   "rc_dream27": {
    "v8_stable": 4.5e-05,
@@ -1292,8 +1299,8 @@
    "v9_decay": 0.0,
    "avail": 582497,
    "shared": false,
-   "consumed_epochs": 0.295,
-   "total_epochs": 2.429
+   "consumed_epochs": 0.316,
+   "total_epochs": 2.531
   },
   "rc_hotpot27": {
    "v8_stable": 0.006077,
@@ -1302,8 +1309,8 @@
    "v9_decay": 0.0,
    "avail": 66657485,
    "shared": false,
-   "consumed_epochs": 0.26,
-   "total_epochs": 2.777
+   "consumed_epochs": 0.286,
+   "total_epochs": 2.899
   },
   "rc_narr27": {
    "v8_stable": 5.9e-05,
@@ -1312,8 +1319,8 @@
    "v9_decay": 0.0,
    "avail": 771518,
    "shared": false,
-   "consumed_epochs": 0.223,
-   "total_epochs": 2.335
+   "consumed_epochs": 0.266,
+   "total_epochs": 2.458
   },
   "rc_orca27": {
    "v8_stable": 0.003038,
@@ -1322,8 +1329,8 @@
    "v9_decay": 0.0,
    "avail": 43748249,
    "shared": false,
-   "consumed_epochs": 0.186,
-   "total_epochs": 2.104
+   "consumed_epochs": 0.207,
+   "total_epochs": 2.198
   },
   "rev30": {
    "v8_stable": 0.0,
@@ -1333,7 +1340,7 @@
    "avail": 7091380,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 3.277
+   "total_epochs": 3.321
   },
   "sci15_sol_v7": {
    "v8_stable": 0.0,
@@ -1348,12 +1355,13 @@
   "sci_mmlu_bal": {
    "v8_stable": 0.001107,
    "v8_decay": 0.009741,
-   "v9_stable": 0.001113,
+   "v9_stable": 0.001096,
    "v9_decay": 0.009765,
    "avail": 120444020,
    "shared": true,
-   "consumed_epochs": 1.044,
-   "total_epochs": 3.983
+   "consumed_epochs": 1.049,
+   "total_epochs": 4.0,
+   "capped_from": 4.0
   },
   "sci_mmlu_cf": {
    "v8_stable": 0.0,
@@ -1372,8 +1380,8 @@
    "v9_decay": 0.032031,
    "avail": 1578785708,
    "shared": false,
-   "consumed_epochs": 0.818,
-   "total_epochs": 1.695
+   "consumed_epochs": 0.824,
+   "total_epochs": 1.723
   },
   "se16_v8": {
    "v8_stable": 0.027858,
@@ -1382,8 +1390,8 @@
    "v9_decay": 0.021351,
    "avail": 660892635,
    "shared": false,
-   "consumed_epochs": 1.298,
-   "total_epochs": 2.946
+   "consumed_epochs": 1.31,
+   "total_epochs": 3.003
   },
   "stack_edu_top_v8": {
    "v8_stable": 0.03801,
@@ -1392,18 +1400,18 @@
    "v9_decay": 0.032031,
    "avail": 2172180856,
    "shared": false,
-   "consumed_epochs": 0.598,
-   "total_epochs": 1.303
+   "consumed_epochs": 0.603,
+   "total_epochs": 1.326
   },
   "swallow_code_v8": {
    "v8_stable": 0.043482,
    "v8_decay": 0.053252,
-   "v9_stable": 0.043706,
+   "v9_stable": 0.043707,
    "v9_decay": 0.048002,
    "avail": 2612445554,
    "shared": true,
-   "consumed_epochs": 0.995,
-   "total_epochs": 2.465
+   "consumed_epochs": 1.004,
+   "total_epochs": 2.51
   },
   "swallow_math_qa_v8": {
    "v8_stable": 0.008334,
@@ -1412,8 +1420,8 @@
    "v9_decay": 0.032031,
    "avail": 1215155182,
    "shared": false,
-   "consumed_epochs": 0.297,
-   "total_epochs": 0.882
+   "consumed_epochs": 0.299,
+   "total_epochs": 0.891
   },
   "swe16": {
    "v8_stable": 0.0,
@@ -1432,8 +1440,8 @@
    "v9_decay": 0.00854,
    "avail": 419400436,
    "shared": true,
-   "consumed_epochs": 0.464,
-   "total_epochs": 1.514
+   "consumed_epochs": 0.469,
+   "total_epochs": 1.535
   },
   "swe16_traj": {
    "v8_stable": 0.004446,
@@ -1442,8 +1450,8 @@
    "v9_decay": 0.012811,
    "avail": 556585444,
    "shared": true,
-   "consumed_epochs": 0.468,
-   "total_epochs": 1.599
+   "consumed_epochs": 0.472,
+   "total_epochs": 1.621
   },
   "synth_qa_v7": {
    "v8_stable": 0.013336,
@@ -1452,8 +1460,8 @@
    "v9_decay": 0.025001,
    "avail": 4409808638,
    "shared": true,
-   "consumed_epochs": 0.235,
-   "total_epochs": 0.572
+   "consumed_epochs": 0.237,
+   "total_epochs": 0.58
   },
   "talk20": {
    "v8_stable": 0.000591,
@@ -1462,8 +1470,8 @@
    "v9_decay": 0.0,
    "avail": 11839092,
    "shared": false,
-   "consumed_epochs": 0.608,
-   "total_epochs": 1.987
+   "consumed_epochs": 0.62,
+   "total_epochs": 2.051
   },
   "tbr19": {
    "v8_stable": 0.003048,
@@ -1472,8 +1480,8 @@
    "v9_decay": 0.0,
    "avail": 122789404,
    "shared": false,
-   "consumed_epochs": 0.294,
-   "total_epochs": 0.98
+   "consumed_epochs": 0.301,
+   "total_epochs": 1.013
   },
   "textbook19": {
    "v8_stable": 0.001226,
@@ -1482,8 +1490,8 @@
    "v9_decay": 0.0,
    "avail": 24750565,
    "shared": false,
-   "consumed_epochs": 0.604,
-   "total_epochs": 1.972
+   "consumed_epochs": 0.618,
+   "total_epochs": 2.038
   },
   "tulu_sft_v7": {
    "v8_stable": 0.009108,
@@ -1492,28 +1500,28 @@
    "v9_decay": 0.011001,
    "avail": 993369244,
    "shared": true,
-   "consumed_epochs": 0.365,
-   "total_epochs": 1.204
+   "consumed_epochs": 0.37,
+   "total_epochs": 1.228
   },
   "var30": {
    "v8_stable": 0.0,
    "v8_decay": 0.0,
-   "v9_stable": 2e-06,
+   "v9_stable": 3e-06,
    "v9_decay": 6e-06,
    "avail": 40889,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 3.88
+   "total_epochs": 3.944
   },
   "wiki13_v7": {
    "v8_stable": 0.077789,
    "v8_decay": 0.042598,
-   "v9_stable": 0.07819,
+   "v9_stable": 0.078191,
    "v9_decay": 0.042702,
    "avail": 8448881702,
    "shared": true,
-   "consumed_epochs": 0.484,
-   "total_epochs": 1.144
+   "consumed_epochs": 0.489,
+   "total_epochs": 1.169
   },
   "wiki_rcqa_v7": {
    "v8_stable": 0.01667,
@@ -1522,8 +1530,8 @@
    "v9_decay": 0.025001,
    "avail": 2667579692,
    "shared": true,
-   "consumed_epochs": 0.434,
-   "total_epochs": 1.06
+   "consumed_epochs": 0.437,
+   "total_epochs": 1.077
   },
   "wikilead19": {
    "v8_stable": 0.005756,
@@ -1532,8 +1540,8 @@
    "v9_decay": 0.0,
    "avail": 187667011,
    "shared": false,
-   "consumed_epochs": 0.432,
-   "total_epochs": 1.279
+   "consumed_epochs": 0.44,
+   "total_epochs": 1.32
   },
   "wikisimple19": {
    "v8_stable": 0.000608,
@@ -1542,8 +1550,8 @@
    "v9_decay": 0.0,
    "avail": 12156979,
    "shared": false,
-   "consumed_epochs": 0.652,
-   "total_epochs": 2.033
+   "consumed_epochs": 0.664,
+   "total_epochs": 2.098
   },
   "yn30": {
    "v8_stable": 0.0,
@@ -1553,7 +1561,7 @@
    "avail": 400130,
    "shared": false,
    "consumed_epochs": 0.0,
-   "total_epochs": 3.247
+   "total_epochs": 3.299
   },
   "zh_edu": {
    "v8_stable": 0.01667,
@@ -1562,8 +1570,8 @@
    "v9_decay": 0.021351,
    "avail": 4873995869,
    "shared": false,
-   "consumed_epochs": 0.117,
-   "total_epochs": 0.277
+   "consumed_epochs": 0.118,
+   "total_epochs": 0.282
   },
   "zhclue20": {
    "v8_stable": 0.000358,
@@ -1572,8 +1580,8 @@
    "v9_decay": 0.0,
    "avail": 23203782,
    "shared": false,
-   "consumed_epochs": 0.204,
-   "total_epochs": 0.631
+   "consumed_epochs": 0.208,
+   "total_epochs": 0.651
   },
   "zhexam20": {
    "v8_stable": 0.000103,
@@ -1582,8 +1590,8 @@
    "v9_decay": 0.0,
    "avail": 4433504,
    "shared": false,
-   "consumed_epochs": 0.335,
-   "total_epochs": 0.977
+   "consumed_epochs": 0.346,
+   "total_epochs": 1.012
   },
   "zhwiki20": {
    "v8_stable": 0.00058,
@@ -1592,8 +1600,8 @@
    "v9_decay": 0.0,
    "avail": 25216569,
    "shared": false,
-   "consumed_epochs": 0.332,
-   "total_epochs": 0.968
+   "consumed_epochs": 0.337,
+   "total_epochs": 0.997
   }
  }
 }

@@ -4,7 +4,7 @@
 # are staged with the same mix7b65_v9.env (/opt/t18/stage_v9/STAGED_OK), otherwise on run18_v11.sh (mix v8) so that
 # training never waits. Before a start every eval process on that pod is stopped (gpu_busy lesson).
 # env: N_HOST N_PORT M_HOST M_PORT [STEP=31000]
-STEP=${STEP:-31000}; R=/opt/keyframe-v12-20261106
+STEP=${STEP:-30000}; R=/opt/keyframe-v12-20261106
 O="-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 -i $HOME/.ssh/id_ed25519"
 NH=$N_HOST; NP=$N_PORT; MH=$M_HOST; MP=$M_PORT
 NS="ssh $O -p $NP root@$NH"; MS="ssh $O -p $MP root@$MH"
@@ -12,6 +12,13 @@ say() { echo "== $(date -u +%T) $*"; }
 say "waiting for both pods to stop after step $STEP"
 until $NS 'grep -q STOPPED /opt/t18/stopat_v12.log' 2>/dev/null < /dev/null && $MS 'grep -q STOPPED /opt/t18/stopat_v12.log' 2>/dev/null < /dev/null; do sleep 20; done
 say "both stopped. N: $($NS 'tail -1 /opt/t18/stopat_v12.log' < /dev/null) | M: $($MS 'tail -1 /opt/t18/stopat_v12.log' < /dev/null)"
+# Pod M (the attaching worker) moves runs7b/main/ into a pre_attach snapshot when it restarts, and its checkpoint keeper
+# only backs up and prunes main/. At a 5,000-step milestone, wait (at most 45 min) until the keeper has backed up the
+# milestone (.bk_ok) and pruned main/ to its newest 3 checkpoints, so the old checkpoints do not stay on M's disk.
+if [ $((STEP % 5000)) = 0 ]; then
+  for i in $(seq 135); do x=$($MS "cd $R/runs7b/main && [ -e step_$(printf %07d $STEP).pt.bk_ok ] && ls | grep -c '^step_.*\.pt\$'" 2>/dev/null < /dev/null); [ -n "$x" ] && [ "$x" -le 3 ] && break; sleep 20; done
+  say "M keeper before restart: milestone $STEP backed up: $([ -n "$x" ] && echo yes || echo NO); checkpoints left in main: ${x:-?}"
+fi
 a=$($NS "cd $R && [ -s runs17/run18_v12.sh ] && [ -e /opt/t18/stage_v9/STAGED_OK ] && md5sum mix7b65_v9.env | cut -c1-32" < /dev/null)
 b=$($MS "cd $R && [ -s runs17/run18_v12.sh ] && [ -e /opt/t18/stage_v9/STAGED_OK ] && md5sum mix7b65_v9.env | cut -c1-32" < /dev/null)
 if [ -n "$a" ] && [ "$a" = "$b" ]; then V=12; START="bash /opt/t18/stage_v9/start_v12.sh"; say "both pods staged for mix v9 (env md5 $a)"
