@@ -1,0 +1,6 @@
+# same-class models already in reports/data/baselines14.json (earlier harness), re-scored with the 7B suite so the radar
+# can add MMLU 5-shot, MMLU-Pro, GSM8K 8-shot CoT and HumanEval on one harness
+allenai/OLMoE-1B-7B-0125
+ibm-research/moe-7b-1b-active-shared-experts
+ibm-granite/granite-3.1-3b-a800m-base
+Qwen/Qwen3-1.7B-Base

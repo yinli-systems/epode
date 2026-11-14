@@ -1,0 +1,8 @@
+# GSM-Plus testmini (qintongli/GSM-Plus: GSM8K test questions under 8 perturbations) without "critical thinking" and 7 fraction answers:
+# 2,093 items, scored exactly as gsm_symbolic.yaml (the same 5 GSM8K train exemplars, "Question: ...\nAnswer:", "#### N")
+include: gsm_symbolic.yaml
+task: gsm_plus_nct
+dataset_path: qintongli/GSM-Plus
+dataset_name: null
+test_split: testmini
+process_docs: !function gsm_symbolic_utils.gsm_plus_docs

@@ -1,0 +1,12 @@
+# order: same-class MoE first, then the OLMo-paper 7B set
+allenai/OLMoE-1B-7B-0125
+ibm-research/moe-7b-1b-active-shared-experts
+Qwen/Qwen3-1.7B-Base
+ibm-granite/granite-3.1-3b-a800m-base
+NousResearch/Llama-2-7b-hf
+huggyllama/llama-7b
+tiiuae/falcon-7b
+anas-awadalla/mpt-7b
+allenai/OLMo-7B-hf
+togethercomputer/RedPajama-INCITE-7B-Base
+EleutherAI/pythia-6.9b

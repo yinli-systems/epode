@@ -22,8 +22,9 @@ while :; do a=$(age 1); b=$(age 0); [ -n "$a" ] && [ -n "$b" ] && [ "$a" -gt 450
 say "heartbeats stale ($b s, $a s): start N on run18_v$V"; $NS "$START 0" < /dev/null | tail -2
 ok=0; for i in $(seq 160); do x=$(age 0); [ -n "$x" ] && [ "$x" -lt 60 ] && { ok=1; break; }; sleep 15; done
 [ "$ok" = 1 ] || { echo "N does not beat after 40 min: M not started"; echo GO_V13_FAILED; exit 1; }
-say "N beats; M: $(noeval "$MS"); start M on run18_v$V"; $MS "$START 1" < /dev/null | tail -2
-for i in $(seq 60); do m=$($MS "tail -300 $R/runs7b/main/log.jsonl | grep '\"loss\"' | grep -v event | tail -1 | python3 -c 'import sys, json; d = json.loads(sys.stdin.read()); print(d[\"step\"])'" 2>/dev/null < /dev/null); [ -n "$m" ] && [ "$m" -gt "$STEP" ] && break; sleep 30; done
+say "N beats; M: $(noeval "$MS"); start M on run18_v$V"; T0=$(date +%s); $MS "$START 1" < /dev/null | tail -2
+# a training row written after M's start (rows from before the stop are past STEP too: 2026-11-14 the old check passed at once)
+for i in $(seq 60); do m=$($MS "tail -300 $R/runs7b/main/log.jsonl | grep '\"loss\"' | grep -v event | python3 -c 'import sys, json; r = [json.loads(l) for l in sys.stdin if l.strip()]; r = [x for x in r if x[\"time\"] > $T0]; print(r[-1][\"step\"] if r else \"\")'" 2>/dev/null < /dev/null); [ -n "$m" ] && [ "$m" -gt "$STEP" ] && break; sleep 30; done
 say "M trains at step ${m:-?}"
-for S in "$NS" "$MS"; do echo "settings: $($S "tr '\0' '\n' < /proc/\$(pgrep -f '[t]rain_text13.py --' | head -1)/environ | grep -E 'KF_MIX_ENV|KF_LR=|KF_STEPS' | tr '\n' ' '" < /dev/null)"; done
+for S in "$NS" "$MS"; do echo "settings: $($S "p=\$(pgrep -f '[t]rain_text13.py --' | head -1); [ -n \"\$p\" ] || { echo NO TRAINER; exit; }; tr '\0' '\n' < /proc/\$p/environ | grep -E 'KF_MIX_ENV|KF_LR=|KF_STEPS' | tr '\n' ' '" < /dev/null)"; done
 echo "GO_V13_DONE run18_v$V"

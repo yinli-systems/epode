@@ -1,0 +1,43 @@
+# speed only, same bench (bench_speed.py: bf16, same random inputs, HF generate), each model alone under /opt/t18/gpu.lock
+cd /opt/keyframe-v12-20261106; PY=/opt/omni-tide-20261102/.venv/bin/python; O=/opt/t18/speed
+export PYTHONPATH=$PWD:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace HF_HOME=/opt/hf17 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+for m in $(cat $O/models.txt); do t=${m//\//__}; [ -s $O/$t.json ] && continue
+  HF_HUB_OFFLINE=0 $PY -c "from huggingface_hub import snapshot_download as s; import sys; s(sys.argv[1], allow_patterns=[\"*.json\", \"*.model\", \"*.txt\", \"*.py\", \"*.tiktoken\", \"*.safetensors\"])" $m > $O/$t.dl.log 2>&1
+  ( flock 9; while pgrep -f "fulleval7b.py --ckpt" > /dev/null; do sleep 30; done; HF_HUB_OFFLINE=1 $PY /opt/t18/bench_speed.py --model $m --out $O/$t.json > $O/$t.log 2>&1 ) 9> /opt/t18/gpu.lock
+  echo "SPEED $t $(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({k: v for k, v in d.items() if k.endswith(\"tok_s\") or k.endswith(\"_gb\") or k == \"params_total\"}))" $O/$t.json 2>&1 | tail -1)"
+done; echo SPEED_END $(date -u +%T)
+#---models
+Qwen/Qwen3-1.7B-Base
+Qwen/Qwen2.5-1.5B
+HuggingFaceTB/SmolLM2-1.7B
+allenai/OLMo-2-0425-1B
+NousResearch/Llama-2-7b-hf
+huggyllama/llama-7b
+tiiuae/falcon-7b
+anas-awadalla/mpt-7b
+allenai/OLMo-7B-hf
+allenai/OLMoE-1B-7B-0125
+ibm-research/moe-7b-1b-active-shared-experts
+ibm-granite/granite-3.1-3b-a800m-base
+#!/bin/bash
+# routed small-batch decode test: EPODE_MOE_DENSE_MAX=0 sends every token count through the grouped-GEMM experts
+cd /opt/keyframe-v12-20261106; PY=/opt/omni-tide-20261102/.venv/bin/python; CK=/opt/t18/xw23/soup6_21500_26000.f16.pt; O=/opt/t18/dec
+export PYTHONPATH=/opt/t18/mathlibs:$PWD:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace HF_HOME=/opt/hf17 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 HF_ALLOW_CODE_EVAL=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 EPODE_MOE_GROUPED=1 EPODE_MOE_DENSE_MAX=0
+(
+flock 9; while pgrep -f "fulleval7b.py --ckpt" > /dev/null; do sleep 30; done
+$PY /opt/t18/bench_speed.py --ckpt $CK --label "grouped decode, HF generate" --out $O/speed_grouped.json > $O/speed_grouped.log 2>&1; echo "DEC speed_grouped rc=$?"
+EPODE_FAST_GEN=1 $PY /opt/t18/bench_speed.py --ckpt $CK --label "grouped decode, CUDA graph" --out $O/speed_grouped_fg.json > $O/speed_grouped_fg.log 2>&1; echo "DEC speed_grouped_fg rc=$?"
+EPODE_FAST_GEN=1 $PY runs17/fulleval7b.py --ckpt $CK --out $O/gen --mem-frac 0.5 --specs gsm8k_cot:8:64 humaneval:0:64 > $O/gen.log 2>&1; echo "DEC gen rc=$? $(grep -a FULLEVAL_DONE $O/gen.log | cut -c1-200 | tr "\n" " ")"
+) 9> /opt/t18/gpu.lock
+echo DEC_END
+#---cot
+#!/bin/bash
+# MMLU 5-shot flan CoT and MMLU-Pro 5-shot CoT (official TIGER-Lab format, max_gen_toks 1024 so the 5 examples fit in 4096) on soup6
+cd /opt/keyframe-v12-20261106; PY=/opt/omni-tide-20261102/.venv/bin/python; CK=/opt/t18/xw23/soup6_21500_26000.f16.pt; O=/opt/t18/cot
+export PYTHONPATH=/opt/t18/mathlibs:$PWD:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace HF_HOME=/opt/hf17 HF_HUB_OFFLINE=0 HF_DATASETS_OFFLINE=0 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True EPODE_MOE_GROUPED=1 EPODE_FAST_GEN=1
+(
+flock 9; while pgrep -f "fulleval7b.py --ckpt" > /dev/null; do sleep 30; done; echo "COT start $(date -u +%T)"
+$PY runs17/fulleval7b.py --ckpt $CK --out $O/ours_soup6 --mem-frac 0.9 --specs mmlu_flan_cot_fewshot:5:64 mmlu_pro:5:64:max_gen_toks=1024 > $O/ours_soup6.log 2>&1
+echo "COT rc=$? $(grep -a FULLEVAL_DONE $O/ours_soup6.log | cut -c1-300 | tr "\n" " ")"
+) 9> /opt/t18/gpu.lock
+echo COT_END $(date -u +%T)

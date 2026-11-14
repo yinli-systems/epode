@@ -40,6 +40,11 @@ base = lambda d: d[:-3] if d.endswith('_v7') else d
 v8both = set(c0['v8_tokens']) & set(c1['v8_tokens'])
 only = (set(c0['v8_tokens']) | set(c1['v8_tokens'])) - v8both
 if only: raise SystemExit(f'v8 repair built on one pod only: {sorted(only)}')
+# held back after the pre-switch audit (2026-11-14 11:15): the wiki13 table rule removed a row seen more than 3 times
+# in a document, which also removed header rows shared by many tables (election results per ward, season match
+# tables): 463 of 2,856 tables headerless in 6,000 v8 docs, 0 in v7. wiki13 stays on its v7 reels until the rule is fixed.
+HOLD = {'wiki13'}
+v8both -= HOLD
 name = lambda d: base(d) + '_v8' if base(d) in v8both else d
 NEW = {k: v for k, v in dict(fwedu4b_28=0.045, pg19_28=0.01).items() if all((c['new_tokens'].get(k) or 0) > 0 for c in (c0, c1))}
 TARGET = dict(fwedu4_27=0.045, code27_kod=0.004, rc_hotpot27=0.006, rc_orca27=0.003, cs15_howto=0.008, b17_hellaswag_c_v7=0.001, **NEW)

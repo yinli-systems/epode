@@ -60,15 +60,23 @@ def t_blob(ids):
 
 PIPE = np.asarray(sorted(i for i in range(tok.get_vocab_size()) if '|' in (tok.id_to_token(i) or '')), dtype=np.uint16)
 SEP_RULE = re.compile(r'-{4,}'); SPACES = re.compile(r'[ \t]{2,}')
+IS_ROW = lambda s: s.startswith('|') and s.count('|') >= 2
+IS_SEP = lambda s: bool(re.fullmatch(r'[|\-: ]+', s)) and '-' in s
 def wiki_text(t):
-    out, seen = [], collections.Counter()
-    for line in t.split('\n'):
+    # v2 (2026-11-14): repeats are counted per table, and a header row (the row right before a separator rule) is never
+    # removed. v1 counted rows over the whole document and removed headers shared by many tables (per-ward election
+    # results, season match tables): 463 of 2,856 tables lost their header in a 6,000-document check.
+    lines = t.split('\n'); out, seen = [], collections.Counter()
+    for i, line in enumerate(lines):
         s = line.strip()
-        if s.startswith('|') and s.count('|') >= 2:
+        if IS_ROW(s):
             line = SEP_RULE.sub('---', SPACES.sub(' ', line.rstrip()))
-            if not re.fullmatch(r'[|\-: ]+', line.strip()):              # data row (not a separator rule)
+            nxt = lines[i + 1].strip() if i + 1 < len(lines) else ''
+            if not IS_SEP(line.strip()) and not (IS_ROW(nxt) and IS_SEP(nxt)):   # data row, not a header or separator
                 seen[line] += 1
                 if seen[line] > 3: continue
+        else:
+            seen.clear()                                                      # a new table starts its own count
         out.append(line)
     return '\n'.join(out)
 def t_wiki(ids):
@@ -132,7 +140,9 @@ def control(mode):
     elif mode == 'wiki':
         tbl = '| Name' + ' ' * 40 + '| Year' + ' ' * 30 + '|\n|' + '-' * 46 + '|' + '-' * 36 + '|\n' + ''.join(f'| Row {i}' + ' ' * 38 + f'| {1900 + i}' + ' ' * 30 + '|\n' for i in range(30))
         rep = '| John Stewart c. 1337-1406 2nd Earl | King of Scots |\n' * 40
-        checks = [(E('# T\n' + prose[:600] + '\n\n' + tbl), 'change'), (E('# T\n' + prose[:600] + '\n\n' + rep), 'change'), (E(prose), 'keep')]
+        multi = '# Election\n' + ''.join(f'## Ward {w}\n| Party | Party | Candidate | Votes |\n| --- | --- | --- | --- |\n| | Labour | Name{w} | {100 + w} |\n| | Green | Other{w} | {50 + w} |\n\n' for w in range(8))
+        checks = [(E('# T\n' + prose[:600] + '\n\n' + tbl), 'change'), (E('# T\n' + prose[:600] + '\n\n' + rep), 'change'), (E(prose), 'keep'),
+                  (E(multi), 'keep')]           # a header shared by eight compact tables stays in every table
     elif mode == 'boxed':
         body = 'Find all real x such that x^2 = 4.\n\nWe have x = 2 or x = -2, so the answer is \\boxed{\\pm 2}.'
         checks = [(E('Solve the following math problem. Make sure to put the answer (and only answer) inside \\boxed{}.\n\n' + body), 'change'),

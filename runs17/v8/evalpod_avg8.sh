@@ -8,7 +8,7 @@
 #   gen    gsm8k_cot 8-shot, humaneval 0-shot (fast generation)
 # Results: /opt/t18/avg8q/res_<name>/<queue>/summary.json and one line per checkpoint in /opt/t18/avg8q/summary.jsonl
 # (local; avg8 picks acc_norm except winogrande / boolq acc, as avg8_watch5.sh). The local copy of a model is kept on
-# 5000-step milestones only. usage: [KF_Q=src] [KF_L=local copies] [KF_O=results] [KF_ONCE=1] evalpod_avg8.sh [first=27000] [last=71000]
+# 5000-step milestones only. GPU work holds /opt/t18/gpu.lock (shared with base7b.sh). usage: [KF_Q=src] [KF_L=local copies] [KF_O=results] [KF_ONCE=1] evalpod_avg8.sh [first=27000] [last=71000]
 FIRST=${1:-27000}; LAST=${2:-71000}; Q=${KF_Q:-/workspace/kf_eval28/avg8q}; L=${KF_L:-/opt/t18/xw23}; O=${KF_O:-/opt/t18/avg8q}; R=/opt/keyframe-v12-20261106
 mkdir -p $L $O; cd $R || exit 1; PY=/opt/omni-tide-20261102/.venv/bin/python
 export PYTHONPATH=/opt/t18/mathlibs:$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace HF_HOME=/opt/hf17 HF_ALLOW_CODE_EVAL=1 \
@@ -36,11 +36,14 @@ while true; do
       fi
       say "step $s: scoring $n"; t0=$(date +%s)
       q() { k=$1; fr=$2; shift 2; [ -s $o/$k/summary.json ] && return; $PY runs17/fulleval7b.py --ckpt $f --out $o/$k --mem-frac $fr --specs "$@" > $o/$k.log 2>&1 < /dev/null & sleep 5; }
-      q avg8 0.30 "hellaswag,arc_challenge,arc_easy,piqa,winogrande,boolq,openbookqa,sciq:0:16"
-      q mmlu 0.22 mmlu:5:32
-      q pro 0.22 leaderboard_mmlu_pro:5:32
-      EPODE_FAST_GEN=1 q gen 0.16 gsm8k_cot:8:64 humaneval:0:64
-      wait
+      (   # /opt/t18/gpu.lock: one GPU job at a time (base7b.sh baselines take the same lock)
+      flock 9
+        q avg8 0.30 "hellaswag,arc_challenge,arc_easy,piqa,winogrande,boolq,openbookqa,sciq:0:16"
+        q mmlu 0.22 mmlu:5:32
+        q pro 0.22 leaderboard_mmlu_pro:5:32
+        EPODE_FAST_GEN=1 q gen 0.16 gsm8k_cot:8:64 humaneval:0:64
+        wait
+      ) 9> /opt/t18/gpu.lock
       bad=$(for k in avg8 mmlu pro gen; do [ -s $o/$k/summary.json ] || echo $k; done | tr '\n' ' ')
       if [ -n "$bad" ]; then
         x=$(( $(cat $o/failed 2>/dev/null || echo 0) + 1 )); echo $x > $o/failed
