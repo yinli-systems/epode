@@ -29,21 +29,28 @@ def parse_args():
     ap.add_argument('--max-seqs', type=int, default=64); ap.add_argument('--max-len', type=int, default=4352)
     ap.add_argument('--prefill-tokens', type=int, default=8192); ap.add_argument('--name', default='epode-saga-7b')
     ap.add_argument('--fake', action='store_true')
+    ap.add_argument('--chunk', type=int, default=8192, help='chunked prefill token budget per iteration (0: off); 8192 from the '
+                    '2048-16384 sweep of 2026-11-14 (reports/fused_moe_7b.md)')
     return ap.parse_args()
 
 
 class Req:
-    __slots__ = ('ids', 'max_tokens', 'ignore_eos', 'emit', 'gen', 't0')
+    __slots__ = ('ids', 'max_tokens', 'ignore_eos', 'emit', 'gen', 't0', 't_pf', 't_first')
 
     def __init__(s, ids, max_tokens, ignore_eos, emit):
         s.ids, s.max_tokens, s.ignore_eos, s.emit, s.gen, s.t0 = ids, max_tokens, ignore_eos, emit, [], time.time()
+        s.t_pf = s.t_first = None                                # prefill start, first token (server clock)
 
 
 class Engine:
-    def __init__(s, model, max_seqs, max_len, prefill_tokens, ns=None, streams=None, eager=False):
-        import torch
-        s.torch, s.m, s.S, s.L, s.PT, s.eager = torch, model, max_seqs, max_len, prefill_tokens, eager
+    def __init__(s, model, max_seqs, max_len, prefill_tokens, ns=None, streams=None, eager=False, chunk=0):
+        """chunk > 0: chunked prefill with a token budget per iteration (decode rows count first, the rest goes to prompt
+        tokens; a prompt longer than the rest is prefilled over several iterations on its own KV cache); 0: whole
+        prompts, up to prefill_tokens per admission batch (rounds 1-3)."""
+        import collections, torch
+        s.torch, s.m, s.S, s.L, s.PT, s.eager, s.C = torch, model, max_seqs, max_len, prefill_tokens, eager, chunk
         s.q, s.rows, s.n = queue.Queue(), [None] * max_seqs, 0
+        s.wait, s.pf, s.done_stats = collections.deque(), None, []
         if model is None:
             return
         import modeling_epode as ME
@@ -92,6 +99,8 @@ class Engine:
         r.emit((None, reason))
 
     def run(s):
+        if s.C:
+            return s.run_chunked()
         import traceback
         torch = s.torch
         while True:
@@ -116,8 +125,82 @@ class Engine:
                     r.emit((None, 'error')); r.emit(None)
                 s.rows, s.n = [None] * s.S, 0
 
+    def run_chunked(s):
+        """decode first, then prompt tokens up to the budget s.C - active rows (whole short prompts batched; one long
+        prompt advanced by one chunk on its own DynamicCache)"""
+        import traceback
+        torch = s.torch
+        while True:
+            idle = s.n == 0 and s.pf is None and not s.wait
+            while True:
+                try:
+                    s.wait.append(s.q.get(block=idle)); idle = False
+                except queue.Empty:
+                    break
+            try:
+                with torch.no_grad():
+                    if s.n:
+                        s.decode()
+                    budget = s.C - s.n
+                    if s.pf is not None:
+                        s.prefill_chunk(budget)
+                    elif s.wait and s.n < s.S:
+                        if len(s.wait[0].ids) > budget:
+                            r = s.wait.popleft(); r.t_pf = time.time()
+                            s.pf = dict(r=r, cache=None, done=0); s.prefill_chunk(budget)
+                        else:
+                            batch, ntok = [], 0
+                            while s.wait and s.n + len(batch) < s.S and ntok + len(s.wait[0].ids) <= budget:
+                                r = s.wait.popleft(); r.t_pf = time.time(); batch.append(r); ntok += len(r.ids)
+                            s.prefill(batch)
+            except Exception:
+                traceback.print_exc()
+                for r in [x for x in s.rows[:s.n] if x is not None] + ([s.pf['r']] if s.pf else []):
+                    r.emit((None, 'error')); r.emit(None)
+                s.rows, s.n, s.pf = [None] * s.S, 0, None
+
+    def prefill_chunk(s, budget):
+        """advance the chunked prompt s.pf by up to budget tokens; on its last chunk copy its KV into a free row"""
+        torch, p = s.torch, s.pf
+        if s.n >= s.S:
+            return
+        if s.m is None:                                          # --fake: whole prompt at once
+            s.pf = None; s.prefill([p['r']]); return
+        r, i0 = p['r'], p['done']
+        i1 = min(len(r.ids), i0 + max(budget, 256))
+        x = torch.tensor([r.ids[i0:i1]], device='cuda')
+        o = s.m(input_ids=x, attention_mask=torch.ones(1, i1, device='cuda', dtype=torch.long), past_key_values=p['cache'],
+                use_cache=True, logits_to_keep=1)
+        p['cache'], p['done'] = o.past_key_values, i1
+        if i1 < len(r.ids):
+            return
+        n, row = len(r.ids), s.n
+        for li, lay in enumerate(o.past_key_values.layers):
+            s.k[li][row, :, :n] = lay.keys[0]
+            s.v[li][row, :, :n] = lay.values[0]
+        first = int(o.logits[0, -1].argmax())
+        s.tok[row, 0] = first; s.pos[row, 0] = n; s.wpos[row] = n; s.pad[row] = 0
+        s.pf = None
+        s.free([s.admit_row(r, first)])
+
+    def stats(s, reset=False):
+        import statistics
+        d = s.done_stats
+        if reset:
+            s.done_stats = []
+        if not d:
+            return {'requests': 0}
+        q = sorted(x[0] for x in d); f = sorted(x[1] for x in d)
+        pct = lambda v, k: round(v[min(len(v) - 1, int(k / 100 * len(v)))], 2)
+        return {'requests': len(d), 'queue_ms_p50': pct(q, 50), 'queue_ms_p95': pct(q, 95), 'queue_ms_p99': pct(q, 99),
+                'server_ttft_ms_p50': pct(f, 50), 'server_ttft_ms_p95': pct(f, 95), 'server_ttft_ms_p99': pct(f, 99),
+                'queue_ms_mean': round(statistics.mean(q), 2)}
+
     def prefill(s, batch):
         torch = s.torch
+        for r in batch:
+            if r.t_pf is None:
+                r.t_pf = time.time()
         if s.m is None:                                          # --fake: 2 ms per prompt, first token = 100
             time.sleep(0.002 * len(batch))
             s.free([s.admit_row(r, 100) for r in batch])
@@ -144,6 +227,8 @@ class Engine:
         """put r into row s.n with its first token; returns the row if r is already finished, else None"""
         row = s.n; s.rows[row] = r; s.n += 1
         r.gen.append(t)
+        r.t_first = time.time()
+        s.done_stats.append((1000 * ((r.t_pf or r.t_first) - r.t0), 1000 * (r.t_first - r.t0)))
         done = len(r.gen) >= r.max_tokens or (t == EOS and not r.ignore_eos)
         r.emit((t, None if not done else ('stop' if t == EOS and not r.ignore_eos else 'length')))
         return row if done else None
@@ -264,16 +349,22 @@ async def health(request):
     return web.Response(text='ok')
 
 
+async def stats(request):
+    """server-side queue time (arrival -> prefill start) and TTFT percentiles of the requests since the last reset"""
+    return web.json_response(engine.stats(reset=request.query.get('reset') == '1'))
+
+
 def main():
     global a, tok, engine
     from transformers import PreTrainedTokenizerFast
     a = parse_args()
     tok = PreTrainedTokenizerFast(tokenizer_file=a.tok, bos_token='<|eot|>', eos_token='<|eot|>', pad_token='<|eot|>')
-    engine = Engine(build_model(a), a.max_seqs, a.max_len, a.prefill_tokens)
+    engine = Engine(build_model(a), a.max_seqs, a.max_len, a.prefill_tokens, chunk=a.chunk)
     threading.Thread(target=engine.run, daemon=True).start()
     app = web.Application(client_max_size=64 * 2 ** 20)
-    app.add_routes([web.post('/v1/completions', completions), web.get('/v1/models', models), web.get('/health', health)])
-    print('SERVER_READY port %d max_seqs %d max_len %d fake %s' % (a.port, a.max_seqs, a.max_len, a.fake), flush=True)
+    app.add_routes([web.post('/v1/completions', completions), web.get('/v1/models', models), web.get('/health', health),
+                    web.get('/stats', stats)])
+    print('SERVER_READY port %d max_seqs %d max_len %d chunk %d fake %s' % (a.port, a.max_seqs, a.max_len, a.chunk, a.fake), flush=True)
     web.run_app(app, host=a.host, port=a.port, print=None, access_log=None)
 
 

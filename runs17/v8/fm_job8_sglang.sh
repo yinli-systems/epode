@@ -4,6 +4,7 @@
 # then the serving matrix of fm_serve_bench.sh with the model's own tokenizer. usage: fm_job8_sglang.sh <HF model id> <tag>
 M=$1; TAG=$2; O=/opt/t18/fm/serve; mkdir -p $O; P=/opt/t18/fm/port5
 export HF_HOME=/opt/hf17 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+export PATH=/opt/sglang-venv/bin:$PATH        # ninja for SGLang's JIT kernels during graph capture
 export SGLANG_ENABLE_JIT_DEEPGEMM=0      # DeepGEMM JIT needs NVCC >= 12.9 (pod: 12.8) and targets sm90/sm100; Triton kernels instead
 say() { echo "$(date -u +%T) FM8 $*"; }
 setsid /opt/sglang-venv/bin/python -m sglang.launch_server --model-path $M --served-model-name $TAG --dtype bfloat16 \
