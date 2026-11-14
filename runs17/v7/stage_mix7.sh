@@ -8,12 +8,13 @@
 W=$1; ST=$2; MD5=$3; R=/opt/keyframe-v12-20261106; cd $R || exit 1; T=/opt/data17/reels65; D=/opt/data26/out
 [ -n "$MD5" ] && [ "$(md5sum mix7b65_v7.env 2>/dev/null | cut -c1-32)" = "$MD5" ] || { echo "REFUSED: mix7b65_v7.env missing or md5 differs"; exit 1; }
 for p in $D/*_v7; do
-  d=$(basename $p); ls $p/*.u16 > /dev/null 2>&1 || { echo "MISSING files in $p"; exit 1; }
+  d=$(basename $p); case $d in _*) continue;; esac                    # _samples_v7 etc.: audit samples, not a domain
+  ls $p/*.u16 > /dev/null 2>&1 || { echo "MISSING files in $p"; exit 1; }
   [ -e $T/$d ] && [ "$(readlink $T/$d)" != "$p" ] && { echo "REFUSED: $T/$d exists and points elsewhere"; exit 1; }
   ln -sfn $p $T/$d
 done
 for p in /opt/data27/out/w$W/*; do                                   # new sets (build27.py), this worker's half
-  [ -d $p ] || continue; d=$(basename $p); ls $p/*.u16 > /dev/null 2>&1 || { echo "MISSING files in $p"; exit 1; }
+  [ -d $p ] || continue; d=$(basename $p); case $d in _*) continue;; esac; ls $p/*.u16 > /dev/null 2>&1 || { echo "MISSING files in $p"; exit 1; }
   [ -e $T/$d ] && [ "$(readlink $T/$d)" != "$p" ] && { echo "REFUSED: $T/$d exists and points elsewhere"; exit 1; }
   ln -sfn $p $T/$d
 done
