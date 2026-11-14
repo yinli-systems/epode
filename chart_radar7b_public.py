@@ -11,10 +11,13 @@ P = {'Llama 2 7B': {'arc_challenge': 48.5, 'arc_easy': 69.5, 'boolq': 80.2, 'hel
 
 T8 = [('hellaswag', 'HellaSwag'), ('arc_challenge', 'ARC-Challenge'), ('arc_easy', 'ARC-Easy'), ('piqa', 'PIQA'),
       ('winogrande', 'WinoGrande'), ('boolq', 'BoolQ'), ('openbookqa', 'OpenBookQA'), ('sciq', 'SciQ')]
-OURS = dict(hellaswag=62.37, arc_challenge=52.22, arc_easy=75.04, piqa=75.03, winogrande=66.85, boolq=72.02, openbookqa=53.2, sciq=97.1)
-# ARC / OBQA rescored with OLMo's unconditional normalization (unc_score.py --bos 0, control: lm-eval acc / acc_norm reproduced within 0.3)   # v_eq3, eval pod 2026-11-14 17:44
+# Our numbers come from reports/data/radar7b_ours.json (which weight average, recipe, tokens, every value and the
+# lm-eval -> OLMo-protocol changes). ARC / OBQA: OLMo unconditional normalization (unc_score.py --bos 0 --batch 1);
+# HellaSwag / PIQA: per-token normalization; control for both = lm-eval acc / acc_norm reproduced within 0.3.
+J = json.load(open('reports/data/radar7b_ours.json'))
+OURS = {k: J['values'][k] for k in ('hellaswag', 'arc_challenge', 'arc_easy', 'piqa', 'winogrande', 'boolq', 'openbookqa', 'sciq')}
 # series: name, values, sub-label (active / total, training tokens), color (Okabe-Ito, colour-blind safe), ours?
-S = [('Epode Saga 7B（我们）', OURS, '激活 1.39B / 总 6.93B · 约 590 亿 token（权重平均：soup6 + 27,000 + 28,000 步）', '#0072B2', True),
+S = [('Epode Saga 7B（我们）', OURS, f"激活 1.39B / 总 6.93B · 约 {J['tokens_b']} 亿 token（{J['label']}）", '#0072B2', True),
      ('Llama 2 7B', P['Llama 2 7B'], 'dense 7B · 2 万亿 token', '#E69F00', False),
      ('OLMo 7B (2024-04)', P['OLMo 7B (2024-04)'], 'dense 7B · 2.05 万亿 token', '#009E73', False),
      ('Falcon-7B', P['Falcon-7B'], 'dense 7B · 1.5 万亿 token', '#CC79A7', False),
@@ -27,17 +30,17 @@ REST = ['OLMo 7B (2024-02)', 'RPJ-INCITE-7B', 'Pythia 6.9B']   # table only (kee
 GSM = {'Llama 2 7B': 12.0, 'OLMo 7B (2024-04)': 29.0, 'Falcon-7B': 4.0, 'OLMo 7B (2024-07)': 35.0, 'MPT-7B': 4.5, 'LLaMA 7B': 10.0,
        'OLMo 7B (2024-02)': 8.5, 'RPJ-INCITE-7B': None, 'Pythia 6.9B': None}
 for n, g in GSM.items(): P[n]['gsm8k'] = g
-OURS['gsm8k'] = 58.23                       # v_eq3, gsm8k_cot 8-shot strict match
+OURS['gsm8k'] = J['values']['gsm8k']        # gsm8k_cot 8-shot strict match
 # MMLU 5-shot: OLMo-7B-0724 card ("MMLU (5 shot MC)"); ours lm-eval mmlu 5-shot
 MM = {'Llama 2 7B': 45.0, 'OLMo 7B (2024-04)': 52.0, 'Falcon-7B': 24.0, 'OLMo 7B (2024-07)': 53.4, 'MPT-7B': 30.8, 'LLaMA 7B': 31.5,
       'OLMo 7B (2024-02)': 28.3, 'RPJ-INCITE-7B': None, 'Pythia 6.9B': None}
 for n, g in MM.items(): P[n]['mmlu'] = g
-OURS['mmlu'] = 51.29
+OURS['mmlu'] = J['values']['mmlu']
 # TruthfulQA MC2: OLMo-7B-0724 card (setting not documented); ours lm-eval truthfulqa_mc2 0-shot (6-QA preamble)
 TQ = {'Llama 2 7B': 38.5, 'OLMo 7B (2024-04)': 35.8, 'Falcon-7B': 34.0, 'OLMo 7B (2024-07)': 36.5, 'MPT-7B': 33.0, 'LLaMA 7B': 33.9,
       'OLMo 7B (2024-02)': 36.0, 'RPJ-INCITE-7B': None, 'Pythia 6.9B': None}
 for n, g in TQ.items(): P[n]['tqa'] = g
-OURS['tqa'] = 40.05
+OURS['tqa'] = J['values']['tqa']
 T8 = T8 + [('gsm8k', 'GSM8K'), ('mmlu', 'MMLU'), ('tqa', 'TruthfulQA')]
 avg = lambda v: sum(v[k] for k, _ in T8[:8]) / 8   # avg8 = the eight zero-shot tasks, without GSM8K / MMLU
 avg10 = lambda v: None if any(v.get(k) is None for k, _ in T8) else sum(v[k] for k, _ in T8) / len(T8)
@@ -95,10 +98,10 @@ thead th{{color:var(--muted);font-weight:600;font-size:12px}} tbody th{{text-ali
 .val{{font-size:12px;font-weight:700;fill:#0072B2;paint-order:stroke;stroke:var(--bg);stroke-width:3px}} .tbl{{overflow-x:auto}} .note{{color:var(--muted);font-size:12px;line-height:1.6;margin-top:14px}}
 </style></head><body><main>
 <h1>7B 基础模型：8 项零样本常识 / 知识题 + GSM8K + MMLU + TruthfulQA（公开数字）</h1>
-<p class="lede">准确率（%），8 项都是 0-shot。对手的数字来自 OLMo 论文（arXiv 2402.00838 v4 表 3）和 OLMo-7B-0724 模型卡，用的是同一套测法；我们的是自己的评测。我们只训练了约 590 亿 token，对手是 1–2.75 万亿。另加三根轴：GSM8K（数学应用题）、MMLU（5-shot 知识题）、TruthfulQA MC2（是否复述常见错误说法）。圆心 = 0，外圈 = 100；鼠标停在点上看数值。</p>
+<p class="lede">准确率（%），8 项都是 0-shot。对手的数字来自 OLMo 论文（arXiv 2402.00838 v4 表 3）和 OLMo-7B-0724 模型卡，用的是同一套测法；我们的是自己的评测。我们只训练了约 {J['tokens_b']} 亿 token，对手是 1–2.75 万亿。另加三根轴：GSM8K（数学应用题）、MMLU（5-shot 知识题）、TruthfulQA MC2（是否复述常见错误说法）。圆心 = 0，外圈 = 100；鼠标停在点上看数值。</p>
 <div class="wrap"><div class="chart">{"".join(svg)}</div><ul>{legend}</ul></div>
 <div class="tbl"><table><thead><tr><th style="text-align:left">模型</th>{"".join(f"<th>{lab}</th>" for _, lab in T8)}<th>avg8</th><th>11 项平均</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="note">测法：ARC 和 OpenBookQA 我们也按 OLMo 的“无条件归一化”重算（log P(选项|题目) − log P(选项|“Answer:”)，同一份代码先复现了 lm-eval 的 acc / acc_norm，误差 ≤ 0.3）：OBQA 41.6 → 53.2，ARC-C 49.9 → 52.2，ARC-E 79.1 → 75.0。HellaSwag 和 PIQA 按 OLMo 的 token 数归一化重算（对照：lm-eval acc / acc_norm 复现，误差 ≤ 0.33）：HellaSwag 63.8 → 62.4，PIQA 76.2 → 75.0；WinoGrande、BoolQ、SciQ 两边算法相同。8 项零样本题现在全部与对手同一测法。表里另外 3 个模型（OLMo 7B 2024-02、RPJ-INCITE-7B、Pythia 6.9B）只在表里列出，没画线，免得图太乱。GSM8K 的设置不完全一样：我们和 Llama / Llama 2 / OLMo 是 8-shot CoT，Falcon / MPT 是 5-shot；RPJ-INCITE 和 Pythia 没有公开数字（—）。MMLU 是 5-shot，对手数字来自 OLMo-7B-0724 模型卡。avg8 只算 8 项零样本题；11 项平均再加上 GSM8K、MMLU 和 TruthfulQA。TruthfulQA：对手来自 OLMo-7B-0724 模型卡（测法未注明；我们用同一流程重测 Llama-2-7B 得 38.7，与模型卡的 38.5 一致）；我们是 lm-eval truthfulqa_mc2，0-shot。粗体 = 该项最高。</p>
+<p class="note">测法：ARC 和 OpenBookQA 我们也按 OLMo 的“无条件归一化”重算（log P(选项|题目) − log P(选项|“Answer:”)，同一份代码先复现了 lm-eval 的 acc / acc_norm，误差 ≤ 0.3）：{J['change']['arc_obqa']}。HellaSwag 和 PIQA 按 OLMo 的 token 数归一化重算（对照：lm-eval acc / acc_norm 复现，误差 ≤ 0.33）：{J['change']['hs_piqa']}；WinoGrande、BoolQ、SciQ 两边算法相同。8 项零样本题现在全部与对手同一测法。表里另外 3 个模型（OLMo 7B 2024-02、RPJ-INCITE-7B、Pythia 6.9B）只在表里列出，没画线，免得图太乱。GSM8K 的设置不完全一样：我们和 Llama / Llama 2 / OLMo 是 8-shot CoT，Falcon / MPT 是 5-shot；RPJ-INCITE 和 Pythia 没有公开数字（—）。MMLU 是 5-shot，对手数字来自 OLMo-7B-0724 模型卡。avg8 只算 8 项零样本题；11 项平均再加上 GSM8K、MMLU 和 TruthfulQA。TruthfulQA：对手来自 OLMo-7B-0724 模型卡（测法未注明；我们用同一流程重测 Llama-2-7B 得 38.7，与模型卡的 38.5 一致）；我们是 lm-eval truthfulqa_mc2，0-shot。粗体 = 该项最高。</p>
 </main></body></html>'''
 open('reports/charts/radar7b_public.html', 'w').write(html)
 print('wrote reports/charts/radar7b_public.html', {n: round(avg(v), 2) for n, v, *_ in S})
