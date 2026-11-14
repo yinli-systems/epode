@@ -7,17 +7,18 @@
 TAG=$1; PORT=$2; MODEL=$3; TOK=$4; O=/opt/t18/fm/serve/$TAG; mkdir -p $O
 V=/opt/vllm-venv/bin/vllm
 export HF_HOME=/opt/hf17 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
-run() { name=$1; shift
-  [ -n "$SUBSET" ] && ! echo " $SUBSET " | grep -q " $name " && return      # SUBSET="c1 c64 ..." runs only those
+run() { for rep in $(seq 1 ${REPEAT:-1}); do run1 $1$([ ${REPEAT:-1} -gt 1 ] && echo _r$rep) "${@:2}"; done; }
+run1() { name=$1; shift
+  [ -n "$SUBSET" ] && ! echo " $SUBSET " | grep -q " ${name%_r*} " && return      # SUBSET="c1 c64 ..." runs only those
   curl -sf "127.0.0.1:$PORT/stats?reset=1" > /dev/null 2>&1                 # our server: server-side queue / TTFT stats
   timeout 900 $V bench serve --backend openai --base-url http://127.0.0.1:$PORT --endpoint /v1/completions --model $MODEL \
     --tokenizer $TOK --dataset-name random --random-range-ratio 0 --ignore-eos --temperature 0 --seed 0 --num-warmups 2 \
     --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,95,99 --save-result --result-dir $O --result-filename $name.json \
-    --label $TAG "$@" > $O/$name.log 2>&1
+    --label $TAG $([ -n "$GOODPUT" ] && echo --goodput $GOODPUT) "$@" > $O/$name.log 2>&1
   echo "$(date -u +%T) SERVE $TAG $name rc=$? $(python3 -c "
 import json, sys
 d = json.load(open(sys.argv[1]))
-print(json.dumps({k: round(d[k], 2) for k in ('completed', 'request_throughput', 'output_throughput', 'median_ttft_ms', 'p95_ttft_ms', 'p99_ttft_ms', 'median_tpot_ms', 'p95_tpot_ms', 'p99_tpot_ms', 'median_itl_ms', 'p95_itl_ms', 'p99_itl_ms', 'median_e2el_ms', 'p95_e2el_ms', 'p99_e2el_ms') if k in d}))" $O/$name.json 2>&1 | tail -1) $(curl -sf "127.0.0.1:$PORT/stats?reset=1" | tee $O/$name.stats.json 2>/dev/null)"
+print(json.dumps({k: round(d[k], 2) for k in ('completed', 'failed', 'request_goodput', 'request_throughput', 'output_throughput', 'median_ttft_ms', 'p95_ttft_ms', 'p99_ttft_ms', 'median_tpot_ms', 'p95_tpot_ms', 'p99_tpot_ms', 'median_itl_ms', 'p95_itl_ms', 'p99_itl_ms', 'median_e2el_ms', 'p95_e2el_ms', 'p99_e2el_ms') if k in d}))" $O/$name.json 2>&1 | tail -1) $(curl -sf "127.0.0.1:$PORT/stats?reset=1" | tee $O/$name.stats.json 2>/dev/null)"
 }
 S="--random-input-len 512 --random-output-len 128"
 run c1  $S --num-prompts 16  --max-concurrency 1  --request-rate inf
