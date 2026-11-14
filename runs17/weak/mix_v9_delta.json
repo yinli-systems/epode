@@ -1,0 +1,168 @@
+{
+ "_note": "Draft for the mix after approval (report weakness_saga7b_27000.md sections 8 and 11). Shares are fractions of each worker's tokens; the mix script must renormalize and recompute passes with the shared-domain rule (runs17/v8/shared_v7.json). New domains are per-worker halves (not shared). Data: eval pod /opt/t18/weak/stage30/w{0,1}/<domain> with MD5SUMS and manifest30.json.",
+ "budget_tokens_per_worker": {
+  "stable_30000_57200": 28521267200,
+  "decay_57200_71500": 14994636800
+ },
+ "new_domains": {
+  "life29": {
+   "stable": 0.025,
+   "decay": 0.04,
+   "replaces": [],
+   "tokens_per_worker": 1021175000.0,
+   "passes_total": 1.29
+  },
+  "law29": {
+   "stable": 0.002,
+   "decay": 0.005,
+   "replaces": [],
+   "tokens_per_worker": 47580000.0,
+   "passes_total": 2.77
+  },
+  "aqua30": {
+   "stable": 5e-05,
+   "decay": 0.0001,
+   "replaces": [
+    "b17_aqua_c",
+    "b17_aqua_c2",
+    "b17_aqua_c3",
+    "b17_aqua_p1",
+    "b17_aqua_p2"
+   ],
+   "tokens_per_worker": 1495000.0,
+   "passes_total": 1.96
+  },
+  "med30": {
+   "stable": 0.0002,
+   "decay": 0.0006,
+   "replaces": [
+    "b17_medmcqa_c_v7",
+    "b17_medmcqa_c2_v7",
+    "b17_medmcqa_c3_v7",
+    "b17_medmcqa_p1_v7",
+    "b17_medmcqa_p2_v7"
+   ],
+   "tokens_per_worker": 8405000.0,
+   "passes_total": 1.75
+  },
+  "long30": {
+   "stable": 0.0002,
+   "decay": 0.0005,
+   "replaces": [
+    "msol16o_gsm"
+   ],
+   "tokens_per_worker": 4545000.0,
+   "passes_total": 2.9
+  },
+  "rev30": {
+   "stable": 0.0003,
+   "decay": 0.001,
+   "replaces": [],
+   "tokens_per_worker": 7160000.0,
+   "passes_total": 3.29
+  },
+  "dis30": {
+   "stable": 8e-05,
+   "decay": 0.0002,
+   "replaces": [],
+   "tokens_per_worker": 1490000.0,
+   "passes_total": 3.54
+  },
+  "moral30": {
+   "stable": 4e-05,
+   "decay": 0.0001,
+   "replaces": [],
+   "tokens_per_worker": 845000.0,
+   "passes_total": 3.12
+  },
+  "yn30": {
+   "stable": 2e-05,
+   "decay": 5e-05,
+   "replaces": [],
+   "tokens_per_worker": 405000.0,
+   "passes_total": 3.26
+  },
+  "var30": {
+   "stable": 2.5e-06,
+   "decay": 6e-06,
+   "replaces": [],
+   "tokens_per_worker": 42000.0,
+   "passes_total": 3.84
+  }
+ },
+ "changed_existing": {
+  "stable": {
+   "fwedu13_v7": [
+    0.094459,
+    0.075
+   ],
+   "fwedu4_27": [
+    0.045575,
+    0.04
+   ],
+   "fwedu4b_28": [
+    0.045575,
+    0.04
+   ],
+   "b17_aqua_*": [
+    "as v8",
+    0.0
+   ],
+   "b17_medmcqa_*_v7": [
+    "as v8",
+    0.0
+   ]
+  },
+  "decay": {
+   "dclm16f_v7": [
+    0.042598,
+    0.085196
+   ],
+   "gen_reason_v8": [
+    0.042598,
+    0.02
+   ],
+   "flan_v7": [
+    0.021299,
+    0.011
+   ],
+   "tulu_sft_v7": [
+    0.021299,
+    0.011
+   ],
+   "crane_math_v7": [
+    0.074551,
+    0.06
+   ],
+   "crane_code": [
+    0.063907,
+    0.054
+   ],
+   "swallow_code_v8": [
+    0.053252,
+    0.048
+   ],
+   "fc_mmlu_cf": [
+    0.021299,
+    0.015
+   ],
+   "synth_qa_v7": [
+    0.031953,
+    0.025
+   ],
+   "wiki_rcqa_v7": [
+    0.031953,
+    0.025
+   ],
+   "msol16o_gsm": [
+    0.001463,
+    0.0
+   ],
+   "code27_kod": [
+    0.0,
+    0.003
+   ]
+  }
+ },
+ "trainer_side_filters": "runs17/weak/trainer_filters30.py (loop20 on gen_reason / crane_math / flan / tulu / synth_qa; hardcode on code domains); dry-run \"scan\" first"
+}
