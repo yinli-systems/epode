@@ -10,11 +10,16 @@
   rev29    MetaMathQA GSM_FOBAR + GSM_SV (backward questions: a number of a GSM8K train problem is replaced by x, the
            original answer is given, solve for x).  Kept only when the final answer equals the number that was masked
            in original_question (the masked number is read from the word diff); GSM8K layout, "#### x".
+  long29   OpenMathInstruct-2 GSM-style rows (augmented_gsm8k / gsm8k), files 0-7: one solution per problem whose \\boxed
+           answer equals expected_answer, with >= 5 written computations "a op b = c" that ALL re-compute correctly
+           (GSM-Symbolic P2 errors at 768 tokens: plan 60%, arithmetic 24%); no self-correcting text ("Wait", "however
+           the problem actually stated", "does not equal"); 600-3,000 chars; GSM8K layout "#### x".
+           Extra decon: >= 2 shared 13-grams with any GSM-Symbolic (main / P1 / P2) or GSM-Plus question.
   dis29    GSM8K train with one irrelevant sentence from another train problem inserted (a sentence about a different
            named person, with a number, not a question); the original solution stays correct.  Two variants per problem.
 Every document passes data19 Decon (decon65 + decon18) and strict29.  Halves for worker 0 / 1 by text-hash parity.
 usage: KF19_ROOT=/opt/t18/weak/fmt29 fmt29.py ctl|yn|moral|rev|dis|all"""
-import os, sys, json, re, hashlib, random, difflib, collections
+import os, sys, json, re, hashlib, random, difflib, collections, glob
 os.environ.setdefault('TOKENIZERS_PARALLELISM', 'false'); os.environ.setdefault('HF_HUB_DISABLE_PROGRESS_BARS', '1')
 sys.path.insert(0, '/opt/keyframe-v12-20261106'); sys.path.insert(0, '/opt/t18/weak')
 import numpy as np, pandas as pd
@@ -23,7 +28,12 @@ from strict29 import Strict
 from huggingface_hub import hf_hub_download
 HF = '/opt/t18/weak/hf'
 def get(repo, f):
-    d = f"{HF}/{repo.replace('/', '__')}"; p = hf_hub_download(repo, f, repo_type='dataset', local_dir=d)
+    import time
+    d = f"{HF}/{repo.replace('/', '__')}"
+    for k in range(20):                                       # HF 429 / HEAD failures while other downloads run: wait
+        try: p = hf_hub_download(repo, f, repo_type='dataset', local_dir=d); break
+        except Exception as e: print('RETRY', f, repr(e)[:100], flush=True); time.sleep(min(120, 20 * (k + 1)))
+    else: raise SystemExit(f'download failed {f}')
     if os.path.getsize(p) == 0:                               # one empty download seen on 2026-11-14: fetch again
         os.remove(p); p = hf_hub_download(repo, f, repo_type='dataset', local_dir=d, force_download=True)
     assert os.path.getsize(p) > 0, p
@@ -186,6 +196,92 @@ def dis(dec, rng):
         k = rng.choice((1, 2)); route(W, '\n\n'.join(items[i:i + k])); i += k
     close('dis29', W, dict(c))
 
+def _val(e):
+    e = re.sub(r'(?<=\d)\s*x\s*(?=[\d(])', '*', e.strip())
+    if not e or re.search(r'[a-z]', e) or not re.search(r'\d', e): return None
+    try:
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore'); return float(eval(e, {'__builtins__': {}}))
+    except Exception: return None
+def arith(sol):
+    """(number of written computations, number that do not re-compute).  Each side of every '=' is evaluated as a whole
+    expression, so chains like '60 + 60 + 100 + 48 = 120 + 100 + 48 = 268' are checked step by step."""
+    tot = bad = 0
+    for line in re.split(r'[\n]|(?<=[a-z])\.\s', sol):
+        line = line.replace('×', '*').replace('÷', '/').replace('$', '').replace(',', '').replace('\\times', '*').replace('\\cdot', '*')
+        parts = line.split('=')
+        for j in range(len(parts) - 1):
+            lhs = re.findall(r'[\d.()+\-*/ x]+$', parts[j]); rhs = re.match(r'\s*([\d.()+\-*/ x]+)', parts[j + 1])
+            if not (lhs and rhs) or not re.search(r'\d\s*[-+*/x]\s*\(?\d', lhs[0]): continue
+            r = rhs.group(1).rstrip(' .x')
+            v, w = _val(lhs[0]), _val(r)
+            if v is None or w is None: continue
+            tot += 1
+            if abs(v - w) > 0.011 * max(1, abs(w)) and abs(round(v) - w) > 0.5: bad += 1
+    return tot, bad
+SELFCORR = re.compile(r"(?i)\b(wait\b|however,? the problem|actually stated|let me re|let's re-?(check|evaluate|read)|i made a mistake|"
+                      r"mistake in (my|the) (calculation|reasoning)|re-?evaluate|does not (equal|match)|doesn't (equal|match)|"
+                      r"that's not (right|correct)|this is incorrect)")
+class HeldIdx:
+    """>= 2 shared 13-grams with any GSM-Symbolic / GSM-Plus question (soup6 768-token sample files hold the docs)."""
+    def __init__(self):
+        qs = []
+        for f in glob.glob('/opt/t18/heldmath/ours_soup6_768/*.samples.jsonl'):
+            if 'gsm8k_768' in f: continue
+            for l in open(f):
+                d = json.loads(l); doc = d['doc'] if isinstance(d['doc'], dict) else json.loads(d['doc'])
+                for k in ('question', 'seed_question', 'original_question'):
+                    if doc.get(k): qs.append(doc[k])
+        qs = sorted(set(qs))
+        per = [np.unique(D.ngram_hashes(np.asarray(e.ids, dtype=np.uint64))) for e in D.tok().encode_batch(qs, add_special_tokens=False)]
+        full = np.concatenate(per); own = np.repeat(np.arange(len(per), dtype=np.int32), [len(x) for x in per])
+        o = np.argsort(full, kind='stable'); full, own = full[o], own[o]
+        u, first, cnt = np.unique(full, return_index=True, return_counts=True)
+        self.idx, self.own, self.n = u[cnt <= 20], own[first][cnt <= 20], len(qs)
+        self.qs = qs
+    def hits(self, encs):
+        hit = np.zeros(len(encs), dtype=bool); hs = [np.unique(D.ngram_hashes(x)) for x in encs]
+        if not sum(len(h) for h in hs): return hit
+        allh = np.concatenate(hs); owner = np.repeat(np.arange(len(encs)), [len(h) for h in hs])
+        pos = np.minimum(np.searchsorted(self.idx, allh), len(self.idx) - 1); bad = self.idx[pos] == allh
+        if bad.any():
+            key, cnt = np.unique(owner[bad].astype(np.int64) * (1 << 32) + self.own[pos[bad]].astype(np.int64), return_counts=True)
+            hit[np.unique((key >> 32)[cnt >= 2])] = True
+        return hit
+def numeq(a, b):
+    try: return abs(float(str(a).replace(',', '')) - float(str(b).replace(',', ''))) < 1e-6
+    except ValueError: return str(a).strip() == str(b).strip()
+def long(dec, rng):
+    import pyarrow.parquet as pq
+    held = HeldIdx(); c = collections.Counter(held_questions=held.n)
+    encs = [np.asarray(e.ids, dtype=np.uint32) for e in D.tok().encode_batch(held.qs[:300], add_special_tokens=False)]
+    c['ctl_held_hit_pct'] = round(100 * float(held.hits(encs).mean()), 1)
+    class Both2:
+        def hits(self, e): return dec.hits(e) | held.hits(e)
+    W = writers('long29', Both2()); seen = set(); items = []
+    for i in range(8):
+        f = get('nvidia/OpenMathInstruct-2', f'data/train-{i:05d}-of-00032.parquet')
+        for b in pq.ParquetFile(f).iter_batches(batch_size=100000, columns=['problem', 'generated_solution', 'expected_answer', 'problem_source']):
+            for r in b.to_pylist():
+                if r['problem_source'] not in ('augmented_gsm8k', 'gsm8k'): continue
+                c['rows'] += 1; k = norm(r['problem'])
+                if k in seen: c['dup_problem'] += 1; continue
+                sol = r['generated_solution']; bx = re.findall(r'\\boxed\{([^{}]*)\}', sol)
+                if not bx or not numeq(bx[-1], r['expected_answer']): c['answer_mismatch'] += 1; continue
+                if not 600 <= len(sol) + len(r['problem']) <= 3000: c['length'] += 1; continue
+                if SELFCORR.search(sol): c['self_correction'] += 1; continue
+                tot, bad = arith(sol)
+                if bad: c['arith_error'] += 1; continue
+                if tot < 5: c['few_steps'] += 1; continue
+                seen.add(k); ans = r['expected_answer'].strip()
+                body = re.sub(r'\\boxed\{([^{}]*)\}', r'\1', sol).strip()
+                items.append(f"Question: {r['problem'].strip()}\nAnswer: {body}\n#### {ans}"); c['kept'] += 1
+        print('LONG file', i, json.dumps(c), flush=True)
+    rng.shuffle(items)
+    for t in items: route(W, t)
+    close('long29', W, dict(c))
+
 def ctl(dec):
     """positive controls: GSM8K test, MMLU moral_scenarios test, BoolQ validation through the same decon."""
     g = pd.read_parquet(get('openai/gsm8k', 'main/test-00000-of-00001.parquet')).to_dict('records')[:300]
@@ -203,6 +299,6 @@ def ctl(dec):
 if __name__ == '__main__':
     dec = Both(); what = sys.argv[1]
     if what in ('ctl', 'all'): ctl(dec)
-    for nm, fn in (('yn', yn), ('moral', moral), ('rev', rev), ('dis', dis)):
+    for nm, fn in (('yn', yn), ('moral', moral), ('rev', rev), ('dis', dis), ('long', long)):
         if what in (nm, 'all'): fn(dec, random.Random(29))
     print('BUILD29_DONE', flush=True)
