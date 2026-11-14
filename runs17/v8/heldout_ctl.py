@@ -5,7 +5,7 @@ usage: heldout_ctl.py"""
 import collections, re, sys
 from lm_eval.tasks import TaskManager, get_task_dict
 tm = TaskManager(include_path='/opt/keyframe-v12-20261106/evals17/tasks')
-NAMES = ['gsm8k', 'gsm_symbolic_1k', 'gsm_symbolic_p1_1k', 'gsm_symbolic_p2_1k', 'gsm_plus_nct']
+NAMES = ['gsm8k', 'gsm8k_768', 'gsm_symbolic_1k', 'gsm_symbolic_p1_1k', 'gsm_symbolic_p2_1k', 'gsm_plus_nct']
 td = get_task_dict(NAMES, tm); ok_all = True
 STRICT = re.compile(r'#### (\-?[0-9\.\,]+)')
 for n in NAMES:
@@ -22,6 +22,7 @@ for n in NAMES:
         ctx = t.fewshot_context(docs[0], num_fewshot=t.config.num_fewshot); assert 'Question:' in ctx
     except Exception as e:
         print(f'CTL {n}: prompt build FAILED: {e!r}'[:300]); pos = -1
+    mg = (t.config.generation_kwargs or {}).get('max_gen_toks'); print(f'CTL {n}: max_gen_toks {mg}')
     ok = pos == len(docs) and neg == 0; ok_all &= ok
     extra = ''
     if 'perturbation_type' in docs[0]: extra = ' mix ' + str(dict(collections.Counter(d['perturbation_type'] for d in docs)))

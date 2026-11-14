@@ -23,6 +23,7 @@ metric_list:
       - "(?s).*#### "
       - "\\.$"
 generation_kwargs:
+  max_gen_toks: 768        # 2026-11-14: at lm-eval's default 256, 35% of P2 and 13.5% of P1 answers were cut before '####'
   until:
     - "Question:"
     - "</s>"

@@ -1,0 +1,13 @@
+# priority and depth (2026-11-14 14:20): same-class MoE and Llama-2-7B in full first; the older dense 7B models with
+# quarter-size MMLU-Pro / MMLU (Falcon's earlier partial run was stopped); column 2 = full | quarter
+allenai/OLMoE-1B-7B-0125 full
+ibm-research/moe-7b-1b-active-shared-experts full
+Qwen/Qwen3-1.7B-Base full
+ibm-granite/granite-3.1-3b-a800m-base full
+NousResearch/Llama-2-7b-hf full
+huggyllama/llama-7b quarter
+tiiuae/falcon-7b quarter
+anas-awadalla/mpt-7b quarter
+allenai/OLMo-7B-hf quarter
+togethercomputer/RedPajama-INCITE-7B-Base quarter
+EleutherAI/pythia-6.9b quarter
