@@ -8,6 +8,7 @@ R = '/opt/keyframe-v12-20261106'; sys.path.insert(0, R + '/hf17'); sys.path.inse
 ap = argparse.ArgumentParser(); ap.add_argument('--ckpt', required=True); ap.add_argument('--out', required=True)
 ap.add_argument('--tasks', default='openbookqa,arc_challenge,arc_easy'); ap.add_argument('--mem-frac', type=float, default=0.0)
 ap.add_argument('--batch', type=int, default=32)
+ap.add_argument('--bos', type=int, default=0, help='1 = prepend <|eot|>; 0 = like lm-eval with our tokenizer, which adds no BOS (found 2026-11-14)')
 a = ap.parse_args()
 import torch, torch.nn.functional as F
 if a.mem_frac: torch.cuda.set_per_process_memory_fraction(a.mem_frac)
@@ -21,7 +22,7 @@ model = build_direct(a.ckpt, R + '/kf7b65_cfg.json').eval()
 def split(ctx, cont):                       # lm-eval: trailing spaces of the context move to the continuation
     n = len(ctx) - len(ctx.rstrip()); ctx, cont = (ctx[:-n], ctx[-n:] + cont) if n else (ctx, cont)
     whole = tok.encode(ctx + cont, add_special_tokens=False); c = tok.encode(ctx, add_special_tokens=False)
-    return [BOS] + c, whole[len(c):]
+    return ([BOS] if a.bos else []) + c, whole[len(c):]
 cache = {}
 def lls(pairs):
     todo = [p for p in dict.fromkeys(pairs) if p not in cache]
