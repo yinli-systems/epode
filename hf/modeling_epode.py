@@ -238,9 +238,15 @@ FUSED_STEP = os.environ.get('EPODE_FUSED_STEP', '1') != '0' and triton is not No
 # default since 2026-11-14 (argmax agreement and ARC / PIQA / WinoGrande / OBQA item by item within noise,
 # reports/fused_moe_7b.md); EPODE_FUSED_PREFILL=0 restores the torch forward.
 FUSED_PREFILL = os.environ.get('EPODE_FUSED_PREFILL', '1') != '0' and triton is not None
+# with FUSED_PREFILL: routed experts above MOE_DENSE_MAX tokens as Triton grouped GEMMs (_moe_grouped_triton) instead of
+# torch._grouped_mm (one CUTLASS GEMM per expert on sm_120, separate gather and SwiGLU); EPODE_MOE_TGROUPED=0 keeps _grouped_mm
+MOE_TGROUPED = os.environ.get('EPODE_MOE_TGROUPED', '1') != '0'
 # with FUSED_PREFILL: causal / sliding-window / padding attention as one Triton flash kernel that reads only the key blocks
 # inside each query block's band (masked SDPA computes all T x T scores), gate fused; EPODE_FUSED_ATTN=0 keeps SDPA
 FUSED_ATTN = os.environ.get('EPODE_FUSED_ATTN', '1') != '0'
+# decoder: the shared expert on a second stream inside the CUDA graph, overlapping routing and the routed experts
+# (same kernels, same results); EPODE_DECODE_STREAMS=0 keeps one stream
+DECODE_STREAMS = os.environ.get('EPODE_DECODE_STREAMS', '1') != '0'
 FUSED_MAX_B = 256                                    # decoder batches up to this size (align sorts <= 1024 pairs in one program)
 _EPS = torch.finfo(torch.float32).eps
 _INTERP = os.environ.get('TRITON_INTERPRET') == '1'   # CPU interpreter (check_fused_cpu.py): fp32 dots
@@ -717,10 +723,52 @@ def _moe_routed(m, h32, h16):
     _k_align[(1,)](idx, srt, bexp, nb, scr, P, E=E, EP=EP, PB=PB, BM=BM, MAXB=MAXB, MAXBP=_np2(MAXB), FB=256, num_warps=4)
     x = h16 if h16 is not None else h32
     act = torch.empty(P, FF, device=dev, dtype=torch.bfloat16)
-    _k_moe_up[(MAXB * (FF // 64),)](x, m.w13, srt, bexp, nb, act, P, x.stride(0), D=D, F=FF, K=K, BM=BM, BN=64, BK=64,
-                                    X32=h16 is None, num_warps=4, num_stages=4)
+    bnu = 32 if MAXB * (FF // 64) < 256 else 64       # few expert blocks (batch 1-8): narrower tiles, more CTAs in flight
+    _k_moe_up[(MAXB * (FF // bnu),)](x, m.w13, srt, bexp, nb, act, P, x.stride(0), D=D, F=FF, K=K, BM=BM, BN=bnu, BK=64,
+                                     X32=h16 is None, num_warps=4, num_stages=4)
     out = torch.empty(P, D, device=dev, dtype=torch.bfloat16)
-    _k_moe_down[(MAXB * (D // 64),)](act, m.w2, srt, bexp, nb, out, P, D=D, F=FF, BM=BM, BN=64, BK=64, num_warps=4, num_stages=4)
+    bnd = 32 if MAXB * (D // 64) < 256 else 64
+    _k_moe_down[(MAXB * (D // bnd),)](act, m.w2, srt, bexp, nb, out, P, D=D, F=FF, BM=BM, BN=bnd, BK=64, num_warps=4, num_stages=4)
+    return out, wt
+
+
+# expert tiles for the Triton grouped path (prefill): BM rows of one expert, BN output columns, BK depth
+# tiles from the sweep on the RTX PRO 6000 (tools/fastmoe/bench_grouped.py, 2026-11-14): 4.48 ms per MoE layer at 16,384
+# tokens vs 5.76 ms for torch._grouped_mm; other GPUs may prefer other tiles (EPODE_TGROUPED_CFG='{"BM": 128, ...}')
+TGROUPED_CFG = dict(BM=64, BNU=128, BND=128, BK=32, WU=8, WD=8, SU=3, SD=3)
+TGROUPED_CFG.update(__import__('json').loads(os.environ.get('EPODE_TGROUPED_CFG', '{}')))   # tile sweeps: tools/fastmoe/bench_grouped.py
+
+
+def _moe_grouped_triton(m, h32, h16, cfg=None):
+    """Routed experts for many tokens (prefill) as two Triton grouped GEMMs over expert-sorted row blocks: rows are gathered
+    inside the GEMM, SwiGLU in its epilogue, outputs written per (token, choice) row. The block table is built with torch
+    ops on the GPU (no host sync). Returns (out (T*K, d) bf16, weights (T, K) fp32), like _moe_routed."""
+    g = dict(TGROUPED_CFG, **(cfg or {}))
+    c = m.c
+    T, D, FF, E, K = h32.size(0), c.d, c.exp_ff, c.n_exp, c.moe_top_k
+    dev, BM = h32.device, g['BM']
+    idx = torch.empty(T, K, device=dev, dtype=torch.int32)
+    wt = torch.empty(T, K, device=dev, dtype=torch.float32)
+    _k_route[(T,)](F.linear(h32, m.router), m.bias, idx, wt, E=E, EP=_np2(E + 1), K=K, num_warps=1)
+    flat = idx.reshape(-1).long()
+    P = flat.numel()
+    counts = torch.zeros(E, device=dev, dtype=torch.long).index_add_(0, flat, torch.ones_like(flat))
+    padded = (counts + BM - 1) // BM * BM
+    pend = torch.cumsum(padded, 0)
+    order = torch.argsort(flat, stable=True)
+    es = flat[order]
+    dest = (pend - padded)[es] + torch.arange(P, device=dev) - (torch.cumsum(counts, 0) - counts)[es]
+    MAXB = triton.cdiv(P, BM) + E
+    srt = torch.full((MAXB * BM,), P, device=dev, dtype=torch.int32)
+    srt[dest] = order.to(torch.int32)
+    nb = (pend[-1:] // BM).to(torch.int32)
+    bexp = torch.searchsorted(pend, torch.arange(MAXB, device=dev) * BM, right=True).to(torch.int32)
+    act = torch.empty(P, FF, device=dev, dtype=torch.bfloat16)
+    _k_moe_up[(MAXB * (FF // g['BNU']),)](h16, m.w13, srt, bexp, nb, act, P, h16.stride(0), D=D, F=FF, K=K, BM=BM, BN=g['BNU'],
+                                           BK=g['BK'], X32=False, num_warps=g['WU'], num_stages=g['SU'])
+    out = torch.empty(P, D, device=dev, dtype=torch.bfloat16)
+    _k_moe_down[(MAXB * (D // g['BND']),)](act, m.w2, srt, bexp, nb, out, P, D=D, F=FF, BM=BM, BN=g['BND'], BK=g['BK'],
+                                            num_warps=g['WD'], num_stages=g['SD'])
     return out, wt
 
 
@@ -758,6 +806,41 @@ class MoE(nn.Module):
         s.w2 = nn.Parameter(torch.empty(c.n_exp, c.d, c.exp_ff))
         s.shared = MLP(c.d, c.shared_ff)
         s.register_buffer('bias', torch.zeros(c.n_exp), persistent=True)
+
+    def fused_tail(s, h32, h16, xn, nw, h16n):
+        """FUSED_PREFILL block tail, in place: xn += routed experts + shared expert of the normed input (h32 fp32, h16 bf16),
+        then h16n = bf16(RMSNorm with weight nw of xn), the next layer's input (or the final norm)."""
+        c, T = s.c, h32.size(0)
+        inv = None
+        if MOE_FUSED and T <= MOE_DENSE_MAX:
+            out, wt = _moe_routed(s, h32, h16)
+        elif MOE_TGROUPED:
+            out, wt = _moe_grouped_triton(s, h32, h16)
+        else:
+            out, wt, inv = s._grouped_mm_sorted(h32, h16)
+        sh = _mlp_fused(s.shared, h16)
+        _k_combine[(T,)](out, wt, sh, xn, nw, xn, h16n, xn, inv if inv is not None else wt, _EPS, D=c.d, K=c.moe_top_k,
+                         RESID=True, HAS_INV=inv is not None)
+
+    def _grouped_mm_sorted(s, x, h16):
+        """torch routing + torch._grouped_mm experts with the Triton SwiGLU; returns (out in expert order, weights (T, K),
+        inv = row of pair t*K + j in out)."""
+        c = s.c
+        scores = torch.sigmoid(F.linear(x.float(), s.router.float()))
+        idx = torch.topk(scores + s.bias.float(), c.moe_top_k, dim=-1).indices
+        w = scores.gather(-1, idx); w = w / w.sum(-1, keepdim=True)
+        flat = idx.reshape(-1)
+        tok = torch.arange(x.size(0), device=x.device).repeat_interleave(c.moe_top_k)
+        order = torch.argsort(flat, stable=True)
+        xs = h16[tok[order]]
+        offs = torch.cumsum(torch.bincount(flat, minlength=c.n_exp), 0, dtype=torch.int32)
+        g13 = torch._grouped_mm(xs, s.w13.transpose(-2, -1), offs=offs)
+        f = g13.size(-1) // 2
+        act = torch.empty(g13.size(0), f, device=x.device, dtype=g13.dtype)
+        _k_silu_mul[(g13.size(0), triton.cdiv(f, 512))](g13, act, F=f, BF=512)
+        out = torch._grouped_mm(act, s.w2.transpose(-2, -1), offs=offs)
+        inv = torch.empty_like(order).scatter_(0, order, torch.arange(order.numel(), device=x.device))
+        return out, w.contiguous(), inv
 
     def forward(s, x, h16=None):
         """x: normed input (fp32, router input); h16: the same in bf16 when the caller has it (saves the casts)."""
@@ -829,6 +912,23 @@ class Block(nn.Module):
         a, v1 = s.attn(s.n1(x), pos, inv, mask, v1, cache)
         x = x + a
         return x + s.ffn(s.n2(x)), v1
+
+    def forward_handoff(s, xf, h16, nw, pos, inv, mask, v1, cache, shp):
+        """FUSED_PREFILL layer on the flat fp32 residual xf (N, d) with h16 = bf16(n1(xf)) from the previous layer: returns
+        (x, v1, h16 of the next layer's n1 / the final norm with weight nw). Residual adds and RMSNorms run inside _k_rms /
+        _k_combine, one pass each."""
+        N, D = xf.shape
+        a, v1 = s.attn(h16.view(shp), pos, inv, mask, v1, cache)
+        xn = torch.empty_like(xf)
+        h32 = torch.empty_like(xf) if s.is_moe else xn
+        hb = torch.empty_like(h16)
+        _k_rms[(N,)](xf, a.reshape(N, D), s.n2.weight, xn, h32, hb, _EPS, D=D, HAS_A=True, OUT32=s.is_moe, OUT16=True)
+        hn = torch.empty_like(h16)
+        if s.is_moe:
+            s.ffn.fused_tail(h32, hb, xn, nw, hn)
+        else:
+            _k_rms[(N,)](xn, _mlp_fused(s.ffn, hb), nw, xn, xn, hn, _EPS, D=D, HAS_A=True, OUT32=False, OUT16=True)
+        return xn, v1, hn
 
     def _forward_fused(s, x, pos, inv, mask, v1, cache):
         """forward() with each RMSNorm (and the residual add before n2) as one kernel; the FFN gets bf16 and fp32 inputs."""
@@ -908,9 +1008,19 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
         inv_g = _rope(c, c.rope_theta_global or c.rope_theta, input_ids.device)
         x = s.emb(input_ids).float() * (c.d ** .5)
         v1 = None
-        for b in s.blocks:
-            x, v1 = b(x, position_ids, inv_g if b.is_global else inv, mg if b.is_global else ml, v1, past_key_values if use_cache else None)
-        x = s.norm(x)
+        if FUSED_PREFILL and x.is_cuda:                   # residual + RMSNorm handed from layer to layer (one pass each)
+            xf = x.reshape(B * T, c.d)
+            h16 = torch.empty(B * T, c.d, device=x.device, dtype=s.head.weight.dtype)
+            _k_rms[(B * T,)](xf, xf, s.blocks[0].n1.weight, xf, xf, h16, _EPS, D=c.d, HAS_A=False, OUT32=False, OUT16=True)
+            for i, b in enumerate(s.blocks):
+                nw = s.blocks[i + 1].n1.weight if i + 1 < len(s.blocks) else s.norm.weight
+                xf, v1, h16 = b.forward_handoff(xf, h16, nw, position_ids, inv_g if b.is_global else inv,
+                                                mg if b.is_global else ml, v1, past_key_values if use_cache else None, (B, T, c.d))
+            x = h16.view(B, T, c.d)                       # bf16(final norm(x)): what lin() feeds the head
+        else:
+            for b in s.blocks:
+                x, v1 = b(x, position_ids, inv_g if b.is_global else inv, mg if b.is_global else ml, v1, past_key_values if use_cache else None)
+            x = s.norm(x)
         if logits_to_keep:
             x = x[:, -logits_to_keep:]
         z = lin(x, s.head.weight)
@@ -990,8 +1100,16 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
             nw = s.blocks[i + 1].n1.weight if i + 1 < nb_ else s.norm.weight
             if b.is_moe:
                 _k_rms[(B,)](x, o, b.n2.weight, x, h32, h16, _EPS, D=D, HAS_A=True, OUT32=True, OUT16=True)
-                out, wt = _moe_routed(b.ffn, h32, h16)
-                sh = _mlp_fused(b.ffn.shared, h16)
+                side = st.get('side')
+                if side is not None:                  # shared expert in parallel with routing + routed experts
+                    side.wait_stream(torch.cuda.current_stream())
+                    with torch.cuda.stream(side):
+                        sh = _mlp_fused(b.ffn.shared, h16)
+                    out, wt = _moe_routed(b.ffn, h32, h16)
+                    torch.cuda.current_stream().wait_stream(side)
+                else:
+                    out, wt = _moe_routed(b.ffn, h32, h16)
+                    sh = _mlp_fused(b.ffn.shared, h16)
                 _k_combine[(B,)](out, wt, sh, x, nw, x, h16, x, wt, _EPS, D=D, K=c.moe_top_k, RESID=True, HAS_INV=False)
             else:
                 _k_rms[(B,)](x, o, b.n2.weight, x, h32, h16, _EPS, D=D, HAS_A=True, OUT32=False, OUT16=True)
@@ -1022,6 +1140,7 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
         st['inv'] = _rope(c, c.rope_theta, dev)
         st['inv_g'] = _rope(c, c.rope_theta_global or c.rope_theta, dev)
         st['v1'] = torch.empty(B, c.n_kv, c.head_dim, device=dev, dtype=dt)
+        st['side'] = torch.cuda.Stream(device=dev) if (dev.type == 'cuda' and DECODE_STREAMS) else None
         # KV splits: about 256 slots each, and enough (sequence, KV head, split) programs to fill the GPU at small batch
         st['ns'] = max(1, min(triton.cdiv(L, 256) if triton is not None else 1, -(-256 // (B * c.n_kv)), 32))
         return st

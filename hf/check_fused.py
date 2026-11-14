@@ -10,7 +10,8 @@ questions with worked answers). Every comparison prints next-token argmax agreem
      rows past the 1024 window: fused step vs the current torch step vs the full forward of the same text
   D  greedy generate(), 32 left-padded prompts x 128 tokens: fused CUDA graph vs current CUDA graph, and wall time
   E  scoring forward 16 x 512 (grouped experts) with EPODE_FUSED_PREFILL (fused q/k norm + RoPE + value residual), with
-     SDPA + fused gate and with the band-limited flash kernel, vs current; unpadded / left-padded / right-padded rows;
+     SDPA + fused gate, with the band-limited flash kernel, and with Triton grouped experts, vs current; unpadded / left- /
+     right-padded rows;
      noise floor: current in 4-row vs 8-row calls
 Control: identical inputs through one path must agree exactly (printed as control_same_path).
 usage: check_fused.py <port dir> <ckpt.f16.pt> [mem-frac]"""
@@ -37,9 +38,9 @@ print('text tokens', len(ids), flush=True)
 dev = 'cuda'
 
 
-def mode(fused=False, dense_max=256, grouped=True, bmm=16384, step=False, prefill=False, attn=True):
+def mode(fused=False, dense_max=256, grouped=True, bmm=16384, step=False, prefill=False, attn=True, tg=True):
     ME.MOE_FUSED, ME.MOE_DENSE_MAX, ME.MOE_GROUPED, ME.MOE_BMM_MAX, ME.FUSED_STEP = fused, dense_max, grouped, bmm, step
-    ME.FUSED_PREFILL, ME.FUSED_ATTN = prefill, attn
+    ME.FUSED_PREFILL, ME.FUSED_ATTN, ME.MOE_TGROUPED = prefill, attn, tg
 
 
 CUR = dict()                                    # the current defaults: dense experts <= 256 tokens, grouped GEMM above
@@ -163,11 +164,12 @@ with torch.no_grad():
                 else: Xp[i, -p:] = 0; am[i, -p:] = 0
         keep = am.bool()
         out = {}
-        for name, m, step in (('cur', CUR, 8), ('cur4', CUR, 4), ('prep_sdpa', dict(prefill=True, attn=False), 8),
-                              ('prep_flash', dict(prefill=True), 8)):
+        for name, m, step in (('cur', CUR, 8), ('cur4', CUR, 4), ('prep_sdpa', dict(prefill=True, attn=False, tg=False), 8),
+                              ('prep_flash', dict(prefill=True, tg=False), 8), ('prep_flash_tg', dict(prefill=True), 8)):
             mode(**m)
             out[name] = torch.cat([model(Xp[i:i + step], attention_mask=am[i:i + step]).logits.float() for i in range(0, 16, step)])[keep]
         show(f'E_prefill_16x512_{tag}', prep_sdpa_vs_cur=Acc().add(out['prep_sdpa'], out['cur']),
-             prep_flash_vs_cur=Acc().add(out['prep_flash'], out['cur']), noise_cur_vs_cur4rows=Acc().add(out['cur4'], out['cur']))
+             prep_flash_vs_cur=Acc().add(out['prep_flash'], out['cur']), prep_flash_tgrouped_vs_cur=Acc().add(out['prep_flash_tg'], out['cur']),
+             noise_cur_vs_cur4rows=Acc().add(out['cur4'], out['cur']))
     del out
 print('CHECK_FUSED_DONE', flush=True)
