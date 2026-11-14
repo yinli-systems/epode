@@ -117,9 +117,9 @@ class Attn(nn.Module):
         residual) and v1 = layer 0's values as (B*T, n_kv, D) bf16."""
         c, B, T = s.c, x.size(0), x.size(1)
         N, HQ, HK, HD = B * T, c.n_head, c.n_kv, c.head_dim
-        qg = lin(x, s.wqg.weight).reshape(N, -1)
-        kv = lin(x, s.wkv.weight).reshape(N, -1)
         dt = s.wo.weight.dtype
+        qg = _lin(x.to(dt), s.wqg.weight, getattr(s, '_qg8', None)).reshape(N, -1)
+        kv = _lin(x.to(dt), s.wkv.weight, getattr(s, '_kv8', None)).reshape(N, -1)
         q = torch.empty(B, HQ, T, HD, device=x.device, dtype=dt)
         k = torch.empty(B, HK, T, HD, device=x.device, dtype=dt)
         v = torch.empty_like(k)
@@ -141,7 +141,7 @@ class Attn(nn.Module):
                                                         c.window, k.stride(0), k.stride(1), k.stride(2),
                                                         km.stride(0) if km is not None else 0, HQ=HQ, HK=HK, HD=HD, BM=BM, BN=64,
                                                         LOCAL=not s.is_global, HAS_KM=km is not None, num_warps=8, num_stages=2)
-            return lin(out.view(B, T, -1), s.wo.weight), v1
+            return _lin(out.view(B, T, -1), s.wo.weight, getattr(s, '_wo8', None)), v1
         if GQA_FOLD and G > 1:
             qf = q.reshape(B, HK, G * T, HD)
             mf = mask.repeat(1, 1, G, 1) if mask is not None and mask.size(-2) == T else mask
@@ -151,7 +151,7 @@ class Attn(nn.Module):
             with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]):
                 y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, enable_gqa=True)
         _k_gate_seq[(triton.cdiv(N, BT), HQ)](y, qg, out, N, T, y.stride(0), y.stride(1), y.stride(2), HQ=HQ, HD=HD, BT=BT)
-        return lin(out.view(B, T, -1), s.wo.weight), v1
+        return _lin(out.view(B, T, -1), s.wo.weight, getattr(s, '_wo8', None)), v1
 
     def static_step(s, x, pos, inv, mask, v1, kb, vb, wpos, Lb):
         """forward() for one new token per sequence with static KV buffers kb, vb (B, n_kv, L, D): the token's K/V go to
@@ -247,6 +247,15 @@ FUSED_ATTN = os.environ.get('EPODE_FUSED_ATTN', '1') != '0'
 # decoder: the shared expert on a second stream inside the CUDA graph, overlapping routing and the routed experts
 # (same kernels, same results); EPODE_DECODE_STREAMS=0 keeps one stream
 DECODE_STREAMS = os.environ.get('EPODE_DECODE_STREAMS', '1') != '0'
+# FP8 weights (opt-in, changes the numerics beyond kernel noise; quality report needed): every projection, the shared and
+# routed experts and the dense MLPs read a float8 e4m3 copy with per-output-row scales (W8A16: dequantized to bf16 in the
+# kernel, activations / accumulation / rounding as in bf16). The embedding / head and the fp32 router stay unchanged.
+# EPODE_FP8=1 turns it on for the fused paths (decoder and FUSED_PREFILL); the bf16 weights stay for the other paths.
+FP8 = os.environ.get('EPODE_FP8', '0') == '1' and triton is not None
+# with FP8: large GEMMs (prefill, scoring: more than 64 rows) keep the bf16 weights by default, because W8A16 dequant in a
+# compute-bound GEMM is slower than cuBLAS bf16 (bench_speed 2026-11-14: prefill 83k FP8 vs 94k bf16, decode b1 550 vs 381);
+# EPODE_FP8_PREFILL=1 uses the FP8 copy there too
+FP8_PREFILL = os.environ.get('EPODE_FP8_PREFILL', '0') == '1'
 FUSED_MAX_B = 256                                    # decoder batches up to this size (align sorts <= 1024 pairs in one program)
 _EPS = torch.finfo(torch.float32).eps
 _INTERP = os.environ.get('TRITON_INTERPRET') == '1'   # CPU interpreter (check_fused_cpu.py): fp32 dots
@@ -366,9 +375,10 @@ if triton is not None:
         tl.store(SORTED + op + off, ks % PB, mask=mp)
 
     @triton.jit
-    def _k_moe_up(X, W13, SORTED, BEXP, NB, ACT, P, sx, D: tl.constexpr, F: tl.constexpr, K: tl.constexpr,
-                  BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, X32: tl.constexpr):
-        # ACT[p] = bf16(silu(bf16(x W1^T)) * bf16(x W3^T)) for the rows of one expert block, BN columns of each half
+    def _k_moe_up(X, W13, SORTED, BEXP, NB, ACT, P, sx, S13, D: tl.constexpr, F: tl.constexpr, K: tl.constexpr,
+                  BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, X32: tl.constexpr, W8: tl.constexpr):
+        # ACT[p] = bf16(silu(bf16(x W1^T)) * bf16(x W3^T)) for the rows of one expert block, BN columns of each half.
+        # W8: W13 is float8 e4m3 with one fp32 scale per output row in S13 (E, 2F); exact bf16 dequant, scale after the dot
         NT: tl.constexpr = F // BN
         pid = tl.program_id(0)
         b = pid // NT
@@ -388,18 +398,25 @@ if triton is not None:
                 a = tl.load(xp, mask=mrow[:, None], other=0.0)
                 if X32:
                     a = a.to(tl.bfloat16)
-                ag = _dot(a, tl.load(wg), ag)
-                au = _dot(a, tl.load(wg + F * D), au)
+                if W8:
+                    ag = _dot(a, tl.load(wg).to(tl.bfloat16), ag)
+                    au = _dot(a, tl.load(wg + F * D).to(tl.bfloat16), au)
+                else:
+                    ag = _dot(a, tl.load(wg), ag)
+                    au = _dot(a, tl.load(wg + F * D), au)
                 xp += BK
                 wg += BK
+            if W8:
+                ag = ag * tl.load(S13 + e * (2 * F) + on)[None, :]
+                au = au * tl.load(S13 + e * (2 * F) + F + on)[None, :]
             g = ag.to(tl.bfloat16).to(tl.float32)
             u = au.to(tl.bfloat16).to(tl.float32)
             act = (g / (1.0 + _exp(-g))).to(tl.bfloat16).to(tl.float32) * u
             tl.store(ACT + pair.to(tl.int64)[:, None] * F + on[None, :], act.to(tl.bfloat16), mask=mrow[:, None])
 
     @triton.jit
-    def _k_moe_down(ACT, W2, SORTED, BEXP, NB, OUT, P, D: tl.constexpr, F: tl.constexpr,
-                    BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
+    def _k_moe_down(ACT, W2, SORTED, BEXP, NB, OUT, P, S2, D: tl.constexpr, F: tl.constexpr,
+                    BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, W8: tl.constexpr):
         # OUT[p] = bf16(ACT[p] W2[e]^T) for the rows of one expert block, BN output columns
         NT: tl.constexpr = D // BN
         pid = tl.program_id(0)
@@ -416,10 +433,36 @@ if triton is not None:
             wp = W2 + e * (D * F) + on[None, :] * F + ok[:, None]
             acc = tl.zeros([BM, BN], dtype=tl.float32)
             for k0 in range(0, F, BK):
-                acc = _dot(tl.load(ap, mask=mrow[:, None], other=0.0), tl.load(wp), acc)
+                if W8:
+                    acc = _dot(tl.load(ap, mask=mrow[:, None], other=0.0), tl.load(wp).to(tl.bfloat16), acc)
+                else:
+                    acc = _dot(tl.load(ap, mask=mrow[:, None], other=0.0), tl.load(wp), acc)
                 ap += BK
                 wp += BK
+            if W8:
+                acc = acc * tl.load(S2 + e * D + on)[None, :]
             tl.store(OUT + pr[:, None] * D + on[None, :], acc.to(tl.bfloat16), mask=mrow[:, None])
+
+    @triton.jit
+    def _k_lin8(X, WQ, S, Y, M, N, sx, K: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
+        # Y (M, N) = bf16(X @ (WQ * S)^T): X bf16 (M, K) rows sx apart, WQ float8 e4m3 (N, K), S fp32 (N,) per output row;
+        # the dequant is exact in bf16, the scale is applied to the fp32 accumulator (as F.linear with the dequantized weight)
+        pm = tl.program_id(0)
+        pn = tl.program_id(1)
+        om = pm * BM + tl.arange(0, BM)
+        on = pn * BN + tl.arange(0, BN)
+        ok = tl.arange(0, BK)
+        mm = om < M
+        mn = on < N
+        xp = X + om.to(tl.int64)[:, None] * sx + ok[None, :]
+        wp = WQ + on.to(tl.int64)[None, :] * K + ok[:, None]
+        acc = tl.zeros([BM, BN], dtype=tl.float32)
+        for k0 in range(0, K, BK):
+            acc = _dot(tl.load(xp, mask=mm[:, None], other=0.0), tl.load(wp, mask=mn[None, :], other=0.0).to(tl.bfloat16), acc)
+            xp += BK
+            wp += BK
+        acc = acc * tl.load(S + on, mask=mn, other=0.0)[None, :]
+        tl.store(Y + om.to(tl.int64)[:, None] * N + on[None, :], acc.to(tl.bfloat16), mask=mm[:, None] & mn[None, :])
 
     @triton.jit
     def _k_combine(OUT, WT, SH, X, W, XO, H16, Y, INV, eps, D: tl.constexpr, K: tl.constexpr, RESID: tl.constexpr,
@@ -456,7 +499,7 @@ if triton is not None:
         tl.store(ACT + t * F + o, (s * b).to(tl.bfloat16), mask=m)
 
     @triton.jit
-    def _k_prep(QKV, QW, KW, POS, INV, LAM, V1, Q, KC, VC, WPOS, s_cb, s_ch, eps,
+    def _k_prep(QKV, QW, KW, POS, INV, LAM, V1, Q, KC, VC, WPOS, s_cb, s_ch, eps, s_w,
                 HQ: tl.constexpr, HK: tl.constexpr, HD: tl.constexpr, FIRST: tl.constexpr):
         # one new token per sequence: per-head RMSNorm + RoPE of q (-> Q) and k (-> KC[wpos]); value residual lerp of v
         # with layer 0's v (-> VC[wpos]; layer 0 stores its v in V1). QKV rows: [q | gate | k | v]
@@ -464,7 +507,7 @@ if triton is not None:
         h = tl.program_id(1)
         H2: tl.constexpr = HD // 2
         row = QKV + b * (2 * HQ * HD + 2 * HK * HD)
-        wp = tl.load(WPOS).to(tl.int64)
+        wp = tl.load(WPOS + b * s_w).to(tl.int64)            # s_w = 0: one write slot for all rows (generate); 1: per row
         if h < HQ + HK:
             o = tl.arange(0, H2)
             if h < HQ:
@@ -505,7 +548,7 @@ if triton is not None:
             tl.store(VC + b * s_cb + hv * s_ch + wp * HD + od, v)
 
     @triton.jit
-    def _k_attn(Q, KC, VC, PAD, WPOS, OP, MP, LP, s_cb, s_ch, scale, window,
+    def _k_attn(Q, KC, VC, PAD, WPOS, OP, MP, LP, s_cb, s_ch, scale, window, s_w,
                 HK: tl.constexpr, G: tl.constexpr, GP: tl.constexpr, HD: tl.constexpr, BN: tl.constexpr, NS: tl.constexpr,
                 LOCAL: tl.constexpr):
         # decode attention of the G query heads of KV head hk over cache slots [lo, wpos]: lo = left padding, and for local
@@ -513,7 +556,7 @@ if triton is not None:
         b = tl.program_id(0).to(tl.int64)
         hk = tl.program_id(1)
         sp = tl.program_id(2)
-        wp = tl.load(WPOS).to(tl.int32)
+        wp = tl.load(WPOS + b * s_w).to(tl.int32)
         lo = tl.load(PAD + b).to(tl.int32)
         if LOCAL:
             lo = tl.maximum(lo, wp - window + 1)
@@ -724,11 +767,13 @@ def _moe_routed(m, h32, h16):
     x = h16 if h16 is not None else h32
     act = torch.empty(P, FF, device=dev, dtype=torch.bfloat16)
     bnu = 32 if MAXB * (FF // 64) < 256 else 64       # few expert blocks (batch 1-8): narrower tiles, more CTAs in flight
-    _k_moe_up[(MAXB * (FF // bnu),)](x, m.w13, srt, bexp, nb, act, P, x.stride(0), D=D, F=FF, K=K, BM=BM, BN=bnu, BK=64,
-                                     X32=h16 is None, num_warps=4, num_stages=4)
+    w8 = FP8 and getattr(m, '_w13_q', None) is not None
+    _k_moe_up[(MAXB * (FF // bnu),)](x, m._w13_q if w8 else m.w13, srt, bexp, nb, act, P, x.stride(0), m._w13_s if w8 else wt,
+                                     D=D, F=FF, K=K, BM=BM, BN=bnu, BK=64, X32=h16 is None, W8=w8, num_warps=4, num_stages=4)
     out = torch.empty(P, D, device=dev, dtype=torch.bfloat16)
     bnd = 32 if MAXB * (D // 64) < 256 else 64
-    _k_moe_down[(MAXB * (D // bnd),)](act, m.w2, srt, bexp, nb, out, P, D=D, F=FF, BM=BM, BN=bnd, BK=64, num_warps=4, num_stages=4)
+    _k_moe_down[(MAXB * (D // bnd),)](act, m._w2_q if w8 else m.w2, srt, bexp, nb, out, P, m._w2_s if w8 else wt, D=D, F=FF,
+                                      BM=BM, BN=bnd, BK=64, W8=w8, num_warps=4, num_stages=4)
     return out, wt
 
 
@@ -764,21 +809,49 @@ def _moe_grouped_triton(m, h32, h16, cfg=None):
     nb = (pend[-1:] // BM).to(torch.int32)
     bexp = torch.searchsorted(pend, torch.arange(MAXB, device=dev) * BM, right=True).to(torch.int32)
     act = torch.empty(P, FF, device=dev, dtype=torch.bfloat16)
-    _k_moe_up[(MAXB * (FF // g['BNU']),)](h16, m.w13, srt, bexp, nb, act, P, h16.stride(0), D=D, F=FF, K=K, BM=BM, BN=g['BNU'],
-                                           BK=g['BK'], X32=False, num_warps=g['WU'], num_stages=g['SU'])
+    w8 = FP8 and FP8_PREFILL and getattr(m, '_w13_q', None) is not None
+    _k_moe_up[(MAXB * (FF // g['BNU']),)](h16, m._w13_q if w8 else m.w13, srt, bexp, nb, act, P, h16.stride(0),
+                                           m._w13_s if w8 else wt, D=D, F=FF, K=K, BM=BM, BN=g['BNU'], BK=g['BK'], X32=False,
+                                           W8=w8, num_warps=g['WU'], num_stages=g['SU'])
     out = torch.empty(P, D, device=dev, dtype=torch.bfloat16)
-    _k_moe_down[(MAXB * (D // g['BND']),)](act, m.w2, srt, bexp, nb, out, P, D=D, F=FF, BM=BM, BN=g['BND'], BK=g['BK'],
-                                            num_warps=g['WD'], num_stages=g['SD'])
+    _k_moe_down[(MAXB * (D // g['BND']),)](act, m._w2_q if w8 else m.w2, srt, bexp, nb, out, P, m._w2_s if w8 else wt, D=D,
+                                            F=FF, BM=BM, BN=g['BND'], BK=g['BK'], W8=w8, num_warps=g['WD'], num_stages=g['SD'])
     return out, wt
+
+
+def _lin(x, weight, q8=None):
+    """bf16 x (..., K) @ weight^T; with q8 = (float8 e4m3 weight, fp32 per-row scale) from _fp8_quant the Triton W8A16
+    kernel reads the FP8 copy (half the bytes), else F.linear."""
+    if q8 is None or not FP8 or (x.numel() // x.size(-1) > 64 and not FP8_PREFILL):   # flags read per call (checks)
+        return F.linear(x, weight)
+    wq, sc = q8
+    shp = x.shape
+    x2 = x.reshape(-1, shp[-1])
+    M, N, K = x2.size(0), wq.size(0), wq.size(1)
+    y = torch.empty(M, N, device=x.device, dtype=torch.bfloat16)
+    if M <= 64:                                          # decode: GEMV-like, many narrow column tiles
+        BM, BN, BK, nw, ns = 16, 32, 128, 4, 4
+    else:
+        BM, BN, BK, nw, ns = 64, 128, 64, 8, 3
+    _k_lin8[(triton.cdiv(M, BM), triton.cdiv(N, BN))](x2, wq, sc, y, M, N, x2.stride(0), K=K, BM=BM, BN=BN, BK=BK,
+                                                      num_warps=nw, num_stages=ns)
+    return y.view(*shp[:-1], N)
+
+
+def _fp8_quant(w):
+    """float8 e4m3 copy of a (..., N, K) weight with one fp32 scale per output row (amax / 448)."""
+    a = w.float().abs().amax(-1).clamp(min=1e-12)
+    sc = (a / 448.0).contiguous()
+    return (w.float() / sc[..., None]).to(torch.float8_e4m3fn).contiguous(), sc
 
 
 def _mlp_fused(mlp, h16):
     """MLP.forward for bf16 input: two GEMMs and one SwiGLU kernel; returns bf16."""
-    y = F.linear(h16, mlp.w13.weight)
+    y = _lin(h16, mlp.w13.weight, getattr(mlp, '_q13', None))
     f = y.size(-1) // 2
     act = torch.empty(y.size(0), f, device=y.device, dtype=torch.bfloat16)
     _k_silu_mul[(y.size(0), triton.cdiv(f, 512))](y, act, F=f, BF=512)
-    return F.linear(act, mlp.w2.weight)
+    return _lin(act, mlp.w2.weight, getattr(mlp, '_q2', None))
 
 
 class MoE(nn.Module):
@@ -814,7 +887,7 @@ class MoE(nn.Module):
         inv = None
         if MOE_FUSED and T <= MOE_DENSE_MAX:
             out, wt = _moe_routed(s, h32, h16)
-        elif MOE_TGROUPED:
+        elif MOE_TGROUPED or (FP8 and FP8_PREFILL and getattr(s, '_w13_q', None) is not None):
             out, wt = _moe_grouped_triton(s, h32, h16)
         else:
             out, wt, inv = s._grouped_mm_sorted(h32, h16)
@@ -1009,6 +1082,7 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
         x = s.emb(input_ids).float() * (c.d ** .5)
         v1 = None
         if FUSED_PREFILL and x.is_cuda:                   # residual + RMSNorm handed from layer to layer (one pass each)
+            s._fp8_prepare()
             xf = x.reshape(B * T, c.d)
             h16 = torch.empty(B * T, c.d, device=x.device, dtype=s.head.weight.dtype)
             _k_rms[(B * T,)](xf, xf, s.blocks[0].n1.weight, xf, xf, h16, _EPS, D=c.d, HAS_A=False, OUT32=False, OUT16=True)
@@ -1069,6 +1143,28 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
             a._wqkv = w
         s._fused_ready = True
 
+    def _fp8_prepare(s):
+        """Once per model with EPODE_FP8=1: float8 e4m3 copies (per output row scales) of every projection, expert and MLP
+        weight, read by the fused paths through _lin / the expert kernels. The bf16 weights stay (other paths, checks)."""
+        if not FP8 or getattr(s, '_fp8_ready', False):
+            return
+        s._fused_prepare()
+        with torch.no_grad():
+            for b in s.blocks:
+                a = b.attn
+                nq = a.wqg.weight.size(0)
+                q, sc = _fp8_quant(a._wqkv)
+                a._qkv8, a._qg8, a._kv8 = (q, sc), (q[:nq], sc[:nq]), (q[nq:], sc[nq:])
+                a._wo8 = _fp8_quant(a.wo.weight)
+                f = b.ffn
+                if b.is_moe:
+                    f._w13_q, f._w13_s = _fp8_quant(f.w13)
+                    f._w2_q, f._w2_s = _fp8_quant(f.w2)
+                    f.shared._q13, f.shared._q2 = _fp8_quant(f.shared.w13.weight), _fp8_quant(f.shared.w2.weight)
+                else:
+                    f._q13, f._q2 = _fp8_quant(f.w13.weight), _fp8_quant(f.w2.weight)
+        s._fp8_ready = True
+
     def _fused_step(s, st):
         """_graph_step with the Triton kernels: one new token per sequence over the static KV buffers st['k'][i], st['v'][i]
         (B, n_kv, L, D); attention reads slots [pad, wpos] (local layers: the last `window`), so one graph serves every
@@ -1076,6 +1172,7 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
         c = s.config
         B, D, HQ, HK, HD = st['tok'].size(0), c.d, c.n_head, c.n_kv, c.head_dim
         dev, NS = st['tok'].device, st['ns']
+        s_w = 1 if st['wpos'].numel() > 1 else 0            # serving engine: one write slot per row (serve_epode.py)
         x = torch.empty(B, D, device=dev, dtype=torch.float32)
         h16 = torch.empty(B, D, device=dev, dtype=torch.bfloat16)
         h32 = torch.empty(B, D, device=dev, dtype=torch.float32)
@@ -1084,19 +1181,19 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
         for i, b in enumerate(s.blocks):
             a = b.attn
             kc, vc = st['k'][i], st['v'][i]
-            qkv = F.linear(h16, a._wqkv)
+            qkv = _lin(h16, a._wqkv, getattr(a, '_qkv8', None))
             q = torch.empty(B, HQ, HD, device=dev, dtype=torch.bfloat16)
             _k_prep[(B, HQ + 2 * HK)](qkv, a.qn.weight, a.kn.weight, st['pos'], st['inv_g'] if b.is_global else st['inv'],
                                       a.lam if a.lam is not None else a.qn.weight, st['v1'], q, kc, vc, st['wpos'],
-                                      kc.stride(0), kc.stride(1), _EPS, HQ=HQ, HK=HK, HD=HD, FIRST=i == 0)
+                                      kc.stride(0), kc.stride(1), _EPS, s_w, HQ=HQ, HK=HK, HD=HD, FIRST=i == 0)
             op = torch.empty(B * HQ * NS, HD, device=dev, dtype=torch.float32)
             mp = torch.empty(B * HQ * NS, device=dev, dtype=torch.float32)
             lp = torch.empty(B * HQ * NS, device=dev, dtype=torch.float32)
-            _k_attn[(B, HK, NS)](q, kc, vc, st['pad'], st['wpos'], op, mp, lp, kc.stride(0), kc.stride(1), HD ** -0.5, c.window,
+            _k_attn[(B, HK, NS)](q, kc, vc, st['pad'], st['wpos'], op, mp, lp, kc.stride(0), kc.stride(1), HD ** -0.5, c.window, s_w,
                                  HK=HK, G=HQ // HK, GP=max(16, HQ // HK), HD=HD, BN=64, NS=NS, LOCAL=not b.is_global, num_warps=4)
             y = torch.empty(B, HQ * HD, device=dev, dtype=torch.bfloat16)
             _k_attn_out[(B, HQ)](op, mp, lp, qkv, y, HQ=HQ, HK=HK, HD=HD, NS=NS, NSP=max(2, _np2(NS)))
-            o = F.linear(y, a.wo.weight)
+            o = _lin(y, a.wo.weight, getattr(a, '_wo8', None))
             nw = s.blocks[i + 1].n1.weight if i + 1 < nb_ else s.norm.weight
             if b.is_moe:
                 _k_rms[(B,)](x, o, b.n2.weight, x, h32, h16, _EPS, D=D, HAS_A=True, OUT32=True, OUT16=True)
@@ -1119,7 +1216,10 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
             st['logits'].copy_(c.softcap * torch.tanh(logits.float() / c.softcap))
         nxt = logits.argmax(-1)
         st['out'].copy_(nxt); st['tok'].copy_(nxt[:, None]); st['pos'].add_(1); st['wpos'].add_(1)
-        st['gen'].index_copy_(1, st['stepi'], nxt[:, None]); st['stepi'].add_(1)
+        if 'wmax' in st:                               # serving engine: idle rows stay inside their KV row
+            st['wpos'].clamp_(max=st['wmax'])
+        if 'gen' in st:
+            st['gen'].index_copy_(1, st['stepi'], nxt[:, None]); st['stepi'].add_(1)
 
     def _static_state(s, input_ids, am, n_new, past, first):
         """Static decode state after the prompt: KV buffers (B, n_kv, T0 + n_new, D) holding the prompt's cache, positions,
@@ -1171,6 +1271,7 @@ class EpodeForCausalLM(PreTrainedModel, GenerationMixin):
         del o
         if fused:
             s._fused_prepare()
+            s._fp8_prepare()
         # stop strings of lm-eval's MultiTokenEOSCriteria are checked on the decoded text every CHECK steps (GPU steps are
         # queued back to back in between); any other criterion is called on the token ids at the same points
         crit = list(stopping_criteria or [])

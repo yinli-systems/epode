@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Positive control for hf/serve_epode.py: greedy outputs of the server against EpodeForCausalLM.generate on the same
+prompts (GSM8K test questions, 64 new tokens, ignore EOS). Solo requests must equal generate() token for token (same
+prefill shape, same decoder); 32 concurrent requests (several batch buckets, rows joining and leaving) are compared too.
+usage: serve_check.py <port dir> <ckpt.f16.pt> <server port>"""
+import asyncio, json, sys
+import aiohttp, torch
+sys.path.insert(0, sys.argv[1]); import modeling_epode as ME
+R = '/opt/keyframe-v12-20261106'; sys.path.insert(1, R)
+torch.cuda.set_per_process_memory_fraction(0.25); torch.backends.cuda.enable_cudnn_sdp(False)
+import lm_eval17
+from datasets import load_dataset
+from transformers import PreTrainedTokenizerFast
+tok = PreTrainedTokenizerFast(tokenizer_file=R + '/tok17/bpe65536_r1.json', bos_token='<|eot|>', eos_token='<|eot|>', pad_token='<|eot|>')
+qs = ['Question: ' + r['question'] + '\nAnswer:' for r in load_dataset('openai/gsm8k', 'main', split='test')][:32]
+URL = 'http://127.0.0.1:%s/v1/completions' % sys.argv[3]
+N = 64
+
+PIDS = {}
+
+async def ask(session, q, n):
+    async with session.post(URL, json={'prompt': q, 'max_tokens': n, 'temperature': 0, 'ignore_eos': True}) as r:
+        d = await r.json()
+        PIDS[q] = d.get('prompt_token_ids')
+        return d['choices'][0]['token_ids']
+
+async def main():
+    async with aiohttp.ClientSession() as s:
+        solo = [await ask(s, q, N) for q in qs[:8]]
+        conc = await asyncio.gather(*[ask(s, q, N - 3 * (i % 5)) for i, q in enumerate(qs)])
+    return solo, conc
+
+solo, conc = asyncio.run(main())
+model = lm_eval17.build_direct(sys.argv[2], R + '/kf7b65_cfg.json').eval()
+ref = []
+with torch.no_grad():
+    for q in qs:
+        ids = torch.tensor([[0] + tok(q, add_special_tokens=False)['input_ids']], device='cuda')
+        o = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), max_new_tokens=N, do_sample=False, pad_token_id=0, eos_token_id=None)
+        ref.append(o[0, ids.size(1):].tolist())
+same_solo = sum(a == b for a, b in zip(solo, ref[:8]))
+same_conc = sum(c == r[:len(c)] for c, r in zip(conc, ref))
+prefix = [next((j for j, (x, y) in enumerate(zip(c, r)) if x != y), len(c)) for c, r in zip(conc, ref)]
+same_prompt = sum(PIDS.get(q) == [0] + tok(q, add_special_tokens=False)['input_ids'] for q in qs)
+print('SERVE_CHECK_TOKENS prompt0 server %s ref %s; prompt ids equal %d of %d' % (solo[0][:10], ref[0][:10], same_prompt, len(qs)), flush=True)
+print('SERVE_CHECK', json.dumps(dict(solo_identical=same_solo, solo_n=8, concurrent_identical=same_conc, concurrent_n=len(conc),
+                                     concurrent_first_diff=prefix, lengths=[len(c) for c in conc])), flush=True)
+print('SERVE_CHECK_DONE', flush=True)
