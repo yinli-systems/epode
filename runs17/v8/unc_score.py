@@ -8,6 +8,7 @@ R = '/opt/keyframe-v12-20261106'; sys.path.insert(0, R + '/hf17'); sys.path.inse
 ap = argparse.ArgumentParser(); ap.add_argument('--ckpt', required=True); ap.add_argument('--out', required=True)
 ap.add_argument('--tasks', default='openbookqa,arc_challenge,arc_easy'); ap.add_argument('--mem-frac', type=float, default=0.0)
 ap.add_argument('--batch', type=int, default=32)
+ap.add_argument('--uncond', type=int, default=1, help='0 skips the unconditional pass (per-token tasks)')
 ap.add_argument('--bos', type=int, default=0, help='1 = prepend <|eot|>; 0 = like lm-eval with our tokenizer, which adds no BOS (found 2026-11-14)')
 a = ap.parse_args()
 import torch, torch.nn.functional as F
@@ -23,6 +24,7 @@ def split(ctx, cont):                       # lm-eval: trailing spaces of the co
     n = len(ctx) - len(ctx.rstrip()); ctx, cont = (ctx[:-n], ctx[-n:] + cont) if n else (ctx, cont)
     whole = tok.encode(ctx + cont, add_special_tokens=False); c = tok.encode(ctx, add_special_tokens=False)
     return ([BOS] if a.bos else []) + c, whole[len(c):]
+ntok = lambda ctx, cont: len(split(ctx, cont)[1])
 cache = {}
 def lls(pairs):
     todo = [p for p in dict.fromkeys(pairs) if p not in cache]
@@ -40,15 +42,17 @@ def lls(pairs):
 tm = TaskManager(); out = {}
 for name in a.tasks.split(','):
     t0 = time.time(); task = get_task_dict([name], tm)[name]
-    docs = list(task.eval_docs); n = {'acc': 0, 'acc_norm': 0, 'acc_uncond': 0}
+    docs = list(task.eval_docs); n = {'acc': 0, 'acc_norm': 0, 'acc_uncond': 0, 'acc_per_token': 0}
     for d in docs:
         ctx, ch, g = task.doc_to_text(d), task.doc_to_choice(d), task.doc_to_target(d)
         g = ch.index(g) if isinstance(g, str) else int(g)
         conts = [task.config.target_delimiter + c for c in ch]
-        cond = lls([(ctx, c) for c in conts]); unc = lls([('Answer:', c) for c in conts])
+        cond = lls([(ctx, c) for c in conts]); unc = lls([('Answer:', c) for c in conts]) if a.uncond else [0.0] * len(conts)
+        nt = [max(1, ntok(ctx, c)) for c in conts]
         n['acc'] += max(range(len(ch)), key=lambda k: cond[k]) == g
         n['acc_norm'] += max(range(len(ch)), key=lambda k: cond[k] / len(ch[k])) == g   # lm-eval: length of the choice string
         n['acc_uncond'] += max(range(len(ch)), key=lambda k: cond[k] - unc[k]) == g
+        n['acc_per_token'] += max(range(len(ch)), key=lambda k: cond[k] / nt[k]) == g   # OLMo: hellaswag / piqa / winogrande
     out[name] = {k: round(100 * v / len(docs), 2) for k, v in n.items()} | {'n': len(docs), 's': round(time.time() - t0)}
     print('UNC', name, json.dumps(out[name]), flush=True)
 json.dump(out, open(a.out, 'w'), indent=1); print('UNC_DONE', json.dumps(out), flush=True)

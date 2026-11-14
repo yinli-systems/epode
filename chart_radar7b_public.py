@@ -11,7 +11,7 @@ P = {'Llama 2 7B': {'arc_challenge': 48.5, 'arc_easy': 69.5, 'boolq': 80.2, 'hel
 
 T8 = [('hellaswag', 'HellaSwag'), ('arc_challenge', 'ARC-Challenge'), ('arc_easy', 'ARC-Easy'), ('piqa', 'PIQA'),
       ('winogrande', 'WinoGrande'), ('boolq', 'BoolQ'), ('openbookqa', 'OpenBookQA'), ('sciq', 'SciQ')]
-OURS = dict(hellaswag=63.83, arc_challenge=52.22, arc_easy=75.04, piqa=76.17, winogrande=66.85, boolq=72.02, openbookqa=53.2, sciq=97.1)
+OURS = dict(hellaswag=62.37, arc_challenge=52.22, arc_easy=75.04, piqa=75.03, winogrande=66.85, boolq=72.02, openbookqa=53.2, sciq=97.1)
 # ARC / OBQA rescored with OLMo's unconditional normalization (unc_score.py --bos 0, control: lm-eval acc / acc_norm reproduced within 0.3)   # v_eq3, eval pod 2026-11-14 17:44
 # series: name, values, sub-label (active / total, training tokens), color (Okabe-Ito, colour-blind safe), ours?
 S = [('Epode Saga 7B（我们）', OURS, '激活 1.39B / 总 6.93B · 约 590 亿 token（权重平均：soup6 + 27,000 + 28,000 步）', '#0072B2', True),
@@ -98,7 +98,7 @@ thead th{{color:var(--muted);font-weight:600;font-size:12px}} tbody th{{text-ali
 <p class="lede">准确率（%），8 项都是 0-shot。对手的数字来自 OLMo 论文（arXiv 2402.00838 v4 表 3）和 OLMo-7B-0724 模型卡，用的是同一套测法；我们的是自己的评测。我们只训练了约 590 亿 token，对手是 1–2.75 万亿。另加三根轴：GSM8K（数学应用题）、MMLU（5-shot 知识题）、TruthfulQA MC2（是否复述常见错误说法）。圆心 = 0，外圈 = 100；鼠标停在点上看数值。</p>
 <div class="wrap"><div class="chart">{"".join(svg)}</div><ul>{legend}</ul></div>
 <div class="tbl"><table><thead><tr><th style="text-align:left">模型</th>{"".join(f"<th>{lab}</th>" for _, lab in T8)}<th>avg8</th><th>11 项平均</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="note">测法：ARC 和 OpenBookQA 我们也按 OLMo 的“无条件归一化”重算（log P(选项|题目) − log P(选项|“Answer:”)，同一份代码先复现了 lm-eval 的 acc / acc_norm，误差 ≤ 0.3）：OBQA 41.6 → 53.2，ARC-C 49.9 → 52.2，ARC-E 79.1 → 75.0。其余 5 项仍是 lm-eval 默认（HellaSwag / PIQA 按字符长度归一化，OLMo 按 token；WinoGrande、BoolQ、SciQ 两边相同）。表里另外 3 个模型（OLMo 7B 2024-02、RPJ-INCITE-7B、Pythia 6.9B）只在表里列出，没画线，免得图太乱。GSM8K 的设置不完全一样：我们和 Llama / Llama 2 / OLMo 是 8-shot CoT，Falcon / MPT 是 5-shot；RPJ-INCITE 和 Pythia 没有公开数字（—）。MMLU 是 5-shot，对手数字来自 OLMo-7B-0724 模型卡。avg8 只算 8 项零样本题；11 项平均再加上 GSM8K、MMLU 和 TruthfulQA。TruthfulQA：对手来自 OLMo-7B-0724 模型卡（测法未注明；我们用同一流程重测 Llama-2-7B 得 38.7，与模型卡的 38.5 一致）；我们是 lm-eval truthfulqa_mc2，0-shot。粗体 = 该项最高。</p>
+<p class="note">测法：ARC 和 OpenBookQA 我们也按 OLMo 的“无条件归一化”重算（log P(选项|题目) − log P(选项|“Answer:”)，同一份代码先复现了 lm-eval 的 acc / acc_norm，误差 ≤ 0.3）：OBQA 41.6 → 53.2，ARC-C 49.9 → 52.2，ARC-E 79.1 → 75.0。HellaSwag 和 PIQA 按 OLMo 的 token 数归一化重算（对照：lm-eval acc / acc_norm 复现，误差 ≤ 0.33）：HellaSwag 63.8 → 62.4，PIQA 76.2 → 75.0；WinoGrande、BoolQ、SciQ 两边算法相同。8 项零样本题现在全部与对手同一测法。表里另外 3 个模型（OLMo 7B 2024-02、RPJ-INCITE-7B、Pythia 6.9B）只在表里列出，没画线，免得图太乱。GSM8K 的设置不完全一样：我们和 Llama / Llama 2 / OLMo 是 8-shot CoT，Falcon / MPT 是 5-shot；RPJ-INCITE 和 Pythia 没有公开数字（—）。MMLU 是 5-shot，对手数字来自 OLMo-7B-0724 模型卡。avg8 只算 8 项零样本题；11 项平均再加上 GSM8K、MMLU 和 TruthfulQA。TruthfulQA：对手来自 OLMo-7B-0724 模型卡（测法未注明；我们用同一流程重测 Llama-2-7B 得 38.7，与模型卡的 38.5 一致）；我们是 lm-eval truthfulqa_mc2，0-shot。粗体 = 该项最高。</p>
 </main></body></html>'''
 open('reports/charts/radar7b_public.html', 'w').write(html)
 print('wrote reports/charts/radar7b_public.html', {n: round(avg(v), 2) for n, v, *_ in S})
