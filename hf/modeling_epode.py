@@ -156,6 +156,11 @@ MOE_DENSE_MAX = int(os.environ.get('EPODE_MOE_DENSE_MAX', '256'))
 # Falls back to transformers' generate for sampling, beams, CPU, right padding or batches above MOE_DENSE_MAX.
 # Opt-in until checked end to end in lm-eval: EPODE_FAST_GEN=1 turns it on.
 FAST_GEN = os.environ.get('EPODE_FAST_GEN', '0') == '1'
+# Above MOE_DENSE_MAX tokens (prefill, scoring) the routed experts run as two grouped GEMMs (torch._grouped_mm, offsets kept on
+# the GPU: no padding, no host sync, any number of pairs) instead of the padded bmm / per-expert loop. Checked against the loop
+# on real text (tools/fastmoe/fastmoe_check.py: differences within the loop's own batch-split noise). EPODE_MOE_GROUPED=0 or
+# a torch without _grouped_mm falls back to the bmm / loop paths.
+MOE_GROUPED = os.environ.get('EPODE_MOE_GROUPED', os.environ.get('KF_MOE_GROUPED', '1')) != '0' and hasattr(torch, '_grouped_mm')
 # grouped-query attention without the enable_gqa fallback (see Attn.forward); EPODE_GQA_FOLD=0 restores enable_gqa
 GQA_FOLD = os.environ.get('EPODE_GQA_FOLD', '1') != '0'
 
@@ -199,7 +204,11 @@ class MoE(nn.Module):
         order = torch.argsort(flat, stable=True)                  # (token, expert) pairs grouped by expert
         ts, ws = tok[order], wf[order]
         xs = x.to(s.w13.dtype)[ts]                                 # bf16 before the gather: the GEMMs cast to bf16 anyway
-        if flat.numel() <= MOE_BMM_MAX:                            # decode / short inputs: all experts in two bmm calls
+        if MOE_GROUPED and x.is_cuda:                              # every size: two grouped GEMMs, offsets stay on the GPU
+            offs = torch.cumsum(torch.bincount(flat, minlength=c.n_exp), 0, dtype=torch.int32)
+            a, b = torch._grouped_mm(xs, s.w13.transpose(-2, -1), offs=offs).chunk(2, -1)
+            out = torch._grouped_mm(F.silu(a) * b, s.w2.transpose(-2, -1), offs=offs).float()
+        elif flat.numel() <= MOE_BMM_MAX:                            # decode / short inputs: all experts in two bmm calls
             out = s._experts_bmm(xs, flat[order])
         else:                                                      # long prefill: one GEMM per expert (big GEMMs anyway)
             counts = torch.bincount(flat, minlength=c.n_exp).tolist() # the layer's only host sync
