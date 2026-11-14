@@ -6,7 +6,7 @@ Engine (one thread, the GPU):
   * slots: up to --max-seqs sequences at once, each with its own KV row (per layer (n_kv, max_len, head_dim) bf16) and its
     own write slot (wpos per row; modeling_epode._fused_step with s_w = 1)
   * each iteration: admit waiting requests (one left-padded prefill forward over at most --prefill-tokens prompt tokens,
-    KV copied into free rows), then one decode step for all active rows as a CUDA-graph replay of the smallest bucket
+    KV copied into free rows; with --mixed (default) small admissions run inside the decode step, see MixedStep), then one decode step for all active rows as a CUDA-graph replay of the smallest bucket
     B in {1, 2, 4, ..., max_seqs} >= active rows; active rows are kept at 0..n-1 (a finished row is refilled by the last)
   * greedy decoding (any temperature is served as 0), max_tokens, ignore_eos, eos id 0 (<|eot|>); prompt text is
     tokenized with our tokenizer and BOS (id 0) is prepended as in lm-eval; a token-id list prompt is used as given
@@ -32,7 +32,8 @@ def parse_args():
     ap.add_argument('--chunk', type=int, default=8192, help='chunked prefill token budget per iteration (0: off); 8192 from the '
                     '2048-16384 sweep of 2026-11-14 (reports/fused_moe_7b.md)')
     ap.add_argument('--graph-prefill', type=int, default=0, help='1: prompts up to max_len prefilled as CUDA-graph replays')
-    ap.add_argument('--mixed', type=int, default=0, help='1: prompts that fit the chunk budget are prefilled inside the decode step')
+    ap.add_argument('--mixed', type=int, default=1, help='1 (default since round 3d): small admissions (<= --mixed-max prompt tokens) '
+                    'are prefilled inside the decode step; 0: separate prefill (rounds 1-3c)')
     ap.add_argument('--mixed-max', type=int, default=2048, help='prompt tokens per mixed step at most (larger admissions: separate prefill)')
     return ap.parse_args()
 
