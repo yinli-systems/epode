@@ -23,32 +23,39 @@ FIX = {   # fixed shares (fractions of the decay mix)
     # FineWeb-Edu 15.5% -> 21%: the two fresh score-4 samples (read < 0.15 passes) carry the breadth
     'fwedu13_v7': 0.060, 'fwedu4_27': 0.075, 'fwedu4b_28': 0.075,
     # general web stays (HellaSwag lever is total general-web share); everyday-life text up a little
-    'dclm16f_v7': 0.080, 'dclm13_v7': 0.040, 'life29': 0.020,   # life29: about a quarter spun SEO pages (weakness-session read)
+    'dclm16f_v7': 0.080, 'dclm13_v7': 0.035, 'life29': 0.020,   # life29: about a quarter spun SEO pages (weakness-session read)
     # papers / Q&A sites down (least related to any target, se16 already read 1.4 times)
-    'wiki13_v7': 0.070, 'pes2o16_v7': 0.040, 'sci_pdf_v7': 0.025, 'se16_v8': 0.020,
+    'wiki13_v7': 0.070, 'pes2o16_v7': 0.050, 'sci_pdf_v7': 0.032, 'se16_v8': 0.015,   # third pass: real science text (papers, long documents) back up for science coverage
     # code ~17%: raw code down, verified / execution-checked sets up to their caps
-    'code_v7': 0.038, 'swallow_code_v8': 0.036, 'crane_code': 0.058, 'stack_edu_top_v8': 0.030,
+    'code_v7': 0.035, 'swallow_code_v8': 0.036, 'crane_code': 0.058, 'stack_edu_top_v8': 0.030,
     # maths ~15%: worked solutions and Q&A up
-    'crane_math_v7': 0.060, 'finemath13_v8': 0.035, 'infimath13_v7': 0.022, 'nccmath16_v7': 0.010,
-    'swallow_math_qa_v8': 0.015, 'msol16_r1_v8': 0.011,
+    'crane_math_v7': 0.060, 'finemath13_v8': 0.035, 'infimath13_v7': 0.022, 'nccmath16_v7': 0.008,
+    'swallow_math_qa_v8': 0.015, 'msol16_r1_v8': 0.015,
     # reading comprehension, multi-step reasoning, instructions
     # (decoded sample read 2026-11-15, 3 docs per domain on pod M)
     'wiki_rcqa_v7': 0.030,                     # clean Wikipedia passage + question + answer
     'synth_qa_v7': 0.006,                      # sample read: unfiltered web passages (one explicit story): cut from 1.34%
     'gen_reason_v8': 0.006,                    # "Okay, so I need to ... Wait ... Hmm" traces: cut from 1.12% (looping style)
-    'pg19_28': 0.010, 'wikilead19': 0.008,
+    'pg19_28': 0.012, 'wikilead19': 0.008,
+    'long30': 0.0013,                          # verified long multi-step solutions: one full pass
     'fc_mmlu_cf': 0.0,                         # context-free cloze items with arbitrary answers ("... is identified as: Jill")
     'aqua30': 0.0, 'dis30': 0.0, 'rev30': 0.0, 'law29': 0.0,       # replaced by the cleaned _f36 builds (NEW below)
     'rc_hotpot27': 0.0,                        # 5% of its passages overlap BoolQ-val / SciQ-test passages (decon36)
 }
 MULT = [   # multipliers on the stable share for everything not fixed (first match wins)
+    # third pass (11:57 UTC): grounded answers, real textbook / medical text, science layouts up; translation and chat tasks down.
+    # Rejected after a decoded read (not added): sci15_sol (model-written science answers, unverified), stem_crawl (flashcard
+    # and exam-prep pages, opinion pieces), omr_reason / math15_r1 (looping reasoning traces), sci15_qa (bare short answers)
+    (r'^ground20$', 3.0), (r'^medtext19$', 3.0), (r'^textbook19$', 4.0),
+    (r'^(mmlux23_v8|arcx23|obqa23|phys23_v7|sci_mmlu_bal)$', 2.0),
+    (r'^flan_v7$', 0.5), (r'^tulu_sft_v7$', 0.6),
     (r'^(code27_kod|code_he)$', 3.0),                                   # execution-verified code
     (r'^rc_orca27$', 0.5),                                              # noisy AQuA chain-of-thought items inside
     (r'^(rc_narr27|rc_dream27|rc_c327)$', 2.0),                         # reading comprehension
     (r'^(b17_hellaswag_c_v7|b17_winogrande_c|b17_piqa_c|b17_siqa_c|b17_csqa_c)$', 3.0),   # commonsense layouts
     (r'^(b17|b17c|b18)_', 2.0),                                         # every other benchmark layout (train splits)
     (r'^(mmlux23_v8|arcx23|obqa23|phys23_v7|sci_mmlu_bal)$', 1.5),
-    (r'^(med30|long30|rev30|moral30|var30)$', 3.0),                     # verified rationales (tiny sets, capped below)
+    (r'^(med30|moral30|var30)$', 3.0),                     # verified rationales (tiny sets, capped below)
     (r'^(tbr19|textbook19)$', 2.0),                                     # textbook questions with worked answers
     (r'^(mathshort19_|gsmmeta19|drill22|logic20)', 1.5),
     (r'^(zhwiki20|zhexam20|zhclue20)$', 1.5),
