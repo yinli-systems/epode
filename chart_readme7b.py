@@ -2,7 +2,7 @@
 """Two README charts for Epode Saga 7B (2026-11-15), static SVG (GitLab renders it in markdown; no script, no hover).
 
   reports/charts/readme_tokens_vs_avg8.svg  avg8 (8 zero-shot tasks, OLMo protocol) against tokens trained (log x),
-                                            marker area = active parameters per token. Saga = the weight average v_b of
+                                            marker area = active parameters per token. Saga = the weight average named in
                                             reports/data/radar7b_ours.json; public 7B models = the published OLMo-protocol
                                             numbers already used by chart_radar7b_public.py (dict P there, read with ast).
   reports/charts/readme_serving_speed.svg   speed-up of our serving engine (hf/serve_epode.py) over vLLM 0.20 with the
@@ -19,7 +19,7 @@ T8 = ['hellaswag', 'arc_challenge', 'arc_easy', 'piqa', 'winogrande', 'boolq', '
 P = ast.literal_eval(re.search(r'^P = (\{.*\})$', open('chart_radar7b_public.py').read(), re.M).group(1))
 J = json.load(open('reports/data/radar7b_ours.json'))
 SAGA = sum(J['values'][k] for k in T8) / 8
-assert abs(SAGA - 69.80) < 0.005, SAGA                                   # positive control (README table)
+assert abs(SAGA - {'v_b': 69.80, 'va9_t': 70.22}[J['model']]) < 0.005, SAGA   # positive control (eval pod: v_b README table, va9_t run_va9t.log)
 # training tokens as published (model cards / papers); all dense, all ~7B active
 TOK = {'Llama 2 7B': 2.0e12, 'OLMo 7B (2024-04)': 2.05e12, 'Falcon-7B': 1.5e12, 'OLMo 7B (2024-07)': 2.75e12, 'MPT-7B': 1.0e12,
        'LLaMA 7B': 1.0e12, 'OLMo 7B (2024-02)': 2.46e12, 'RPJ-INCITE-7B': 1.0e12, 'Pythia 6.9B': 0.3e12}
@@ -86,7 +86,7 @@ a(f'<text x="{sx + 22:.1f}" y="{sy + 24:.1f}" font-size="12.5" fill="{C1}" font-
 a(f'<text x="{sx + 22:.1f}" y="{sy + 40:.1f}" font-size="12" fill="{C1}">avg8 {SAGA - best[2]:+.2f} ({SAGA:.2f} vs {best[2]:.2f})</text>')
 a(f'<text x="24" y="{H - 56}" font-size="10.5" fill="{MUTED}">avg8 = HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ, 0-shot. Public numbers: OLMo paper (arXiv 2402.00838, '
   f'table 3) and the</text>')
-a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">OLMo-7B-0724 model card (ARC / OBQA unconditional normalisation, HellaSwag / PIQA per-token). Saga: weight average v_b (steps up to 30,000) '
+a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">OLMo-7B-0724 model card (ARC / OBQA unconditional normalisation, HellaSwag / PIQA per-token). Saga: weight average ' + J['model'] + ' (' + str(J['tokens_b']) + 'B tokens) '
   f'rescored in the</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">same protocol; its training continues. Note 0.5B, Verse 1B and Canto 3.3B were scored with another harness and are not plotted.</text>')
 a('</svg>')

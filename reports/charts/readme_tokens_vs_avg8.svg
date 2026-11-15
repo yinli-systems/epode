@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
 <rect width="1000" height="640" fill="#fcfcfb"/>
 <text x="24" y="34" font-size="20" font-weight="700" fill="#0b0b0b">Epode Saga 7B: base-model quality per training token</text>
-<text x="24" y="57" font-size="13" fill="#52514e">Saga: 69.80 avg8 after 63B tokens with 1.39B active parameters. The open 7B base models trained on 5x to 44x as many tokens with 5x the active parameters.</text>
+<text x="24" y="57" font-size="13" fill="#52514e">Saga: 70.22 avg8 after 67B tokens with 1.39B active parameters. The open 7B base models trained on 4x to 41x as many tokens with 5x the active parameters.</text>
 <text x="24" y="76" font-size="11.5" fill="#7a7974">Same 8 zero-shot tasks and the same scoring rules (OLMo protocol) for every model. Marker area = active parameters per token.</text>
 <circle cx="34" cy="102" r="8" fill="#2a78d6"/><text x="48" y="106" font-size="12" fill="#0b0b0b" font-weight="650">Epode Saga 7B (ours), MoE 1.39B active</text>
 <circle cx="326" cy="102" r="8" fill="#9a9994" fill-opacity="0.5"/><text x="340" y="106" font-size="12" fill="#52514e">open 7B base model, dense 7B active</text>
@@ -57,13 +57,13 @@
 <text x="650" y="270.5" font-size="11.5" fill="#52514e">OLMo 7B (2024-02) <tspan font-weight="650">69.3</tspan><tspan fill="#7a7974">, 2.46T tokens</tspan></text>
 <text x="488.7" y="345.1" font-size="11.5" fill="#52514e">RPJ-INCITE-7B <tspan font-weight="650">66.6</tspan><tspan fill="#7a7974">, 1T</tspan></text>
 <text x="343.8" y="486.5" font-size="11.5" fill="#52514e">Pythia 6.9B <tspan font-weight="650">63.0</tspan><tspan fill="#7a7974">, 0.3T</tspan></text>
-<line x1="135.2" x2="551.1" y1="217.8" y2="217.8" stroke="#2a78d6" stroke-width="1.4" stroke-dasharray="5 4"/>
-<circle cx="135.2" cy="217.8" r="14.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2.5"/>
-<text x="121.2" y="177.8" font-size="15" fill="#0b0b0b" font-weight="750">Epode Saga 7B  69.80</text>
-<text x="121.2" y="193.8" font-size="11" fill="#52514e">1.39B active / 6.93B total, 63B tokens</text>
-<text x="157.2" y="241.8" font-size="12.5" fill="#2a78d6" font-weight="650">32x fewer tokens than Llama 2 7B</text>
-<text x="157.2" y="257.8" font-size="12" fill="#2a78d6">avg8 -0.70 (69.80 vs 70.50)</text>
+<line x1="142.6" x2="551.1" y1="201.4" y2="201.4" stroke="#2a78d6" stroke-width="1.4" stroke-dasharray="5 4"/>
+<circle cx="142.6" cy="201.4" r="14.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2.5"/>
+<text x="128.6" y="161.4" font-size="15" fill="#0b0b0b" font-weight="750">Epode Saga 7B  70.22</text>
+<text x="128.6" y="177.4" font-size="11" fill="#52514e">1.39B active / 6.93B total, 67B tokens</text>
+<text x="164.6" y="225.4" font-size="12.5" fill="#2a78d6" font-weight="650">30x fewer tokens than Llama 2 7B</text>
+<text x="164.6" y="241.4" font-size="12" fill="#2a78d6">avg8 -0.28 (70.22 vs 70.50)</text>
 <text x="24" y="584" font-size="10.5" fill="#7a7974">avg8 = HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ, 0-shot. Public numbers: OLMo paper (arXiv 2402.00838, table 3) and the</text>
-<text x="24" y="599" font-size="10.5" fill="#7a7974">OLMo-7B-0724 model card (ARC / OBQA unconditional normalisation, HellaSwag / PIQA per-token). Saga: weight average v_b (steps up to 30,000) rescored in the</text>
+<text x="24" y="599" font-size="10.5" fill="#7a7974">OLMo-7B-0724 model card (ARC / OBQA unconditional normalisation, HellaSwag / PIQA per-token). Saga: weight average va9_t (67B tokens) rescored in the</text>
 <text x="24" y="614" font-size="10.5" fill="#7a7974">same protocol; its training continues. Note 0.5B, Verse 1B and Canto 3.3B were scored with another harness and are not plotted.</text>
 </svg>
