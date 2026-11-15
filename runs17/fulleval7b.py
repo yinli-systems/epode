@@ -3,6 +3,8 @@ the same EpodeForCausalLM as the HF export) with lm-eval's own HFLM (full logits
 step-8000..10000 full suites (runs17/suite_full.sh): 0-shot core9, 5-shot MMLU and MMLU-Pro, 8-shot GSM8K CoT, ...
 Every item is written to <out>/<name>.samples.jsonl (question, target, model output or option log-likelihoods, per-item score).
 --shard i/n scores every n-th item starting at i (single tasks only), so one long task can run in n processes.
+Full runs (no --limit / --shard) reuse built requests and tokenised (context, continuation) pairs from /opt/t18/evalcache
+(hf17/evalcache17.py, 2026-11-15); scores are unchanged, only the rebuild / re-tokenisation is skipped. KF_EVALCACHE=0 turns it off.
 usage: fulleval7b.py --ckpt X.pt --out DIR --specs "task[,task]:shots:batch[:gen_kwargs]" ... [--limit N] [--shard i/n]"""
 import argparse, json, os, sys, time
 sys.path.insert(0, '/opt/keyframe-v12-20261106/hf17'); sys.path.insert(0, '/opt/剪辑小模型')
@@ -10,6 +12,9 @@ ap = argparse.ArgumentParser(); ap.add_argument('--ckpt', required=True); ap.add
 ap.add_argument('--specs', nargs='+', required=True); ap.add_argument('--limit', type=float, default=None)
 ap.add_argument('--mem-frac', type=float, default=0.0); ap.add_argument('--shard', default='')
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+import evalcache17                   # before lm_eval: its cache module reads LM_HARNESS_CACHE_PATH at import
+use_cache = os.environ.get('KF_EVALCACHE', '1') != '0' and a.limit is None and not a.shard
+if use_cache: os.environ['LM_HARNESS_CACHE_PATH'] = evalcache17.request_cache_dir('/opt/keyframe-v12-20261106/evals17/tasks', 1234)
 import torch
 if a.mem_frac: torch.cuda.set_per_process_memory_fraction(a.mem_frac)
 torch.backends.cuda.enable_cudnn_sdp(False)
@@ -18,6 +23,11 @@ from lm_eval import simple_evaluate
 from lm_eval.models.huggingface import HFLM
 from lm_eval.tasks import TaskManager, get_task_dict
 from lm_eval17 import build_direct
+class CachedHFLM(HFLM):
+    tokcache = None
+    def _encode_pair(self, context, continuation):
+        if self.tokcache is None: return super()._encode_pair(context, continuation)
+        return self.tokcache.get(context, continuation, super()._encode_pair)
 R = '/opt/keyframe-v12-20261106'
 tok = PreTrainedTokenizerFast(tokenizer_file=R + '/tok17/bpe65536_r1.json', bos_token='<|eot|>', eos_token='<|eot|>', pad_token='<|eot|>')
 t0 = time.time(); model = build_direct(a.ckpt, R + '/kf7b65_cfg.json').eval()
@@ -34,11 +44,20 @@ for spec in a.specs:
             assert not isinstance(task, dict), 'shards are for single tasks'
             samples[t] = list(range(i, len(task.eval_docs), n))
     t1 = time.time()
+    # one TokCache per spec, kept across OOM retries (each retry used to re-tokenise everything: MMLU-Pro 32 -> 16 -> 8 -> 4
+    # cost ~10 min on 2026-11-15), and the batch that last worked for this spec + memory fraction is the starting batch
+    tc = evalcache17.TokCache(R + '/tok17/bpe65536_r1.json', True, f'{name}-{shots}shot') if use_cache else None
+    bkey = f'{spec}|{a.mem_frac}'; bok = evalcache17.batch_ok() if use_cache else {}
+    if bkey in bok and bok[bkey] < batch: print('FULLEVAL_BATCH start at', bok[bkey], 'instead of', batch, '(last good)', flush=True); batch = bok[bkey]
     while True:
         try:
-            lm = HFLM(pretrained=model, tokenizer=tok, batch_size=batch, max_length=4096, add_bos_token=True)
+            lm = CachedHFLM(pretrained=model, tokenizer=tok, batch_size=batch, max_length=4096, add_bos_token=True)
+            lm.tokcache = tc
             res = simple_evaluate(model=lm, tasks=tasks, num_fewshot=shots, gen_kwargs=gk, limit=a.limit, samples=samples, task_manager=tm,
+                                  cache_requests=use_cache,
                                   confirm_run_unsafe_code=True, random_seed=1234, numpy_random_seed=1234, torch_random_seed=1234, fewshot_random_seed=1234)
+            if tc is not None:
+                tc.save(); evalcache17.batch_ok(bkey, batch); print('FULLEVAL_TOKCACHE', name, 'hits', tc.hits, 'new', tc.miss, 'batch', batch, flush=True)
             break
         except torch.OutOfMemoryError:
             if batch <= 1: raise
