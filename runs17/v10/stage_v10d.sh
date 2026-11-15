@@ -14,7 +14,8 @@ D=$((TOT - S0)); [ $D -gt 0 ] || { echo "REFUSED: bad steps"; exit 1; }
 [ -n "$MD5" ] && [ "$(md5sum mix7b65_v10d.env 2>/dev/null | cut -c1-32)" = "$MD5" ] || { echo "REFUSED: mix7b65_v10d.env missing or md5 differs"; exit 1; }
 . ./mix7b65_v10d.env; miss=0
 for d in $(echo "$KF_MIX" | tr ',' '\n' | cut -d= -f1 | sort -u); do
-  ls $T/$d/*.u16 > /dev/null 2>&1 && [ -e reels_7b65/$d ] || { echo "MISSING DOMAIN $d"; miss=1; }; done; [ $miss = 0 ] || exit 1
+  ls $T/$d/*.u16 > /dev/null 2>&1 || { echo "MISSING DOMAIN $d"; miss=1; continue; }
+  [ -e reels_7b65/$d ] || ln -s $T/$d reels_7b65/$d; done; [ $miss = 0 ] || exit 1   # same link the launcher makes
 [ "$KF_MIX" = "$KF_DECAY_MIX" ] || { echo "REFUSED: the two mixes of the decay file differ"; exit 1; }
 CUDA_VISIBLE_DEVICES= nice -n 19 /opt/omni-tide-20261102/.venv/bin/python -c "
 import sys; sys.path.insert(0, '$R'); from kf12_reels import MixedReels

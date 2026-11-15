@@ -8,7 +8,7 @@ and only half of the FineWeb-Edu share (7.5% against 15.5%).
 Rules
   base      v9 stable shares (every domain in it passed the v5-v9 audits and is on both pods)
   tilt      per-domain multipliers / fixed shares below (TILT), then all free domains are scaled so the mix sums to 1
-  dropped   aqua30 (garbled rationales) and dis30 (off-topic distractors): found by the 2026-11-15 audit; fc_mmlu_cf
+  dropped   aqua30, dis30, rev30, law29 (replaced by their cleaned _f36 builds), fc_mmlu_cf, rc_hotpot27
   repeats   consumed tokens = report of mix_v9.py at 30,000 + v9 stable share x steps since; a domain may not pass CAP
             epochs in total, and small sets (< SMALL tokens) may not take more than DCAP further passes in the decay
             (fewer repeats: less verbatim repetition)
@@ -23,13 +23,13 @@ FIX = {   # fixed shares (fractions of the decay mix)
     # FineWeb-Edu 15.5% -> 21%: the two fresh score-4 samples (read < 0.15 passes) carry the breadth
     'fwedu13_v7': 0.060, 'fwedu4_27': 0.075, 'fwedu4b_28': 0.075,
     # general web stays (HellaSwag lever is total general-web share); everyday-life text up a little
-    'dclm16f_v7': 0.085, 'dclm13_v7': 0.050, 'life29': 0.030,
+    'dclm16f_v7': 0.080, 'dclm13_v7': 0.040, 'life29': 0.020,   # life29: about a quarter spun SEO pages (weakness-session read)
     # papers / Q&A sites down (least related to any target, se16 already read 1.4 times)
     'wiki13_v7': 0.070, 'pes2o16_v7': 0.040, 'sci_pdf_v7': 0.025, 'se16_v8': 0.020,
     # code ~17%: raw code down, verified / execution-checked sets up to their caps
-    'code_v7': 0.038, 'swallow_code_v8': 0.036, 'crane_code': 0.050, 'stack_edu_top_v8': 0.030,
+    'code_v7': 0.038, 'swallow_code_v8': 0.036, 'crane_code': 0.058, 'stack_edu_top_v8': 0.030,
     # maths ~15%: worked solutions and Q&A up
-    'crane_math_v7': 0.050, 'finemath13_v8': 0.035, 'infimath13_v7': 0.022, 'nccmath16_v7': 0.010,
+    'crane_math_v7': 0.060, 'finemath13_v8': 0.035, 'infimath13_v7': 0.022, 'nccmath16_v7': 0.010,
     'swallow_math_qa_v8': 0.015, 'msol16_r1_v8': 0.011,
     # reading comprehension, multi-step reasoning, instructions
     # (decoded sample read 2026-11-15, 3 docs per domain on pod M)
@@ -38,11 +38,13 @@ FIX = {   # fixed shares (fractions of the decay mix)
     'gen_reason_v8': 0.006,                    # "Okay, so I need to ... Wait ... Hmm" traces: cut from 1.12% (looping style)
     'pg19_28': 0.010, 'wikilead19': 0.008,
     'fc_mmlu_cf': 0.0,                         # context-free cloze items with arbitrary answers ("... is identified as: Jill")
-    'aqua30': 0.0, 'dis30': 0.0,
+    'aqua30': 0.0, 'dis30': 0.0, 'rev30': 0.0, 'law29': 0.0,       # replaced by the cleaned _f36 builds (NEW below)
+    'rc_hotpot27': 0.0,                        # 5% of its passages overlap BoolQ-val / SciQ-test passages (decon36)
 }
 MULT = [   # multipliers on the stable share for everything not fixed (first match wins)
     (r'^(code27_kod|code_he)$', 3.0),                                   # execution-verified code
-    (r'^(rc_orca27|rc_narr27|rc_dream27|rc_c327)$', 2.0),               # reading comprehension
+    (r'^rc_orca27$', 0.5),                                              # noisy AQuA chain-of-thought items inside
+    (r'^(rc_narr27|rc_dream27|rc_c327)$', 2.0),                         # reading comprehension
     (r'^(b17_hellaswag_c_v7|b17_winogrande_c|b17_piqa_c|b17_siqa_c|b17_csqa_c)$', 3.0),   # commonsense layouts
     (r'^(b17|b17c|b18)_', 2.0),                                         # every other benchmark layout (train splits)
     (r'^(mmlux23_v8|arcx23|obqa23|phys23_v7|sci_mmlu_bal)$', 1.5),
@@ -51,6 +53,12 @@ MULT = [   # multipliers on the stable share for everything not fixed (first mat
     (r'^(mathshort19_|gsmmeta19|drill22|logic20)', 1.5),
     (r'^(zhwiki20|zhexam20|zhclue20)$', 1.5),
 ]
+# cleaned builds of the weakness session (2026-11-15, /workspace/kf_data36 -> /opt/data36/out/w<k>, md5-checked, per-worker
+# halves): name -> (tokens of the smaller half, decay share). dis36_f36: on-topic distractors, program-verified; aqua30_f36:
+# only rationales whose computations all re-compute; rev30_f36: deduplicated; law29_f36: e-mails / phones / pagination removed
+NEW = {'rev30_f36': (6614903, 0.0010), 'law29_f36': (41845500, 0.0040), 'dis36_f36': (54142, 0.0002), 'aqua30_f36': (126761, 0.0002)}
+for n, (av, sh) in NEW.items():
+    rep[n] = dict(avail=av, shared=False, consumed_epochs=0.0); st[n] = 0.0; FIX[n] = sh
 tg = {}
 for d, w in st.items():
     if d in FIX: tg[d] = FIX[d]
