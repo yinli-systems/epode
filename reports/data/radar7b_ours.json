@@ -1,7 +1,7 @@
 {
  "model": "v_b",
- "label": "权重平均 v_b：soup6 与 27,000–30,000 步各 1/5",
- "tokens_b": 630,
+ "label": "weight average v_b: an earlier average and steps 27,000-30,000, 1/5 each",
+ "tokens_b": 63,
  "values": {
   "hellaswag": 63.43,
   "arc_challenge": 52.9,
@@ -13,11 +13,14 @@
   "sciq": 97.1,
   "gsm8k": 59.36,
   "mmlu": 51.65,
-  "tqa": 39.85
+  "tqa": 39.85,
+  "copa": null,
+  "humaneval": 32.93,
+  "mbpp": null
  },
  "change": {
-  "arc_obqa": "OBQA 42.4 → 55.0，ARC-C 49.7 → 52.9，ARC-E 79.1 → 74.8",
-  "hs_piqa": "HellaSwag 64.7 → 63.4，PIQA 76.7 → 75.7"
+  "arc_obqa": "OBQA 42.4 &rarr; 55.0, ARC-C 49.7 &rarr; 52.9, ARC-E 79.1 &rarr; 74.8",
+  "hs_piqa": "HellaSwag 64.7 &rarr; 63.4, PIQA 76.7 &rarr; 75.7"
  },
  "source": "eval pod /opt/t18/unc/v_b_unc.json (2026-11-15 23:18 UTC), full_v_b summary (WinoGrande, BoolQ, SciQ acc, GSM8K, MMLU); /opt/t18/unc/v_b_ptok.json (23:34 UTC), /opt/t18/unc/tqa_v_b (truthfulqa_mc2 0-shot, 23:42 UTC)"
 }

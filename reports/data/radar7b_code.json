@@ -1,0 +1,13 @@
+{
+ "Llama 2 7B": {
+  "humaneval": 13.41,
+  "mbpp": 23.0,
+  "model": "NousResearch/Llama-2-7b-hf"
+ },
+ "OLMo 7B (2024-02)": {
+  "humaneval": 14.63,
+  "mbpp": 22.2,
+  "model": "allenai/OLMo-7B-hf"
+ },
+ "_source": "eval pod /opt/t18/codebase/summary.jsonl (vLLM 0.20 + lm-eval 0.4.13, HumanEval 0-shot, MBPP 3-shot, greedy pass@1)"
+}

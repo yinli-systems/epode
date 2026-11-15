@@ -17,13 +17,13 @@ T8 = [('hellaswag', 'HellaSwag'), ('arc_challenge', 'ARC-Challenge'), ('arc_easy
 J = json.load(open('reports/data/radar7b_ours.json'))
 OURS = {k: J['values'][k] for k in ('hellaswag', 'arc_challenge', 'arc_easy', 'piqa', 'winogrande', 'boolq', 'openbookqa', 'sciq')}
 # series: name, values, sub-label (active / total, training tokens), color (Okabe-Ito, colour-blind safe), ours?
-S = [('Epode Saga 7B（我们）', OURS, f"激活 1.39B / 总 6.93B · 约 {J['tokens_b']} 亿 token（{J['label']}）", '#0072B2', True),
-     ('Llama 2 7B', P['Llama 2 7B'], 'dense 7B · 2 万亿 token', '#E69F00', False),
-     ('OLMo 7B (2024-04)', P['OLMo 7B (2024-04)'], 'dense 7B · 2.05 万亿 token', '#009E73', False),
-     ('Falcon-7B', P['Falcon-7B'], 'dense 7B · 1.5 万亿 token', '#CC79A7', False),
-     ('OLMo 7B (2024-07)', P['OLMo 7B (2024-07)'], 'dense 7B · 2.75 万亿 token', '#D55E00', False),
-     ('MPT-7B', P['MPT-7B'], 'dense 7B · 1 万亿 token', '#56B4E9', False),
-     ('LLaMA 7B', P['LLaMA 7B'], 'dense 7B · 1 万亿 token', '#7A7A7A', False),
+S = [('Epode Saga 7B (ours)', OURS, f"MoE, 1.39B active / 6.93B total · about {J['tokens_b']}B tokens ({J['label']})", '#0072B2', True),
+     ('Llama 2 7B', P['Llama 2 7B'], 'dense 7B · 2T tokens', '#E69F00', False),
+     ('OLMo 7B (2024-04)', P['OLMo 7B (2024-04)'], 'dense 7B · 2.05T tokens', '#009E73', False),
+     ('Falcon-7B', P['Falcon-7B'], 'dense 7B · 1.5T tokens', '#CC79A7', False),
+     ('OLMo 7B (2024-07)', P['OLMo 7B (2024-07)'], 'dense 7B · 2.75T tokens', '#D55E00', False),
+     ('MPT-7B', P['MPT-7B'], 'dense 7B · 1T tokens', '#56B4E9', False),
+     ('LLaMA 7B', P['LLaMA 7B'], 'dense 7B · 1T tokens', '#7A7A7A', False),
 ]
 REST = ['OLMo 7B (2024-02)', 'RPJ-INCITE-7B', 'Pythia 6.9B']   # table only (keeps the radar readable)
 # GSM8K: OLMo-7B-0724 card (Llama / Llama 2 / OLMo 8-shot CoT, Falcon / MPT 5-shot); RPJ / Pythia not published
@@ -41,14 +41,29 @@ TQ = {'Llama 2 7B': 38.5, 'OLMo 7B (2024-04)': 35.8, 'Falcon-7B': 34.0, 'OLMo 7B
       'OLMo 7B (2024-02)': 36.0, 'RPJ-INCITE-7B': None, 'Pythia 6.9B': None}
 for n, g in TQ.items(): P[n]['tqa'] = g
 OURS['tqa'] = J['values']['tqa']
-T8 = T8 + [('gsm8k', 'GSM8K'), ('mmlu', 'MMLU'), ('tqa', 'TruthfulQA')]
+# COPA (0-shot): OLMo-7B-0424 / 0724 model cards (Llama-7b 91, Llama2-7b 86, Falcon-7b 86, Mpt-7b 85, OLMo-7B 90,
+# OLMo 7B April 2024 86, OLMo 7B July 2024 84); the OLMo paper has no COPA; RPJ-INCITE / Pythia not published. Ours: lm-eval copa.
+CP = {'Llama 2 7B': 86.0, 'OLMo 7B (2024-04)': 86.0, 'Falcon-7B': 86.0, 'OLMo 7B (2024-07)': 84.0, 'MPT-7B': 85.0, 'LLaMA 7B': 91.0,
+      'OLMo 7B (2024-02)': 90.0, 'RPJ-INCITE-7B': None, 'Pythia 6.9B': None}
+for n, g in CP.items(): P[n]['copa'] = g
+OURS['copa'] = J['values']['copa']
+# HumanEval (0-shot) / MBPP (3-shot), pass@1: no comparable published numbers for most of these models, so every value
+# on these two axes is our own run with one harness (lm-eval 0.4.13 through vLLM, runs17/v8/code_base*.sh; control:
+# Llama-2-7B 13.4 / 23.0 against its paper's 12.8 / 20.8). Data: reports/data/radar7b_code.json
+C = json.load(open('reports/data/radar7b_code.json'))
+for n in P: P[n]['humaneval'], P[n]['mbpp'] = C.get(n, {}).get('humaneval'), C.get(n, {}).get('mbpp')
+OURS['humaneval'], OURS['mbpp'] = J['values']['humaneval'], J['values']['mbpp']
+T8 = T8 + [('copa', 'COPA'), ('gsm8k', 'GSM8K'), ('mmlu', 'MMLU'), ('tqa', 'TruthfulQA'), ('humaneval', 'HumanEval'), ('mbpp', 'MBPP')]
+T8 = [(k, l) for k, l in T8 if all(s[1].get(k) is not None for s in S)]   # an axis appears once every plotted model has a number
+HAS = {k for k, _ in T8}
+A8_KEYS = {"hellaswag", "arc_challenge", "arc_easy", "piqa", "winogrande", "boolq", "openbookqa", "sciq"}
 avg = lambda v: sum(v[k] for k, _ in T8[:8]) / 8   # avg8 = the eight zero-shot tasks, without GSM8K / MMLU
 avg10 = lambda v: None if any(v.get(k) is None for k, _ in T8) else sum(v[k] for k, _ in T8) / len(T8)
-W, H, CX, CY, RR = 760, 640, 380, 322, 236
+W, H, CX, CY, RR = 780, 650, 390, 326, 236
 LO, HI = 0.0, 100.0                       # radial axis: centre = 30, edge = 100 (labelled rings)
 ang = lambda i: -math.pi / 2 + 2 * math.pi * i / len(T8)
 pt = lambda i, v: (CX + RR * (max(v, LO) - LO) / (HI - LO) * math.cos(ang(i)), CY + RR * (max(v, LO) - LO) / (HI - LO) * math.sin(ang(i)))
-svg = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="雷达图：8 项零样本任务上 Epode Saga 7B 与同档模型的准确率" xmlns="http://www.w3.org/2000/svg">']
+svg = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Radar chart: accuracy of Epode Saga 7B and public 7B base models on 12 tasks" xmlns="http://www.w3.org/2000/svg">']
 for r in (20, 40, 60, 80, 100):     # rings
     pts = ' '.join(f'{x:.1f},{y:.1f}' for x, y in (pt(i, r) for i in range(len(T8))))
     svg.append(f'<polygon points="{pts}" class="grid{" edge" if r == 100 else ""}"/>')
@@ -77,13 +92,13 @@ rows = ''.join(f'<tr class="{"me" if ours else ""}"><th><span class="sw" style="
                f'<td{" class=best" if avg(v) == max(avg(s[1]) for s in S) else ""}>{avg(v):.2f}</td>' + (f'<td{" class=best" if avg10(v) == max(avg10(s[1]) for s in S) else ""}>{avg10(v):.2f}</td></tr>' if avg10(v) is not None else '<td>—</td></tr>') for name, v, sub, col, ours in S + [(n, P[n], '', '#bbbbbb', False) for n in REST])
 legend = ''.join(f'<li class="{"me" if ours else ""}"><span class="ln" style="background:{col}"></span><div><b>{name}</b><small>{sub}</small></div></li>'
                  for name, v, sub, col, ours in S)
-html = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>7B 级 MoE 雷达对比</title><style>
+html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7B Base Model Radar</title><style>
 :root{{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#7a7974;--grid:#e6e5e1;--edge:#bdbcb7;--card:#ffffff;--hl:#eef4fb}}
 @media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#151514;--ink:#f2f1ee;--ink2:#c9c8c3;--muted:#9a9994;--grid:#2c2c2a;--edge:#4a4a47;--card:#1c1c1b;--hl:#16283a}}}}
 :root[data-theme="dark"]{{--bg:#151514;--ink:#f2f1ee;--ink2:#c9c8c3;--muted:#9a9994;--grid:#2c2c2a;--edge:#4a4a47;--card:#1c1c1b;--hl:#16283a}}
 body{{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif}}
-main{{max-width:1080px;margin:0 auto;padding:28px 16px 40px}}
+main{{max-width:1200px;margin:0 auto;padding:28px 16px 40px}}
 h1{{font-size:21px;margin:0 0 6px;font-weight:650}} .lede{{color:var(--ink2);margin:0 0 18px;font-size:14px;line-height:1.55}}
 .wrap{{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}} .chart{{flex:1 1 560px;min-width:0}} svg{{width:100%;height:auto;display:block}}
 .grid{{fill:none;stroke:var(--grid);stroke-width:1}} .edge{{stroke:var(--edge)}} .ring{{font-size:10.5px;fill:var(--muted)}} .axis{{font-size:13px;fill:var(--ink2);font-weight:600}}
@@ -97,11 +112,11 @@ thead th{{color:var(--muted);font-weight:600;font-size:12px}} tbody th{{text-ali
 .sw{{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}}
 .val{{font-size:12px;font-weight:700;fill:#0072B2;paint-order:stroke;stroke:var(--bg);stroke-width:3px}} .tbl{{overflow-x:auto}} .note{{color:var(--muted);font-size:12px;line-height:1.6;margin-top:14px}}
 </style></head><body><main>
-<h1>7B 基础模型：8 项零样本常识 / 知识题 + GSM8K + MMLU + TruthfulQA（公开数字）</h1>
-<p class="lede">准确率（%），8 项都是 0-shot。对手的数字来自 OLMo 论文（arXiv 2402.00838 v4 表 3）和 OLMo-7B-0724 模型卡，用的是同一套测法；我们的是自己的评测。我们只训练了约 {J['tokens_b']} 亿 token，对手是 1–2.75 万亿。另加三根轴：GSM8K（数学应用题）、MMLU（5-shot 知识题）、TruthfulQA MC2（是否复述常见错误说法）。圆心 = 0，外圈 = 100；鼠标停在点上看数值。</p>
+<h1>7B base models: eight zero-shot tasks plus {", ".join(l for k, l in T8 if k not in A8_KEYS)}</h1>
+<p class="lede">Accuracy (%{", pass@1 for code" if "humaneval" in HAS else ""}). The eight zero-shot tasks use the OLMo evaluation protocol; the public models' numbers are the published ones from the OLMo paper (arXiv 2402.00838 v4, table 3) and the OLMo-7B-0424 / 0724 model cards. Ours are our own runs. Saga has seen about {J['tokens_b']}B training tokens; the other models 1T to 2.75T. Extra axes: {', '.join(x for k, x in (('copa', 'COPA (causal reasoning, 0-shot)'), ('gsm8k', 'GSM8K (grade-school maths)'), ('mmlu', 'MMLU (5-shot knowledge)'), ('tqa', 'TruthfulQA MC2 (avoiding common misconceptions)'), ('humaneval', 'HumanEval (code, 0-shot, pass@1)'), ('mbpp', 'MBPP (code, 3-shot, pass@1)')) if k in HAS)}. Centre = 0, outer ring = 100; hover a point for its value.</p>
 <div class="wrap"><div class="chart">{"".join(svg)}</div><ul>{legend}</ul></div>
-<div class="tbl"><table><thead><tr><th style="text-align:left">模型</th>{"".join(f"<th>{lab}</th>" for _, lab in T8)}<th>avg8</th><th>11 项平均</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="note">测法：ARC 和 OpenBookQA 我们也按 OLMo 的“无条件归一化”重算（log P(选项|题目) − log P(选项|“Answer:”)，同一份代码先复现了 lm-eval 的 acc / acc_norm，误差 ≤ 0.3）：{J['change']['arc_obqa']}。HellaSwag 和 PIQA 按 OLMo 的 token 数归一化重算（对照：lm-eval acc / acc_norm 复现，误差 ≤ 0.33）：{J['change']['hs_piqa']}；WinoGrande、BoolQ、SciQ 两边算法相同。8 项零样本题现在全部与对手同一测法。表里另外 3 个模型（OLMo 7B 2024-02、RPJ-INCITE-7B、Pythia 6.9B）只在表里列出，没画线，免得图太乱。GSM8K 的设置不完全一样：我们和 Llama / Llama 2 / OLMo 是 8-shot CoT，Falcon / MPT 是 5-shot；RPJ-INCITE 和 Pythia 没有公开数字（—）。MMLU 是 5-shot，对手数字来自 OLMo-7B-0724 模型卡。avg8 只算 8 项零样本题；11 项平均再加上 GSM8K、MMLU 和 TruthfulQA。TruthfulQA：对手来自 OLMo-7B-0724 模型卡（测法未注明；我们用同一流程重测 Llama-2-7B 得 38.7，与模型卡的 38.5 一致）；我们是 lm-eval truthfulqa_mc2，0-shot。粗体 = 该项最高。</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">Model</th>{"".join(f"<th>{lab}</th>" for _, lab in T8)}<th>avg8</th><th>{len(T8)}-task avg</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="note">Protocol. ARC and OpenBookQA use OLMo's unconditional normalisation (log P(answer | question) &minus; log P(answer | "Answer:")); the same code first reproduced lm-eval's acc / acc_norm within 0.3: {J['change']['arc_obqa']}. HellaSwag and PIQA use per-token normalisation (control within 0.33): {J['change']['hs_piqa']}. WinoGrande, BoolQ and SciQ are scored the same way on both sides, so all eight zero-shot tasks match the public protocol. Three more models (OLMo 7B 2024-02, RPJ-INCITE-7B, Pythia 6.9B) are listed in the table only, to keep the chart readable. GSM8K settings differ slightly: ours and Llama / Llama 2 / OLMo are 8-shot chain of thought, Falcon / MPT 5-shot; RPJ-INCITE and Pythia have no published number (&mdash;). MMLU is 5-shot, public numbers from the OLMo-7B-0724 card. TruthfulQA: public numbers from the OLMo-7B-0724 card (setting not stated; our pipeline gives 38.7 for Llama-2-7B against the card's 38.5); ours is lm-eval truthfulqa_mc2, 0-shot. {'COPA: public numbers from the OLMo-7B-0424 / 0724 cards (the OLMo paper has no COPA); ours is lm-eval copa, 0-shot, 100 questions. ' if 'copa' in HAS else ''}avg8 = the eight zero-shot tasks of the OLMo paper; the {len(T8)}-task average adds the other axes.{' HumanEval and MBPP: every model, ours included, was run by us with the same harness (lm-eval 0.4.13 through vLLM, greedy pass@1); the same pipeline gives Llama-2-7B 13.4 / 23.0 against the 12.8 / 20.8 of its paper.' if 'humaneval' in HAS else ''} Bold = best in the column.</p>
 </main></body></html>'''
 open('reports/charts/radar7b_public.html', 'w').write(html)
 print('wrote reports/charts/radar7b_public.html', {n: round(avg(v), 2) for n, v, *_ in S})
