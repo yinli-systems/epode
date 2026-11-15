@@ -39,11 +39,12 @@ def parse_args():
 
 
 class Req:
-    __slots__ = ('ids', 'max_tokens', 'ignore_eos', 'emit', 'gen', 't0', 't_pf', 't_first')
+    __slots__ = ('ids', 'max_tokens', 'ignore_eos', 'emit', 'gen', 't0', 't_pf', 't_first', 'cancel')
 
     def __init__(s, ids, max_tokens, ignore_eos, emit):
         s.ids, s.max_tokens, s.ignore_eos, s.emit, s.gen, s.t0 = ids, max_tokens, ignore_eos, emit, [], time.time()
         s.t_pf = s.t_first = None                                # prefill start, first token (server clock)
+        s.cancel = False                                         # set by the HTTP side when a stop string appeared
 
 
 class SlotCache:
@@ -473,7 +474,7 @@ class Engine:
             r.gen.append(t)
             full = len(r.ids) + len(r.gen) >= s.L - 1
             fin = None
-            if t == EOS and not r.ignore_eos:
+            if (t == EOS and not r.ignore_eos) or r.cancel:
                 fin = 'stop'
             elif len(r.gen) >= r.max_tokens or full:
                 fin = 'length'
@@ -552,16 +553,28 @@ async def completions(request):
         await resp.write(b'data: [DONE]\n\n')
         await resp.write_eof()
         return resp
-    fin = None
+    stop = body.get('stop') or []                                  # stop strings (lm-eval's `until`), as vLLM: the text
+    stop = [stop] if isinstance(stop, str) else [x for x in stop if x]   # ends before the first one, finish_reason 'stop'
+    fin, cut = None, None
     while True:
         item = await qq.get()
         if item is None:
             break
         if item[1]:
             fin = item[1]
+        if stop and cut is None and item[0] is not None:            # tail window: a stop string may span a few tokens
+            tail = tok.decode(r.gen[-12:])
+            if any(x in tail for x in stop):
+                r.cancel = True; cut = True
+    gen = r.gen[:r.gen.index(EOS)] if (EOS in r.gen and not r.ignore_eos) else r.gen   # EOS not in the text, as vLLM
+    text = tok.decode(gen)
+    if stop:
+        hits = [text.find(x) for x in stop if x in text]
+        if hits:
+            text, fin = text[:min(hits)], 'stop'
     return web.json_response({'id': rid, 'object': 'text_completion', 'created': created, 'model': model, 'usage': usage(),
                               'prompt_token_ids': ids,
-                              'choices': [{'index': 0, 'text': tok.decode(r.gen), 'token_ids': r.gen, 'logprobs': None,
+                              'choices': [{'index': 0, 'text': text, 'token_ids': r.gen, 'logprobs': None,
                                            'finish_reason': fin}]})
 
 

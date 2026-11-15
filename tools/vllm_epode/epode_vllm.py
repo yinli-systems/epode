@@ -14,7 +14,10 @@ Same math as hf/modeling_epode.py (the reference forward):
   * 2 dense SwiGLU layers, then MoE: router logits in fp32, sigmoid scores, top-4 on score + balancing bias, weights =
     chosen scores renormalized (vLLM FusedMoE scoring_func='sigmoid' + e_score_correction_bias, the DeepSeek-V3 rule);
     44 SwiGLU experts (w13 = [gate; up], as vLLM's w13_weight) and one shared expert added outside FusedMoE
-Known difference: FusedMoE returns the routed sum in bf16 (ours sums in fp32)."""
+Known difference: FusedMoE returns the routed sum in bf16 (ours sums in fp32).
+FP8 (vllm serve --quantization fp8): vLLM's online FP8 of every ReplicatedLinear and FusedMoE (weights per-tensor
+scaled e4m3, activations quantized dynamically: W8A8); embedding / head, router, norms stay as above. Ours is W8A16
+(per-output-row weight scales, bf16 activations), so the matched pair is 'FP8 weights', not the identical scheme."""
 from collections.abc import Iterable
 import math
 
@@ -67,12 +70,12 @@ def fp32_param(*shape):
 
 
 class EpodeAttn(nn.Module):
-    def __init__(self, c, layer, is_global, cache_config, prefix):
+    def __init__(self, c, layer, is_global, cache_config, prefix, qc=None):
         super().__init__()
         self.c, hd = c, c.head_dim
-        self.wqg = ReplicatedLinear(c.d, 2 * c.n_head * hd, bias=False, prefix=f'{prefix}.wqg')
-        self.wkv = ReplicatedLinear(c.d, 2 * c.n_kv * hd, bias=False, prefix=f'{prefix}.wkv')
-        self.wo = ReplicatedLinear(c.n_head * hd, c.d, bias=False, prefix=f'{prefix}.wo')
+        self.wqg = ReplicatedLinear(c.d, 2 * c.n_head * hd, bias=False, quant_config=qc, prefix=f'{prefix}.wqg')
+        self.wkv = ReplicatedLinear(c.d, 2 * c.n_kv * hd, bias=False, quant_config=qc, prefix=f'{prefix}.wkv')
+        self.wo = ReplicatedLinear(c.n_head * hd, c.d, bias=False, quant_config=qc, prefix=f'{prefix}.wo')
         self.qn, self.kn = fp32_param(hd), fp32_param(hd)
         self.lam = fp32_param(()) if layer > 0 else None
         theta = (c.rope_theta_global or c.rope_theta) if is_global else c.rope_theta
@@ -98,10 +101,10 @@ class EpodeAttn(nn.Module):
 
 
 class EpodeMLP(nn.Module):
-    def __init__(self, d, ff, prefix):
+    def __init__(self, d, ff, prefix, qc=None):
         super().__init__()
-        self.w13 = ReplicatedLinear(d, 2 * ff, bias=False, prefix=f'{prefix}.w13')
-        self.w2 = ReplicatedLinear(ff, d, bias=False, prefix=f'{prefix}.w2')
+        self.w13 = ReplicatedLinear(d, 2 * ff, bias=False, quant_config=qc, prefix=f'{prefix}.w13')
+        self.w2 = ReplicatedLinear(ff, d, bias=False, quant_config=qc, prefix=f'{prefix}.w2')
 
     def forward(self, h16):
         ab, _ = self.w13(h16)
@@ -111,14 +114,14 @@ class EpodeMLP(nn.Module):
 
 
 class EpodeMoE(nn.Module):
-    def __init__(self, c, prefix):
+    def __init__(self, c, prefix, qc=None):
         super().__init__()
         self.router = nn.Parameter(torch.zeros(c.n_exp, c.d, dtype=torch.float32), requires_grad=False)
         self.bias = nn.Parameter(torch.zeros(c.n_exp, dtype=torch.float32), requires_grad=False)
         self.experts = FusedMoE(num_experts=c.n_exp, top_k=c.moe_top_k, hidden_size=c.d, intermediate_size=c.exp_ff,
                                 renormalize=True, scoring_func='sigmoid', e_score_correction_bias=self.bias,
-                                router_logits_dtype=torch.float32, prefix=f'{prefix}.experts')
-        self.shared = EpodeMLP(c.d, c.shared_ff, f'{prefix}.shared')
+                                router_logits_dtype=torch.float32, quant_config=qc, prefix=f'{prefix}.experts')
+        self.shared = EpodeMLP(c.d, c.shared_ff, f'{prefix}.shared', qc)
 
     def forward(self, h32, h16):
         logits = F.linear(h32, self.router)
@@ -126,13 +129,13 @@ class EpodeMoE(nn.Module):
 
 
 class EpodeBlock(nn.Module):
-    def __init__(self, c, layer, cache_config, prefix):
+    def __init__(self, c, layer, cache_config, prefix, qc=None):
         super().__init__()
         self.is_global = (layer % c.global_every == c.global_every - 1) or layer == c.n_layer - 1
         self.n1, self.n2 = fp32_param(c.d), fp32_param(c.d)
-        self.attn = EpodeAttn(c, layer, self.is_global, cache_config, f'{prefix}.attn')
+        self.attn = EpodeAttn(c, layer, self.is_global, cache_config, f'{prefix}.attn', qc)
         self.is_moe = layer >= c.n_dense
-        self.ffn = EpodeMoE(c, f'{prefix}.ffn') if self.is_moe else EpodeMLP(c.d, c.dense_ff, f'{prefix}.ffn')
+        self.ffn = EpodeMoE(c, f'{prefix}.ffn', qc) if self.is_moe else EpodeMLP(c.d, c.dense_ff, f'{prefix}.ffn', qc)
 
     def forward(self, pos, x, v1):
         a, v1 = self.attn(pos, rms(x, self.n1).to(torch.bfloat16), v1)
@@ -149,7 +152,7 @@ class EpodeModel(nn.Module):
         c = vllm_config.model_config.hf_config
         self.c = c
         self.emb = VocabParallelEmbedding(c.vocab_size, c.d)
-        self.blocks = nn.ModuleList([EpodeBlock(c, i, vllm_config.cache_config, f'{prefix}.blocks.{i}')
+        self.blocks = nn.ModuleList([EpodeBlock(c, i, vllm_config.cache_config, f'{prefix}.blocks.{i}', vllm_config.quant_config)
                                      for i in range(c.n_layer)])
         self.norm = fp32_param(c.d)
 
@@ -188,13 +191,15 @@ class EpodeForCausalLM(nn.Module):
 
     def load_weights(self, weights: Iterable[tuple[str, torch.Tensor]]) -> set[str]:
         """Checkpoint names are the HF port's (emb.weight, blocks.i.attn.wqg.weight, blocks.i.ffn.w13 (E, 2F, d), ...);
-        TP=1, so every tensor is copied whole into its parameter."""
+        TP=1. Through each parameter's own weight_loader when it has one (ReplicatedLinear, FusedMoE per expert and shard,
+        embedding): with --quantization fp8 those parameters start on the meta device and are quantized as they load."""
         params = dict(self.named_parameters())
         loaded = set()
         for name, t in weights:
             n = 'model.' + name
-            n = n.replace('.ffn.w13', '.ffn.experts.w13_weight') if t.dim() == 3 and '.ffn.w13' in n else n
-            n = n.replace('.ffn.w2', '.ffn.experts.w2_weight') if t.dim() == 3 and '.ffn.w2' in n else n
+            moe = t.dim() == 3 and ('.ffn.w13' in n or '.ffn.w2' in n)
+            n = n.replace('.ffn.w13', '.ffn.experts.w13_weight') if moe and '.ffn.w13' in n else n
+            n = n.replace('.ffn.w2', '.ffn.experts.w2_weight') if moe and '.ffn.w2' in n else n
             for a in ('.n1', '.n2', '.attn.qn', '.attn.kn', '.attn.lam', '.ffn.router', '.ffn.bias'):
                 if n.endswith(a + '.weight'):
                     n = n[:-len('.weight')]
@@ -203,9 +208,23 @@ class EpodeForCausalLM(nn.Module):
             if n not in params:
                 raise KeyError(f'checkpoint tensor {name} -> {n} has no parameter')
             p = params[n]
-            if p.shape != t.shape:
-                raise ValueError(f'{name}: checkpoint {tuple(t.shape)} vs parameter {tuple(p.shape)}')
-            p.data.copy_(t.to(p.dtype))
+            wl = getattr(p, 'weight_loader', None)
+            if moe:
+                F = t.size(1) // 2 if n.endswith('w13_weight') else None
+                for e in range(t.size(0)):
+                    if F:
+                        wl(p, t[e, :F], n, shard_id='w1', expert_id=e)
+                        wl(p, t[e, F:], n, shard_id='w3', expert_id=e)
+                    else:
+                        wl(p, t[e], n, shard_id='w2', expert_id=e)
+            elif wl is not None and p.dim() >= 2:
+                if tuple(p.shape) != tuple(t.shape):
+                    raise ValueError(f'{name}: checkpoint {tuple(t.shape)} vs parameter {tuple(p.shape)}')
+                wl(p, t.to(p.dtype))
+            else:
+                if p.shape != t.shape:
+                    raise ValueError(f'{name}: checkpoint {tuple(t.shape)} vs parameter {tuple(p.shape)}')
+                p.data.copy_(t.to(p.dtype))
             loaded.add(n)
         missing = [n for n in params if n not in loaded and not n.startswith('lm_head')]
         if missing:
