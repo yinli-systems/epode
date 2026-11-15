@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="1000" height="640" fill="#fcfcfb"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0b0b0b">Epode Saga 7B: base-model quality per training token</text>
+<text x="24" y="57" font-size="13" fill="#52514e">Saga: 69.80 avg8 after 63B tokens with 1.39B active parameters. The open 7B base models trained on 5x to 44x as many tokens with 5x the active parameters.</text>
+<text x="24" y="76" font-size="11.5" fill="#7a7974">Same 8 zero-shot tasks and the same scoring rules (OLMo protocol) for every model. Marker area = active parameters per token.</text>
+<circle cx="34" cy="102" r="8" fill="#2a78d6"/><text x="48" y="106" font-size="12" fill="#0b0b0b" font-weight="650">Epode Saga 7B (ours), MoE 1.39B active</text>
+<circle cx="326" cy="102" r="8" fill="#9a9994" fill-opacity="0.5"/><text x="340" y="106" font-size="12" fill="#52514e">open 7B base model, dense 7B active</text>
+<line x1="80" x2="620" y1="522.0" y2="522.0" stroke="#e6e5e1"/>
+<text x="72" y="526.0" font-size="11" fill="#7a7974" text-anchor="end">62</text>
+<line x1="80" x2="620" y1="444.0" y2="444.0" stroke="#e6e5e1"/>
+<text x="72" y="448.0" font-size="11" fill="#7a7974" text-anchor="end">64</text>
+<line x1="80" x2="620" y1="366.0" y2="366.0" stroke="#e6e5e1"/>
+<text x="72" y="370.0" font-size="11" fill="#7a7974" text-anchor="end">66</text>
+<line x1="80" x2="620" y1="288.0" y2="288.0" stroke="#e6e5e1"/>
+<text x="72" y="292.0" font-size="11" fill="#7a7974" text-anchor="end">68</text>
+<line x1="80" x2="620" y1="210.0" y2="210.0" stroke="#e6e5e1"/>
+<text x="72" y="214.0" font-size="11" fill="#7a7974" text-anchor="end">70</text>
+<line x1="80" x2="620" y1="132.0" y2="132.0" stroke="#e6e5e1"/>
+<text x="72" y="136.0" font-size="11" fill="#7a7974" text-anchor="end">72</text>
+<line x1="107.4" x2="107.4" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="107.4" y="540" font-size="11" fill="#7a7974" text-anchor="middle">50B</text>
+<line x1="190.8" x2="190.8" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="190.8" y="540" font-size="11" fill="#7a7974" text-anchor="middle">100B</text>
+<line x1="274.1" x2="274.1" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="274.1" y="540" font-size="11" fill="#7a7974" text-anchor="middle">200B</text>
+<line x1="384.3" x2="384.3" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="384.3" y="540" font-size="11" fill="#7a7974" text-anchor="middle">500B</text>
+<line x1="467.7" x2="467.7" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="467.7" y="540" font-size="11" fill="#7a7974" text-anchor="middle">1T</text>
+<line x1="551.1" x2="551.1" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="551.1" y="540" font-size="11" fill="#7a7974" text-anchor="middle">2T</text>
+<line x1="80" x2="620" y1="522" y2="522" stroke="#bdbcb7"/>
+<text x="350.0" y="562" font-size="12" fill="#52514e" text-anchor="middle">tokens trained (log scale)</text>
+<text x="34" y="327.0" font-size="12" fill="#52514e" text-anchor="middle" transform="rotate(-90 34 327.0)">avg8 (%)</text>
+<circle cx="551.1" cy="190.5" r="15.0" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="554.0" cy="195.9" r="15.0" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="516.5" cy="196.8" r="15.0" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="589.4" cy="204.6" r="15.0" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="467.7" cy="218.3" r="15.0" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="467.7" cy="225.6" r="15.0" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="576.0" cy="238.3" r="15.0" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="467.7" cy="341.1" r="15.0" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="322.9" cy="482.5" r="14.9" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<polyline points="551.1,190.5 638,152.5 646,152.5" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="650" y="156.5" font-size="11.5" fill="#52514e">Llama 2 7B <tspan font-weight="650">70.5</tspan><tspan fill="#7a7974">, 2T tokens</tspan></text>
+<polyline points="554.0,195.9 638,171.5 646,171.5" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="650" y="175.5" font-size="11.5" fill="#52514e">OLMo 7B (2024-04) <tspan font-weight="650">70.4</tspan><tspan fill="#7a7974">, 2.05T tokens</tspan></text>
+<polyline points="516.5,196.8 638,190.5 646,190.5" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="650" y="194.5" font-size="11.5" fill="#52514e">Falcon-7B <tspan font-weight="650">70.3</tspan><tspan fill="#7a7974">, 1.5T tokens</tspan></text>
+<polyline points="589.4,204.6 638,209.5 646,209.5" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="650" y="213.5" font-size="11.5" fill="#52514e">OLMo 7B (2024-07) <tspan font-weight="650">70.1</tspan><tspan fill="#7a7974">, 2.75T tokens</tspan></text>
+<polyline points="467.7,218.3 638,228.5 646,228.5" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="650" y="232.5" font-size="11.5" fill="#52514e">MPT-7B <tspan font-weight="650">69.8</tspan><tspan fill="#7a7974">, 1T tokens</tspan></text>
+<polyline points="467.7,225.6 638,247.5 646,247.5" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="650" y="251.5" font-size="11.5" fill="#52514e">LLaMA 7B <tspan font-weight="650">69.6</tspan><tspan fill="#7a7974">, 1T tokens</tspan></text>
+<polyline points="576.0,238.3 638,266.5 646,266.5" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="650" y="270.5" font-size="11.5" fill="#52514e">OLMo 7B (2024-02) <tspan font-weight="650">69.3</tspan><tspan fill="#7a7974">, 2.46T tokens</tspan></text>
+<text x="488.7" y="345.1" font-size="11.5" fill="#52514e">RPJ-INCITE-7B <tspan font-weight="650">66.6</tspan><tspan fill="#7a7974">, 1T</tspan></text>
+<text x="343.8" y="486.5" font-size="11.5" fill="#52514e">Pythia 6.9B <tspan font-weight="650">63.0</tspan><tspan fill="#7a7974">, 0.3T</tspan></text>
+<line x1="135.2" x2="551.1" y1="217.8" y2="217.8" stroke="#2a78d6" stroke-width="1.4" stroke-dasharray="5 4"/>
+<circle cx="135.2" cy="217.8" r="14.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2.5"/>
+<text x="121.2" y="177.8" font-size="15" fill="#0b0b0b" font-weight="750">Epode Saga 7B  69.80</text>
+<text x="121.2" y="193.8" font-size="11" fill="#52514e">1.39B active / 6.93B total, 63B tokens</text>
+<text x="157.2" y="241.8" font-size="12.5" fill="#2a78d6" font-weight="650">32x fewer tokens than Llama 2 7B</text>
+<text x="157.2" y="257.8" font-size="12" fill="#2a78d6">avg8 -0.70 (69.80 vs 70.50)</text>
+<text x="24" y="584" font-size="10.5" fill="#7a7974">avg8 = HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ, 0-shot. Public numbers: OLMo paper (arXiv 2402.00838, table 3) and the</text>
+<text x="24" y="599" font-size="10.5" fill="#7a7974">OLMo-7B-0724 model card (ARC / OBQA unconditional normalisation, HellaSwag / PIQA per-token). Saga: weight average v_b (steps up to 30,000) rescored in the</text>
+<text x="24" y="614" font-size="10.5" fill="#7a7974">same protocol; its training continues. Note 0.5B, Verse 1B and Canto 3.3B were scored with another harness and are not plotted.</text>
+</svg>

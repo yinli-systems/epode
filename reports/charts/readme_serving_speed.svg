@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="1000" height="600" fill="#fcfcfb"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0b0b0b">Epode Saga 7B serving: speed-up over vLLM</text>
+<text x="24" y="57" font-size="13" fill="#52514e">Our engine (fused Triton MoE kernels, CUDA-graph decode, prefill fused into decode steps) against vLLM 0.20 running the same checkpoint.</text>
+<text x="24" y="76" font-size="11.5" fill="#7a7974">One RTX PRO 6000 (96 GB), same client (vllm bench serve, random 512-token prompts, 128 new tokens), mean of 3 runs, bar = 1 std.</text>
+<line x1="330.0" x2="330.0" y1="100" y2="472" stroke="#e6e5e1" stroke-width="1"/>
+<text x="330.0" y="490" font-size="11" fill="#7a7974" text-anchor="middle">0x</text>
+<line x1="442.0" x2="442.0" y1="100" y2="472" stroke="#e6e5e1" stroke-width="1"/>
+<text x="442.0" y="490" font-size="11" fill="#7a7974" text-anchor="middle">0.5x</text>
+<line x1="554.0" x2="554.0" y1="100" y2="472" stroke="#52514e" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="554.0" y="490" font-size="11" fill="#7a7974" text-anchor="middle">1x</text>
+<line x1="666.0" x2="666.0" y1="100" y2="472" stroke="#e6e5e1" stroke-width="1"/>
+<text x="666.0" y="490" font-size="11" fill="#7a7974" text-anchor="middle">1.5x</text>
+<line x1="778.0" x2="778.0" y1="100" y2="472" stroke="#e6e5e1" stroke-width="1"/>
+<text x="778.0" y="490" font-size="11" fill="#7a7974" text-anchor="middle">2x</text>
+<line x1="890.0" x2="890.0" y1="100" y2="472" stroke="#e6e5e1" stroke-width="1"/>
+<text x="890.0" y="490" font-size="11" fill="#7a7974" text-anchor="middle">2.5x</text>
+<text x="554.0" y="94" font-size="11" fill="#52514e" text-anchor="middle" font-weight="600">vLLM BF16 = 1x</text>
+<text x="610.0" y="512" font-size="12" fill="#52514e" text-anchor="middle">speed-up over vLLM BF16 (higher is better; latency rows = vLLM time / our time)</text>
+<text x="300" y="130" font-size="12.5" fill="#0b0b0b" text-anchor="end">Decode latency, concurrency 1</text>
+<text x="300" y="145" font-size="10.5" fill="#7a7974" text-anchor="end">vLLM 3.35 ms</text>
+<rect x="330" y="114" width="302.9" height="16" rx="2" fill="#2a78d6" fill-opacity="0.95"/>
+<line x1="632.7" x2="633.0" y1="122" y2="122" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="639.0" y="126" font-size="11" fill="#0b0b0b" font-weight="650">1.35x <tspan font-weight="400" fill="#7a7974">(2.47 ms)</tspan></text>
+<rect x="330" y="133" width="442.1" height="16" rx="2" fill="#eb6834" fill-opacity="0.8"/>
+<line x1="770.2" x2="773.9" y1="141" y2="141" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="779.9" y="145" font-size="11" fill="#0b0b0b" font-weight="650">1.97x <tspan font-weight="400" fill="#7a7974">(1.70 ms)</tspan></text>
+<text x="300" y="182" font-size="12.5" fill="#0b0b0b" text-anchor="end">Decode latency, concurrency 16</text>
+<text x="300" y="197" font-size="10.5" fill="#7a7974" text-anchor="end">vLLM 6.29 ms</text>
+<rect x="330" y="166" width="278.5" height="16" rx="2" fill="#2a78d6" fill-opacity="0.95"/>
+<line x1="598.4" x2="618.5" y1="174" y2="174" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="624.5" y="178" font-size="11" fill="#0b0b0b" font-weight="650">1.24x <tspan font-weight="400" fill="#7a7974">(5.06 ms)</tspan></text>
+<rect x="330" y="185" width="356.4" height="16" rx="2" fill="#eb6834" fill-opacity="0.8"/>
+<line x1="670.7" x2="702.1" y1="193" y2="193" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="708.1" y="197" font-size="11" fill="#0b0b0b" font-weight="650">1.59x <tspan font-weight="400" fill="#7a7974">(3.96 ms)</tspan></text>
+<text x="300" y="234" font-size="12.5" fill="#0b0b0b" text-anchor="end">Throughput, concurrency 64</text>
+<text x="300" y="249" font-size="10.5" fill="#7a7974" text-anchor="end">vLLM 5,048 tok/s</text>
+<rect x="330" y="218" width="239.9" height="16" rx="2" fill="#2a78d6" fill-opacity="0.95"/>
+<line x1="562.6" x2="577.1" y1="226" y2="226" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="583.1" y="230" font-size="11" fill="#0b0b0b" font-weight="650">1.07x <tspan font-weight="400" fill="#7a7974">(5,406 tok/s)</tspan></text>
+<rect x="330" y="237" width="282.1" height="16" rx="2" fill="#eb6834" fill-opacity="0.8"/>
+<line x1="603.6" x2="620.5" y1="245" y2="245" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="626.5" y="249" font-size="11" fill="#0b0b0b" font-weight="650">1.26x <tspan font-weight="400" fill="#7a7974">(6,356 tok/s)</tspan></text>
+<text x="300" y="286" font-size="12.5" fill="#0b0b0b" text-anchor="end">First token p95, concurrency 64</text>
+<text x="300" y="301" font-size="10.5" fill="#7a7974" text-anchor="end">vLLM 585.15 ms</text>
+<rect x="330" y="270" width="347.8" height="16" rx="2" fill="#2a78d6" fill-opacity="0.95"/>
+<line x1="626.0" x2="729.6" y1="278" y2="278" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="735.6" y="282" font-size="11" fill="#0b0b0b" font-weight="650">1.55x <tspan font-weight="400" fill="#7a7974">(376.83 ms)</tspan></text>
+<rect x="330" y="289" width="345.6" height="16" rx="2" fill="#eb6834" fill-opacity="0.8"/>
+<line x1="621.5" x2="729.6" y1="297" y2="297" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="735.6" y="301" font-size="11" fill="#0b0b0b" font-weight="650">1.54x <tspan font-weight="400" fill="#7a7974">(379.29 ms)</tspan></text>
+<text x="300" y="338" font-size="12.5" fill="#0b0b0b" text-anchor="end">Decode latency, Poisson 16 req/s</text>
+<text x="300" y="353" font-size="10.5" fill="#7a7974" text-anchor="end">vLLM 8.41 ms</text>
+<rect x="330" y="322" width="255.4" height="16" rx="2" fill="#2a78d6" fill-opacity="0.95"/>
+<line x1="582.6" x2="588.3" y1="330" y2="330" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="594.3" y="334" font-size="11" fill="#0b0b0b" font-weight="650">1.14x <tspan font-weight="400" fill="#7a7974">(7.38 ms)</tspan></text>
+<rect x="330" y="341" width="439.6" height="16" rx="2" fill="#eb6834" fill-opacity="0.8"/>
+<line x1="763.6" x2="775.7" y1="349" y2="349" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="781.7" y="353" font-size="11" fill="#0b0b0b" font-weight="650">1.96x <tspan font-weight="400" fill="#7a7974">(4.29 ms)</tspan></text>
+<text x="300" y="390" font-size="12.5" fill="#0b0b0b" text-anchor="end">Token gap p95, Poisson 16 req/s</text>
+<text x="300" y="405" font-size="10.5" fill="#7a7974" text-anchor="end">vLLM 14.76 ms</text>
+<rect x="330" y="374" width="187.4" height="16" rx="2" fill="#2a78d6" fill-opacity="0.95"/>
+<line x1="514.8" x2="520.0" y1="382" y2="382" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="526.0" y="386" font-size="11" fill="#0b0b0b" font-weight="650">0.84x <tspan font-weight="400" fill="#7a7974">(17.64 ms)</tspan></text>
+<rect x="330" y="393" width="226.6" height="16" rx="2" fill="#eb6834" fill-opacity="0.8"/>
+<line x1="553.7" x2="559.6" y1="401" y2="401" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="565.6" y="405" font-size="11" fill="#0b0b0b" font-weight="650">1.01x <tspan font-weight="400" fill="#7a7974">(14.59 ms)</tspan></text>
+<text x="300" y="442" font-size="12.5" fill="#0b0b0b" text-anchor="end">Decode latency, 3.6k-token prompts, conc. 8</text>
+<text x="300" y="457" font-size="10.5" fill="#7a7974" text-anchor="end">vLLM 5.64 ms</text>
+<rect x="330" y="426" width="280.4" height="16" rx="2" fill="#2a78d6" fill-opacity="0.95"/>
+<line x1="606.3" x2="614.5" y1="434" y2="434" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="620.5" y="438" font-size="11" fill="#0b0b0b" font-weight="650">1.25x <tspan font-weight="400" fill="#7a7974">(4.51 ms)</tspan></text>
+<rect x="330" y="445" width="366.0" height="16" rx="2" fill="#eb6834" fill-opacity="0.8"/>
+<line x1="690.7" x2="701.4" y1="453" y2="453" stroke="#0b0b0b" stroke-width="1.3"/>
+<text x="707.4" y="457" font-size="11" fill="#0b0b0b" font-weight="650">1.63x <tspan font-weight="400" fill="#7a7974">(3.45 ms)</tspan></text>
+<rect x="330" y="524" width="14" height="12" fill="#2a78d6"/><text x="350" y="534" font-size="12" fill="#0b0b0b">ours, BF16 (same precision as vLLM)</text>
+<rect x="600" y="524" width="14" height="12" fill="#eb6834" fill-opacity="0.8"/><text x="620" y="534" font-size="12" fill="#0b0b0b">ours, FP8 weights (W8A16)</text>
+<text x="24" y="561" font-size="10.5" fill="#7a7974">Output check: BF16 next-token agreement with vLLM 99.47% (14,204 positions); our FP8 agrees 99.12% with our BF16.</text>
+<text x="24" y="576" font-size="10.5" fill="#7a7974">Long-prompt row: 3,584-token prompts, 256 new tokens. vLLM FP8 serving is not measured yet.</text>
+</svg>
