@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # Training loss, validation BPB and avg8 of Epode Saga 7B against tokens trained (three panels, one x axis).
-# Data: reports/data/trend7b_30500.json (train loss binned per 250 steps and val BPB from runs7b/main/log.jsonl on N and M;
+# Data: reports/data/trend7b_35700.json (train loss binned per 250 steps (bin = step // 250 * 250, later run wins after a rollback) and val BPB from runs7b/main/log.jsonl on N and M;
 # avg8 of the two-worker mean from runs17/avg8*/summary.jsonl and the eval pod; v_eq3 / v_b weight averages).
-# usage: python chart_trend7b.py reports/charts/trend7b_30500.png   (needs matplotlib)
+# usage: python chart_trend7b.py reports/charts/trend7b_35700.png [data json]   (needs matplotlib)
 import json, os, sys
 import matplotlib
 matplotlib.use('Agg')
@@ -16,7 +16,7 @@ for f in ['PingFang SC', 'Hiragino Sans GB', 'Heiti SC', 'Arial Unicode MS', 'ST
 plt.rcParams['axes.unicode_minus'] = False
 
 H = os.path.dirname(os.path.abspath(__file__))   # repo root
-d = json.load(open(os.path.join(H, 'reports/data/trend7b_30500.json')))
+d = json.load(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(H, 'reports/data/trend7b_35700.json')))
 T = d['tps']
 N, M, INK, MUTED, GRID, ACC = '#2a62c9', '#d27a1f', '#1d2330', '#6b7280', '#e5e7eb', '#b4235a'
 name = {'N': 'worker 0 (N)', 'M': 'worker 1 (M)'}
@@ -38,7 +38,7 @@ ax[2].scatter([tok(s) for s, _, k in A if k == 'all'], [v for _, v, k in A if k 
               color=INK, zorder=4, label='all items')
 for n, s, v in d['soups']:
     ax[2].scatter([tok(s)], [v], s=110, marker='*', color=ACC, zorder=5)
-    ax[2].annotate(f'{n} {v:.2f}', (tok(s), v), xytext=((-10, -16) if n == 'v_eq3' else (-10, 6)), textcoords='offset points', ha='right',
+    ax[2].annotate(f'{n} {v:.2f}', (tok(s), v), xytext={'v_eq3': (-10, -16), 'v_a': (-10, 6), 'va9_t': (10, 6)}.get(n, (-10, 6)), textcoords='offset points', ha='left' if n == 'va9_t' else 'right',
                    fontsize=10, color=ACC, fontweight='bold')
 ax[2].scatter([], [], s=110, marker='*', color=ACC, label='weight averages of several checkpoints')
 s, v, _ = A[-1]
@@ -60,7 +60,7 @@ ax[2].set_ylabel('avg8 (%, higher is better)')
 ax[2].set_xlabel('tokens trained (billions, both workers; about 2.1M per step)')
 ax[0].set_ylim(1.5, 2.35)
 ax[1].set_ylim(0.74, 1.0)
-ax[2].set_ylim(60, 69.8)
+ax[2].set_ylim(60, 70.2)
 for a in ax:
     a.grid(axis='y', color=GRID, lw=0.8)
     a.spines[['top', 'right']].set_visible(False)
@@ -73,7 +73,7 @@ ax[2].legend(loc='lower right', frameon=False, fontsize=9)
 top = ax[0].secondary_xaxis('top', functions=(lambda x: x / T, lambda s: s * T))
 top.set_xlabel('training step', fontsize=9, color=MUTED)
 top.tick_params(labelsize=8, colors=MUTED)
-fig.suptitle('Epode Saga 7B (MoE, 6.93B total / 1.39B active): training up to step 30,500', fontsize=13,
+fig.suptitle('Epode Saga 7B (MoE, 6.93B total / 1.39B active): training up to step {:,}'.format(d['N']['loss'][-1][0] + 250), fontsize=13,
              fontweight='bold', color=INK, x=0.07, ha='left', y=0.995)
 fig.savefig(sys.argv[1], dpi=150, bbox_inches='tight', facecolor='white')
 print('ok')
