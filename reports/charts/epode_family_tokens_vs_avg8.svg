@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="1000" height="640" fill="#fcfcfb"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0b0b0b">The Epode family: quality per training token</text>
+<text x="24" y="57" font-size="13" fill="#52514e">Four MoE base models trained from scratch on 47B to 112B tokens; the public models on the right used 4T to 36T tokens.</text>
+<text x="24" y="76" font-size="11.5" fill="#7a7974">avg8 = 8 zero-shot tasks on identical items. Marker area = active parameters per token.</text>
+<circle cx="34" cy="102" r="7" fill="#2a78d6"/><text x="48" y="106" font-size="12" fill="#0b0b0b" font-weight="650">Epode (ours)</text>
+<circle cx="160" cy="102" r="7" fill="#9a9994" fill-opacity="0.5"/><text x="174" y="106" font-size="12" fill="#52514e">public MoE</text>
+<rect x="268" y="95" width="14" height="14" fill="#9a9994" fill-opacity="0.5"/><text x="288" y="106" font-size="12" fill="#52514e">public dense</text>
+<line x1="80" x2="720" y1="522.0" y2="522.0" stroke="#e6e5e1"/>
+<text x="72" y="526.0" font-size="11" fill="#7a7974" text-anchor="end">56</text>
+<line x1="80" x2="720" y1="424.5" y2="424.5" stroke="#e6e5e1"/>
+<text x="72" y="428.5" font-size="11" fill="#7a7974" text-anchor="end">60</text>
+<line x1="80" x2="720" y1="327.0" y2="327.0" stroke="#e6e5e1"/>
+<text x="72" y="331.0" font-size="11" fill="#7a7974" text-anchor="end">64</text>
+<line x1="80" x2="720" y1="229.5" y2="229.5" stroke="#e6e5e1"/>
+<text x="72" y="233.5" font-size="11" fill="#7a7974" text-anchor="end">68</text>
+<line x1="80" x2="720" y1="132.0" y2="132.0" stroke="#e6e5e1"/>
+<text x="72" y="136.0" font-size="11" fill="#7a7974" text-anchor="end">72</text>
+<line x1="94.7" x2="94.7" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="94.7" y="540" font-size="11" fill="#7a7974" text-anchor="middle">30B</text>
+<line x1="194.6" x2="194.6" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="194.6" y="540" font-size="11" fill="#7a7974" text-anchor="middle">100B</text>
+<line x1="285.8" x2="285.8" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="285.8" y="540" font-size="11" fill="#7a7974" text-anchor="middle">300B</text>
+<line x1="385.7" x2="385.7" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="385.7" y="540" font-size="11" fill="#7a7974" text-anchor="middle">1T</text>
+<line x1="476.8" x2="476.8" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="476.8" y="540" font-size="11" fill="#7a7974" text-anchor="middle">3T</text>
+<line x1="576.7" x2="576.7" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="576.7" y="540" font-size="11" fill="#7a7974" text-anchor="middle">10T</text>
+<line x1="667.9" x2="667.9" y1="132" y2="522" stroke="#e6e5e1"/>
+<text x="667.9" y="540" font-size="11" fill="#7a7974" text-anchor="middle">30T</text>
+<line x1="80" x2="720" y1="522" y2="522" stroke="#bdbcb7"/>
+<text x="400.0" y="562" font-size="12" fill="#52514e" text-anchor="middle">tokens trained (log scale)</text>
+<text x="34" y="327.0" font-size="12" fill="#52514e" text-anchor="middle" transform="rotate(-90 34 327.0)">avg8 (%)</text>
+<circle cx="519.8" cy="184.2" r="12.7" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="576.7" cy="237.1" r="10.8" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<circle cx="580.8" cy="407.2" r="8.8" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<rect x="572.2" y="219.7" width="24.9" height="24.9" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<rect x="670.5" y="225.6" width="24.9" height="24.9" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<rect x="674.2" y="409.8" width="17.6" height="17.6" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<rect x="489.9" y="281.3" width="23.7" height="23.7" fill="#9a9994" fill-opacity="0.45" stroke="#fcfcfb" stroke-width="1.5"/>
+<polyline points="519.8,184.2 734,184.2 742,184.2" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="746" y="188.2" font-size="11.5" fill="#52514e">OLMoE-1B-7B <tspan font-weight="650">69.9</tspan><tspan fill="#7a7974">, 5.03T, 1.3B act.</tspan></text>
+<polyline points="584.6,232.2 734,232.2 742,232.2" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="746" y="236.2" font-size="11.5" fill="#52514e">SmolLM2-1.7B <tspan font-weight="650">67.9</tspan><tspan fill="#7a7974">, 11T, 1.7B act.</tspan></text>
+<polyline points="576.7,237.1 734,249.2 742,249.2" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="746" y="253.2" font-size="11.5" fill="#52514e">granite-3.1-3b-a800m <tspan font-weight="650">67.7</tspan><tspan fill="#7a7974">, 10T, 0.8B act.</tspan></text>
+<polyline points="683.0,238.0 734,266.2 742,266.2" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="746" y="270.2" font-size="11.5" fill="#52514e">Qwen3-1.7B-Base <tspan font-weight="650">67.7</tspan><tspan fill="#7a7974">, 36T, 1.7B act.</tspan></text>
+<polyline points="501.7,293.1 734,293.1 742,293.1" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="746" y="297.1" font-size="11.5" fill="#52514e">OLMo-2-1B <tspan font-weight="650">65.4</tspan><tspan fill="#7a7974">, 4.05T, 1.5B act.</tspan></text>
+<polyline points="580.8,407.2 734,407.2 742,407.2" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="746" y="411.2" font-size="11.5" fill="#52514e">granite-3.1-1b-a400m <tspan font-weight="650">60.7</tspan><tspan fill="#7a7974">, 10.5T, 0.4B act.</tspan></text>
+<polyline points="683.0,418.6 734,424.2 742,424.2" fill="none" stroke="#9a9994" stroke-width="0.8"/>
+<text x="746" y="428.2" font-size="11.5" fill="#52514e">Qwen3-0.6B-Base <tspan font-weight="650">60.2</tspan><tspan fill="#7a7974">, 36T, 0.6B act.</tspan></text>
+<polyline points="132.3,447.9 143.8,347.0 204.0,232.2 161.6,205.1" fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-opacity="0.6"/>
+<circle cx="132.3" cy="447.9" r="9.1" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="146.3" y="451.9" font-size="13" fill="#0b0b0b" font-weight="750" text-anchor="start">Epode Note 0.5B 59.04</text>
+<text x="146.3" y="465.9" font-size="10.5" fill="#7a7974" text-anchor="start">0.17B active / 0.49B, 47B tokens</text>
+<circle cx="143.8" cy="347.0" r="10.3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="159.8" y="351.0" font-size="13" fill="#0b0b0b" font-weight="750" text-anchor="start">Epode Verse 1B 63.18</text>
+<text x="159.8" y="365.0" font-size="10.5" fill="#7a7974" text-anchor="start">0.31B active / 1.1B, 54B tokens</text>
+<circle cx="204.0" cy="232.2" r="13.1" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="222.0" y="242.2" font-size="13" fill="#0b0b0b" font-weight="750" text-anchor="start">Epode Canto 3.3B 67.89</text>
+<text x="222.0" y="256.2" font-size="10.5" fill="#7a7974" text-anchor="start">0.87B active / 3.3B, 112B tokens</text>
+<circle cx="161.6" cy="205.1" r="15.0" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="161.6" y="163.1" font-size="13" fill="#0b0b0b" font-weight="750" text-anchor="middle">Epode Saga 7B 69.00</text>
+<text x="161.6" y="177.1" font-size="10.5" fill="#7a7974" text-anchor="middle">1.4B active / 6.9B, 67B tokens</text>
+<text x="24" y="599" font-size="10.5" fill="#7a7974">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), weight average va9_t; on OLMoE-1B-7B, scored with both,</text>
+<text x="24" y="614" font-size="10.5" fill="#7a7974">the two give 69.86 and 70.12. Tokens: authors' stated pretraining budgets; ours include mid-training. Saga is still training.</text>
+</svg>
