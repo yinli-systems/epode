@@ -54,7 +54,7 @@
 <text x="746" y="411.2" font-size="11.5" fill="#52514e">granite-3.1-1b-a400m <tspan font-weight="650">60.7</tspan><tspan fill="#7a7974">, 10.5T, 0.4B act.</tspan></text>
 <polyline points="683.0,418.6 734,424.2 742,424.2" fill="none" stroke="#9a9994" stroke-width="0.8"/>
 <text x="746" y="428.2" font-size="11.5" fill="#52514e">Qwen3-0.6B-Base <tspan font-weight="650">60.2</tspan><tspan fill="#7a7974">, 36T, 0.6B act.</tspan></text>
-<polyline points="132.3,447.9 143.8,347.0 204.0,232.2 161.6,205.1" fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-opacity="0.6"/>
+<polyline points="132.3,447.9 143.8,347.0 204.0,232.2 176.9,180.0" fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-opacity="0.6"/>
 <circle cx="132.3" cy="447.9" r="9.1" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
 <text x="146.3" y="451.9" font-size="13" fill="#0b0b0b" font-weight="750" text-anchor="start">Epode Note 0.5B 59.04</text>
 <text x="146.3" y="465.9" font-size="10.5" fill="#7a7974" text-anchor="start">0.17B active / 0.49B, 47B tokens</text>
@@ -64,9 +64,9 @@
 <circle cx="204.0" cy="232.2" r="13.1" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
 <text x="222.0" y="242.2" font-size="13" fill="#0b0b0b" font-weight="750" text-anchor="start">Epode Canto 3.3B 67.89</text>
 <text x="222.0" y="256.2" font-size="10.5" fill="#7a7974" text-anchor="start">0.87B active / 3.3B, 112B tokens</text>
-<circle cx="161.6" cy="205.1" r="15.0" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
-<text x="161.6" y="163.1" font-size="13" fill="#0b0b0b" font-weight="750" text-anchor="middle">Epode Saga 7B 69.00</text>
-<text x="161.6" y="177.1" font-size="10.5" fill="#7a7974" text-anchor="middle">1.4B active / 6.9B, 67B tokens</text>
-<text x="24" y="599" font-size="10.5" fill="#7a7974">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), weight average va9_t; on OLMoE-1B-7B, scored with both,</text>
-<text x="24" y="614" font-size="10.5" fill="#7a7974">the two give 69.86 and 70.12. Tokens: authors' stated pretraining budgets; ours include mid-training. Saga is still training.</text>
+<circle cx="176.9" cy="180.0" r="15.0" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="176.9" y="138.0" font-size="13" fill="#0b0b0b" font-weight="750" text-anchor="middle">Epode Saga 7B 70.03</text>
+<text x="176.9" y="152.0" font-size="10.5" fill="#7a7974" text-anchor="middle">1.4B active / 6.9B, 81B tokens</text>
+<text x="24" y="599" font-size="10.5" fill="#7a7974">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), weight average mxs; on OLMoE-1B-7B, scored with both,</text>
+<text x="24" y="614" font-size="10.5" fill="#7a7974">the two give 69.86 and 70.12. Tokens: authors' stated pretraining budgets; ours include mid-training. </text>
 </svg>

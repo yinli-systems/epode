@@ -5,7 +5,7 @@ trained (log x), marker area = active parameters per token. Static SVG for the R
 avg8 = mean of HellaSwag, ARC-Easy, ARC-Challenge, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ, 0-shot.
   Note / Verse / Canto and every public model: our v13 harness on identical items (eval_kf12.py / eval_hf14.py,
   reports/data/baselines14.json; Note and Verse as in chart_moe33.py, Canto = reports/e06_mid16_eval/soup_1000_2000.json).
-  Saga: lm-eval 0.4.13 (acc_norm), weight average va9_t (fulleval7b). The two harnesses were compared on the one model
+  Saga: lm-eval 0.4.13 (acc_norm), weight average mxs (decay + mid-training, reports/mid39_result.md). The two harnesses were compared on the one model
   scored with both, OLMoE-1B-7B-0125: 69.86 (v13 harness) vs 70.12 (lm-eval), within 0.3; the footnote says so.
 Tokens: authors' stated pretraining budgets (reports/data/train_budget.json); ours include mid-training.
 Output: reports/charts/epode_family_tokens_vs_avg8.svg
@@ -20,7 +20,7 @@ assert abs(CANTO - 67.89) < 0.005 and abs(B['allenai__OLMoE-1B-7B-0125']['avg8']
 OURS = [('Epode Note 0.5B', 47.2e9, 0.169e9, 0.49e9, 59.04),
         ('Epode Verse 1B', 54.2e9, 0.311e9, 1.1e9, 63.18),
         ('Epode Canto 3.3B', 107.81e9 + 4.19e9, 0.87e9, 3.30e9, CANTO),
-        ('Epode Saga 7B', 32000 * 2.097902e6, 1.39e9, 6.93e9, 69.00)]
+        ('Epode Saga 7B', 1048576 * (2 * 39000 - 2512) + 1.57e9, 1.39e9, 6.93e9, 70.03)]   # mxs: decay end + mid-training (reports/mid39_result.md)
 PUBK = [('OLMoE-1B-7B', 'allenai__OLMoE-1B-7B-0125', None), ('granite-3.1-3b-a800m', 'ibm-granite__granite-3.1-3b-a800m-base', (10e12, 0.8e9)),
         ('granite-3.1-1b-a400m', 'ibm-granite__granite-3.1-1b-a400m-base', None), ('SmolLM2-1.7B', 'HuggingFaceTB__SmolLM2-1.7B', None),
         ('Qwen3-1.7B-Base', 'Qwen__Qwen3-1.7B-Base', None), ('Qwen3-0.6B-Base', 'Qwen__Qwen3-0.6B-Base', None),
@@ -77,9 +77,9 @@ for n, t, act, tot, v in OURS:
     a(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R(act) + 2:.1f}" fill="{C1}" stroke="{SURF}" stroke-width="2"/>')
     a(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" font-size="13" fill="{INK}" font-weight="750" text-anchor="{an}">{esc(n)} {v:.2f}</text>')
     a(f'<text x="{x + dx:.1f}" y="{y + dy + 14:.1f}" font-size="10.5" fill="{MUTED}" text-anchor="{an}">{act / 1e9:.2g}B active / {tot / 1e9:.2g}B, {t / 1e9:.0f}B tokens</text>')
-a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), weight average va9_t; '
+a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), weight average mxs; '
   f'on OLMoE-1B-7B, scored with both,</text>')
-a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">the two give 69.86 and 70.12. Tokens: authors\' stated pretraining budgets; ours include mid-training. Saga is still training.</text>')
+a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">the two give 69.86 and 70.12. Tokens: authors\' stated pretraining budgets; ours include mid-training. </text>')
 a('</svg>')
 open('reports/charts/epode_family_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
 print('FAMILY', [(n, round(v, 2)) for n, _, _, _, v in OURS])
