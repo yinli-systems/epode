@@ -11,7 +11,7 @@
 R=/opt/keyframe-v12-20261106; E=/opt/t18ev; O=$E/mid39_eval; W=$O/weights; mkdir -p $O $W; cd $R || exit 1
 PY=/opt/omni-tide-20261102/.venv/bin/python
 export PYTHONPATH=/opt/t18/mathlibs:$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace HF_HOME=/opt/hf17 HF_ALLOW_CODE_EVAL=1 \
-       TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True OMP_NUM_THREADS=8
+       TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True OMP_NUM_THREADS=8 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1
 say() { echo "$(date -u +%T) MID39EV $*" | tee -a $O/run.log; }
 until tail -n 3 runs7b/mid39/log.jsonl 2>/dev/null | grep -q '"event": "done"' && ! pgrep -f "train_text13.py --reels" >/dev/null; do sleep 60; done
 say "training finished; building candidates"
