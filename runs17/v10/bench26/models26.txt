@@ -35,3 +35,11 @@ moe ibm-research/moe-7b-1b-active-shared-experts
 7b tiiuae/falcon-7b
 7b huggyllama/llama-7b
 7b anas-awadalla/mpt-7b
+# 14B / 20B tier and a 30B-total MoE
+14b Qwen/Qwen2.5-14B
+14b Qwen/Qwen3-14B-Base
+14b allenai/OLMo-2-1124-13B
+14b unsloth/Mistral-Nemo-Base-2407
+14b NousResearch/Llama-2-13b-hf
+20b internlm/internlm2-20b
+moe Qwen/Qwen3-30B-A3B-Base

@@ -27,7 +27,7 @@ def main():
     summary = {}
     from vllm import LLM, SamplingParams
     from vllm.inputs import TokensPrompt
-    llm = LLM(model=a.model, dtype='bfloat16', gpu_memory_utilization=a.util, seed=1234, trust_remote_code=True,
+    llm = LLM(model=a.model, dtype='bfloat16', gpu_memory_utilization=a.util, seed=1234, trust_remote_code=True, attention_backend="TRITON_ATTN",
               enable_prefix_caching=True, max_logprobs=20, logprobs_mode='processed_logprobs')
     L = llm.llm_engine.model_config.max_model_len - 1
     print('VMC_LOADED', round(time.time() - t0), 's bos', bos, 'max_len', L + 1, flush=True)
