@@ -1,0 +1,2293 @@
+{
+ "built": "2026-11-15",
+ "home": "/workspace/kf_data39/mid39",
+ "format": "uint16 bpe65536 reels, token 0 before every document + trailing 0; w0 = worker 0 (N), w1 = worker 1 (M)",
+ "sets": [
+  {
+   "name": "mcq_en_m39",
+   "status": "ACCEPTED",
+   "block": "1 exam knowledge",
+   "source": "DeepSeek-chat generated from FineWeb-Edu 4+ passages / subject topics; MMLU 4-option (exact lm-eval header 60%, alternative layouts + explanations 40%)",
+   "licence": "generated text (DeepSeek output terms: permitted for training; FineWeb-Edu ODC-BY passages)",
+   "verification": "options shuffled, DeepSeek answers blind (letter only); kept iff it picks the key: 29,403 of 30,227 agreed; letters uniform",
+   "reader_check": "0/65 wrong, 1 ambiguous",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.1",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "ec82bf1e6537a3eb5b21336f8cf8bff4",
+     "bytes": 2847022,
+     "tokens": 1423511,
+     "source": "/workspace/kf_data39/out/w0/mcq_en_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "ea7e0164a6aa9e7db485dc8ac5e55e7e",
+     "bytes": 2964932,
+     "tokens": 1482466,
+     "source": "/workspace/kf_data39/out/w1/mcq_en_m39/part_0000.u16"
+    }
+   },
+   "docs": 6622,
+   "decon_removed": 67,
+   "decon_by_set": {
+    "mmlu_val": 26,
+    "mmlu": 17,
+    "arc": 7,
+    "mmlu_full": 6,
+    "supergpqa": 3,
+    "medqa_test": 3,
+    "sciq": 2,
+    "mmlu_pro": 2,
+    "squad": 1
+   },
+   "tokens_per_worker": {
+    "w0": 1420252,
+    "w1": 1479101
+   },
+   "median_doc_chars": 1895
+  },
+  {
+   "name": "mcq_pro_m39",
+   "status": "ACCEPTED",
+   "block": "1 exam knowledge",
+   "source": "DeepSeek-chat generated from FineWeb-Edu 4+ passages / subject topics; MMLU-Pro 10-option (exact leaderboard_mmlu_pro layout 60%, CoT / alternative 40%)",
+   "licence": "generated text (DeepSeek output terms: permitted for training; FineWeb-Edu ODC-BY passages)",
+   "verification": "options shuffled, DeepSeek answers blind (letter only); kept iff it picks the key: 29,403 of 30,227 agreed; letters uniform",
+   "reader_check": "0/62 wrong, 1 ambiguous",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.1",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "28a22d8bfa41cd659704bd7fac29315f",
+     "bytes": 1057866,
+     "tokens": 528933,
+     "source": "/workspace/kf_data39/out/w0/mcq_pro_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "86317a9ca4f4549992df1ec96ab36d8e",
+     "bytes": 956824,
+     "tokens": 478412,
+     "source": "/workspace/kf_data39/out/w1/mcq_pro_m39/part_0000.u16"
+    }
+   },
+   "docs": 1411,
+   "decon_removed": 14,
+   "decon_by_set": {
+    "mmlu_val": 8,
+    "mmlu": 2,
+    "arc": 2,
+    "supergpqa": 1,
+    "mmlu_pro": 1
+   },
+   "tokens_per_worker": {
+    "w0": 528201,
+    "w1": 477731
+   },
+   "median_doc_chars": 3018
+  },
+  {
+   "name": "mcq_zh_m39",
+   "status": "ACCEPTED",
+   "block": "1 exam knowledge",
+   "source": "DeepSeek-chat generated from FineWeb-Edu 4+ passages / subject topics; CMMLU / C-Eval 4-option (both headers half each, exact 60%)",
+   "licence": "generated text (DeepSeek output terms: permitted for training; FineWeb-Edu ODC-BY passages)",
+   "verification": "options shuffled, DeepSeek answers blind (letter only); kept iff it picks the key: 29,403 of 30,227 agreed; letters uniform",
+   "reader_check": "2/54 wrong keys + 1 ambiguous (5.6%); decision: keep, ONE pass, small share",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.1",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "8fad546d963cd746e9787ecbc98357dd",
+     "bytes": 709076,
+     "tokens": 354538,
+     "source": "/workspace/kf_data39/out/w0/mcq_zh_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "ba23184de2e37dc5818b8ed9751213e1",
+     "bytes": 722392,
+     "tokens": 361196,
+     "source": "/workspace/kf_data39/out/w1/mcq_zh_m39/part_0000.u16"
+    }
+   },
+   "docs": 1705,
+   "decon_removed": 90,
+   "decon_by_set": {
+    "cmmlu": 43,
+    "ceval": 37,
+    "agieval_jec-qa-kd": 9,
+    "mbpp_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 353699,
+    "w1": 360328
+   },
+   "median_doc_chars": 542
+  },
+  {
+   "name": "tpl_hellaswag_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "Rowan/hellaswag train",
+   "licence": "MIT",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; no label filter (gold endings); decon39",
+   "reader_check": "0 wrong of ~50; 2 garbled source items",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "ac9a367fd84e99ed7d107bbe5d72725b",
+     "bytes": 3959108,
+     "tokens": 1979554,
+     "source": "/workspace/kf_data39/out/w0/tpl_hellaswag_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "6d5b9ebed0c2a5cfb3f17c187a3bfe98",
+     "bytes": 3894196,
+     "tokens": 1947098,
+     "source": "/workspace/kf_data39/out/w1/tpl_hellaswag_m39/part_0000.u16"
+    }
+   },
+   "docs": 14612,
+   "decon_removed": 333,
+   "decon_by_set": {
+    "hellaswag": 329,
+    "piqa": 2,
+    "drop": 1,
+    "boolq": 1
+   },
+   "tokens_per_worker": {
+    "w0": 1972217,
+    "w1": 1939821
+   },
+   "median_doc_chars": 1071
+  },
+  {
+   "name": "tpl_winogrande_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "allenai/winogrande train_xl",
+   "licence": "CC-BY-4.0",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; no label filter; decon39",
+   "reader_check": "~1/68 incoherent",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "a50d5e77597f181ca2fbcadda2dda2cf",
+     "bytes": 900764,
+     "tokens": 450382,
+     "source": "/workspace/kf_data39/out/w0/tpl_winogrande_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "4c3130489b58d5065d539f7c44ac0233",
+     "bytes": 903798,
+     "tokens": 451899,
+     "source": "/workspace/kf_data39/out/w1/tpl_winogrande_m39/part_0000.u16"
+    }
+   },
+   "docs": 15245,
+   "decon_removed": 3,
+   "decon_by_set": {
+    "winogrande": 3
+   },
+   "tokens_per_worker": {
+    "w0": 442785,
+    "w1": 444249
+   },
+   "median_doc_chars": 259
+  },
+  {
+   "name": "tpl_piqa_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "ybisk/piqa train",
+   "licence": "AFL-3.0",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; no label filter; decon39",
+   "reader_check": "2/48 (4.2%)",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "c93d7a4e70aee42ecbef9f8e3a8459f3",
+     "bytes": 669536,
+     "tokens": 334768,
+     "source": "/workspace/kf_data39/out/w0/tpl_piqa_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "0684c2a8d7ab754ff627544cc11aa815",
+     "bytes": 669986,
+     "tokens": 334993,
+     "source": "/workspace/kf_data39/out/w1/tpl_piqa_m39/part_0000.u16"
+    }
+   },
+   "docs": 5811,
+   "decon_removed": 163,
+   "decon_by_set": {
+    "piqa": 155,
+    "hellaswag": 8
+   },
+   "tokens_per_worker": {
+    "w0": 331852,
+    "w1": 332096
+   },
+   "yes_pct": 78.26,
+   "median_doc_chars": 410
+  },
+  {
+   "name": "tpl_arc_easy_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "allenai/ai2_arc ARC-Easy train",
+   "licence": "CC-BY-SA-4.0",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; DeepSeek blind agree; decon39",
+   "reader_check": "0/46",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "b2072f5ff3a09af1c27a87c071d05310",
+     "bytes": 76654,
+     "tokens": 38327,
+     "source": "/workspace/kf_data39/out/w0/tpl_arc_easy_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "bbe79bf1d19f2ee92b741fd0f8612bf9",
+     "bytes": 81108,
+     "tokens": 40554,
+     "source": "/workspace/kf_data39/out/w1/tpl_arc_easy_m39/part_0000.u16"
+    }
+   },
+   "docs": 802,
+   "decon_removed": 29,
+   "decon_by_set": {
+    "arc": 28,
+    "qasc": 1
+   },
+   "tokens_per_worker": {
+    "w0": 37937,
+    "w1": 40140
+   },
+   "median_doc_chars": 413
+  },
+  {
+   "name": "tpl_arc_challenge_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "allenai/ai2_arc ARC-Challenge train",
+   "licence": "CC-BY-SA-4.0",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; DeepSeek blind agree; decon39",
+   "reader_check": "not read (393 docs; same pipeline as ARC-Easy)",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "36e4309bd22d3610f5d2feedf13c1609",
+     "bytes": 42394,
+     "tokens": 21197,
+     "source": "/workspace/kf_data39/out/w0/tpl_arc_challenge_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "577c72b0b59d38788056b05514419eb3",
+     "bytes": 46810,
+     "tokens": 23405,
+     "source": "/workspace/kf_data39/out/w1/tpl_arc_challenge_m39/part_0000.u16"
+    }
+   },
+   "docs": 393,
+   "decon_removed": 15,
+   "decon_by_set": {
+    "arc": 14,
+    "mmlu": 1
+   },
+   "tokens_per_worker": {
+    "w0": 21003,
+    "w1": 23204
+   },
+   "yes_pct": 100.0,
+   "median_doc_chars": 487
+  },
+  {
+   "name": "tpl_openbookqa_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "allenai/openbookqa main train",
+   "licence": "Apache-2.0",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; DeepSeek blind agree; 27 OBQA-test near-duplicates removed (OBQA train included); decon39",
+   "reader_check": "~7/57 odd or garbled gold items (OBQA source style); kept on purpose at a small share",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "63ad0be3bb60f1e509a21f2054ac69f6",
+     "bytes": 99594,
+     "tokens": 49797,
+     "source": "/workspace/kf_data39/out/w0/tpl_openbookqa_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "408d0e1e09db319525326b13ba3ffe75",
+     "bytes": 106196,
+     "tokens": 53098,
+     "source": "/workspace/kf_data39/out/w1/tpl_openbookqa_m39/part_0000.u16"
+    }
+   },
+   "docs": 1705,
+   "decon_removed": 41,
+   "decon_by_set": {
+    "obqa": 27,
+    "mmlu": 8,
+    "qasc": 3,
+    "arc": 3
+   },
+   "tokens_per_worker": {
+    "w0": 48972,
+    "w1": 52216
+   },
+   "median_doc_chars": 221
+  },
+  {
+   "name": "tpl_boolq_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "google/boolq train",
+   "licence": "CC-BY-SA-3.0",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; DeepSeek blind agree; yes/no exactly 50/50; decon39",
+   "reader_check": "0/41 contradicted",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "96b7e2b8d2ceb6c4a0cd8d947f81b9b2",
+     "bytes": 436566,
+     "tokens": 218283,
+     "source": "/workspace/kf_data39/out/w0/tpl_boolq_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "0a39728080b55044696bea4d5af9ecc5",
+     "bytes": 434370,
+     "tokens": 217185,
+     "source": "/workspace/kf_data39/out/w1/tpl_boolq_m39/part_0000.u16"
+    }
+   },
+   "docs": 1312,
+   "decon_removed": 982,
+   "decon_by_set": {
+    "boolq": 973,
+    "squad": 3,
+    "coqa": 2,
+    "mmlu": 1,
+    "nq": 1,
+    "supergpqa": 1,
+    "triviaqa": 1
+   },
+   "tokens_per_worker": {
+    "w0": 217629,
+    "w1": 216525
+   },
+   "yes_pct": 50.17,
+   "median_doc_chars": 1134
+  },
+  {
+   "name": "tpl_sciq_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "allenai/sciq train",
+   "licence": "CC-BY-NC-3.0",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; DeepSeek blind agree; decon39",
+   "reader_check": "0/57",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "10e13aa2ff3d5ab39cf7ce83f312eaf8",
+     "bytes": 1161162,
+     "tokens": 580581,
+     "source": "/workspace/kf_data39/out/w0/tpl_sciq_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "864160167ec341427a3122148ad57c1e",
+     "bytes": 1116594,
+     "tokens": 558297,
+     "source": "/workspace/kf_data39/out/w1/tpl_sciq_m39/part_0000.u16"
+    }
+   },
+   "docs": 4020,
+   "decon_removed": 340,
+   "decon_by_set": {
+    "sciq": 317,
+    "arc": 7,
+    "qasc": 5,
+    "coqa": 3,
+    "triviaqa": 2,
+    "mmlu": 2,
+    "boolq": 2,
+    "mmlu_pro_full": 1,
+    "mmlu_full": 1
+   },
+   "tokens_per_worker": {
+    "w0": 578540,
+    "w1": 556316
+   },
+   "yes_pct": 0.0,
+   "median_doc_chars": 1130
+  },
+  {
+   "name": "tpl_commonsense_qa_m39b",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "tau/commonsense_qa train",
+   "licence": "MIT",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; DeepSeek blind agree 7,297/9,741; exact layout only; decon39",
+   "reader_check": "v1 layout bug fixed; 3/46 ambiguous (benchmark style)",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "5d52a3530dfd89b290cf46548efedf92",
+     "bytes": 325554,
+     "tokens": 162777,
+     "source": "/workspace/kf_data39/out/w0/tpl_commonsense_qa_m39b/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "eb65e6b309ecdec508ea47462e20b03a",
+     "bytes": 328186,
+     "tokens": 164093,
+     "source": "/workspace/kf_data39/out/w1/tpl_commonsense_qa_m39b/part_0000.u16"
+    }
+   },
+   "docs": 2706,
+   "decon_removed": 7,
+   "decon_by_set": {
+    "csqa": 7
+   },
+   "tokens_per_worker": {
+    "w0": 161422,
+    "w1": 162740
+   },
+   "median_doc_chars": 409
+  },
+  {
+   "name": "tpl_social_iqa_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "allenai/social_i_qa train",
+   "licence": "CC-BY-4.0",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; DeepSeek blind agree 27,636/33,410; decon39",
+   "reader_check": "2/61 wrong (3.3%), 3 borderline",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "07d33d0116ec04d3fa41f45e9d77ec47",
+     "bytes": 1047426,
+     "tokens": 523713,
+     "source": "/workspace/kf_data39/out/w0/tpl_social_iqa_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "56c439b03caeb2255ed821c002b039dc",
+     "bytes": 1001098,
+     "tokens": 500549,
+     "source": "/workspace/kf_data39/out/w1/tpl_social_iqa_m39/part_0000.u16"
+    }
+   },
+   "docs": 10457,
+   "decon_removed": 0,
+   "decon_by_set": {},
+   "tokens_per_worker": {
+    "w0": 518412,
+    "w1": 495391
+   },
+   "yes_pct": 0.0,
+   "median_doc_chars": 366
+  },
+  {
+   "name": "tpl_copa_m39",
+   "status": "ACCEPTED",
+   "block": "2 benchmark templates",
+   "source": "super_glue copa train",
+   "licence": "BSD-2-Clause",
+   "verification": "lm-eval 0.4.13 task object renders the exact item (tpl39 check 24/24); ~25% alternative lettered / numbered layouts (not CSQA / BoolQ / COPA); 1-5 items per doc; no label filter (400 items); decon39",
+   "reader_check": "not read (142 docs, 3k tokens)",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "f1ad0c35527d153357dbc913ecfb6731",
+     "bytes": 6030,
+     "tokens": 3015,
+     "source": "/workspace/kf_data39/out/w0/tpl_copa_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "a21a8290974dbf5116918431ab0b95f9",
+     "bytes": 6420,
+     "tokens": 3210,
+     "source": "/workspace/kf_data39/out/w1/tpl_copa_m39/part_0000.u16"
+    }
+   },
+   "docs": 142,
+   "decon_removed": 0,
+   "decon_by_set": {},
+   "tokens_per_worker": {
+    "w0": 2947,
+    "w1": 3134
+   },
+   "median_doc_chars": 208
+  },
+  {
+   "name": "tpl_commonsense_qa_m39",
+   "status": "SUPERSEDED",
+   "block": "2 benchmark templates",
+   "source": "tau/commonsense_qa train",
+   "licence": "MIT",
+   "verification": "",
+   "reader_check": "",
+   "reason": "alternative layout stacked a second list of bare letters on 25% of items; replaced by tpl_commonsense_qa_m39b",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {},
+   "docs": 2702,
+   "decon_removed": 7,
+   "decon_by_set": {
+    "csqa": 7
+   },
+   "tokens_per_worker": {
+    "w0": 180861,
+    "w1": 181216
+   },
+   "median_doc_chars": 432
+  },
+  {
+   "name": "boolq_m39b",
+   "status": "ACCEPTED",
+   "block": "3 reading",
+   "source": "google/boolq train",
+   "licence": "CC-BY-SA-3.0",
+   "verification": "DeepSeek blind agree; two layouts; yes/no balanced",
+   "reader_check": "2/20 wrong (10%; 2/61 = 3.3% over both BoolQ sets)",
+   "reason": "kept only as a SMALL alternative-layout share; tpl_boolq_m39 is the main BoolQ set",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "d82947adea44ef95a432b915ac2eb935",
+     "bytes": 709752,
+     "tokens": 354876,
+     "source": "/workspace/kf_data39/out/w0/boolq_m39b/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "648f81352395dbf62b5a6f53ac555a6e",
+     "bytes": 720250,
+     "tokens": 360125,
+     "source": "/workspace/kf_data39/out/w1/boolq_m39b/part_0000.u16"
+    }
+   },
+   "docs": 4934,
+   "decon_removed": 1282,
+   "decon_by_set": {
+    "boolq": 1271,
+    "squad": 4,
+    "coqa": 4,
+    "supergpqa": 1,
+    "sciq": 1,
+    "triviaqa": 1
+   },
+   "tokens_per_worker": {
+    "w0": 352429,
+    "w1": 357636
+   },
+   "label_hist": {
+    "no": 2471,
+    "yes": 2463
+   },
+   "yes_pct": 49.92,
+   "median_doc_chars": 573
+  },
+  {
+   "name": "race_m39b",
+   "status": "ACCEPTED",
+   "block": "3 reading",
+   "source": "ehovy/race train (middle+high)",
+   "licence": "research use (RACE terms; non-commercial project)",
+   "verification": "passage-only decon (generic questions caused false positives); options shuffled, uniform letters",
+   "reader_check": "1-2/59",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "c63837edc56ef247d73df3bb92b9a282",
+     "bytes": 12034642,
+     "tokens": 6017321,
+     "source": "/workspace/kf_data39/out/w0/race_m39b/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "7d73524dfa70730feeb0c9faffa117d4",
+     "bytes": 11950988,
+     "tokens": 5975494,
+     "source": "/workspace/kf_data39/out/w1/race_m39b/part_0000.u16"
+    }
+   },
+   "docs": 24374,
+   "decon_removed": 761,
+   "decon_by_set": {
+    "race": 617,
+    "coqa": 133,
+    "supergpqa": 2,
+    "boolq": 2,
+    "gsm_plus": 2,
+    "mmlu": 2,
+    "mmlu_full": 1,
+    "squad": 1,
+    "drop": 1
+   },
+   "tokens_per_worker": {
+    "w0": 6005110,
+    "w1": 5963329
+   },
+   "yes_pct": 32.42,
+   "median_doc_chars": 2162
+  },
+  {
+   "name": "squad_m39b",
+   "status": "ACCEPTED",
+   "block": "3 reading",
+   "source": "rajpurkar/squad v1.1 train",
+   "licence": "CC-BY-SA-4.0",
+   "verification": "answer substring of context; passage-only decon",
+   "reader_check": "2.5% wrong",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "11d7af3b2f16ec310e775a59f841508f",
+     "bytes": 5066268,
+     "tokens": 2533134,
+     "source": "/workspace/kf_data39/out/w0/squad_m39b/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "9daba0dc29544978a321ee460444282a",
+     "bytes": 4918518,
+     "tokens": 2459259,
+     "source": "/workspace/kf_data39/out/w1/squad_m39b/part_0000.u16"
+    }
+   },
+   "docs": 18739,
+   "decon_removed": 152,
+   "decon_by_set": {
+    "coqa": 54,
+    "squad": 39,
+    "drop": 20,
+    "boolq": 15,
+    "supergpqa": 13,
+    "mmlu": 3,
+    "race": 2,
+    "simpleqa": 2,
+    "mmlu_pro_full": 2,
+    "triviaqa": 1,
+    "mmlu_full": 1
+   },
+   "tokens_per_worker": {
+    "w0": 2523601,
+    "w1": 2450051
+   },
+   "yes_pct": 3.03,
+   "median_doc_chars": 1173
+  },
+  {
+   "name": "drop_m39c",
+   "status": "ACCEPTED",
+   "block": "3 reading",
+   "source": "ucinlp/drop train",
+   "licence": "CC-BY-SA-4.0",
+   "verification": "DeepSeek blind answer must match gold (21,316/29,986 agreed); passage-only decon",
+   "reader_check": "3/75 (4%)",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "26a01e107941265d7bb882cb2de7579c",
+     "bytes": 2004448,
+     "tokens": 1002224,
+     "source": "/workspace/kf_data39/out/w0/drop_m39c/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "c61cf7bdea29e1b4ae84b4e2bf0bc608",
+     "bytes": 2074572,
+     "tokens": 1037286,
+     "source": "/workspace/kf_data39/out/w1/drop_m39c/part_0000.u16"
+    }
+   },
+   "docs": 5005,
+   "decon_removed": 434,
+   "decon_by_set": {
+    "drop": 408,
+    "squad": 18,
+    "boolq": 4,
+    "supergpqa": 2,
+    "coqa": 1,
+    "mathqa_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 999742,
+    "w1": 1034761
+   },
+   "yes_pct": 0.0,
+   "median_doc_chars": 1471
+  },
+  {
+   "name": "cbqa_m39",
+   "status": "ACCEPTED",
+   "block": "3 reading",
+   "source": "TriviaQA rc.nocontext + NQ-open train (closed book)",
+   "licence": "Apache-2.0 / CC-BY-SA-3.0",
+   "verification": "canonical answers; decon39",
+   "reader_check": "3.1% wrong",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "affcaccf8cb7b5c638a93d388a1847f5",
+     "bytes": 5410306,
+     "tokens": 2705153,
+     "source": "/workspace/kf_data39/out/w0/cbqa_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "374465fa42c6d587285a88e76a23a7ae",
+     "bytes": 5392386,
+     "tokens": 2696193,
+     "source": "/workspace/kf_data39/out/w1/cbqa_m39/part_0000.u16"
+    }
+   },
+   "docs": 27052,
+   "decon_removed": 1237,
+   "decon_by_set": {
+    "triviaqa": 891,
+    "nq": 221,
+    "mmlu": 39,
+    "boolq": 16,
+    "supergpqa": 14,
+    "squad": 8,
+    "truthfulqa": 8,
+    "coqa": 7,
+    "arc": 7,
+    "mmlu_val": 6,
+    "qasc": 6,
+    "drop": 5,
+    "bbeh": 4,
+    "sciq": 3,
+    "strategyqa": 1,
+    "race": 1
+   },
+   "tokens_per_worker": {
+    "w0": 2691580,
+    "w1": 2682712
+   }
+  },
+  {
+   "name": "race_m39",
+   "status": "SUPERSEDED",
+   "block": "3 reading",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "question-level decon false positives on generic questions",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {},
+   "docs": 14493,
+   "decon_removed": 10642,
+   "decon_by_set": {
+    "race": 9359,
+    "mmlu": 1181,
+    "coqa": 90,
+    "supergpqa": 6,
+    "gsm_plus": 2,
+    "mmlu_val": 2,
+    "mmlu_pro": 1,
+    "squad": 1
+   },
+   "tokens_per_worker": {
+    "w0": 3496091,
+    "w1": 3457981
+   }
+  },
+  {
+   "name": "drop_m39",
+   "status": "SUPERSEDED",
+   "block": "3 reading",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "no blind check",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {},
+   "docs": 3203,
+   "decon_removed": 2332,
+   "decon_by_set": {
+    "drop": 2307,
+    "squad": 17,
+    "boolq": 4,
+    "supergpqa": 2,
+    "coqa": 1,
+    "mathqa_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 666122,
+    "w1": 718732
+   }
+  },
+  {
+   "name": "drop_m39b",
+   "status": "SUPERSEDED",
+   "block": "3 reading",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "5.9% wrong (reader)",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {},
+   "docs": 5090,
+   "decon_removed": 445,
+   "decon_by_set": {
+    "drop": 419,
+    "squad": 18,
+    "boolq": 4,
+    "supergpqa": 2,
+    "coqa": 1,
+    "mathqa_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 1105193,
+    "w1": 1131750
+   },
+   "yes_pct": 0.0,
+   "median_doc_chars": 1598
+  },
+  {
+   "name": "coqa_m39",
+   "status": "SUPERSEDED",
+   "block": "3 reading",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "superseded by coqa_m39b",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {},
+   "docs": 6847,
+   "decon_removed": 352,
+   "decon_by_set": {
+    "race": 137,
+    "coqa": 108,
+    "squad": 62,
+    "boolq": 39,
+    "supergpqa": 3,
+    "nq": 2,
+    "drop": 1
+   },
+   "tokens_per_worker": {
+    "w0": 2059948,
+    "w1": 1998239
+   }
+  },
+  {
+   "name": "squad_m39",
+   "status": "SUPERSEDED",
+   "block": "3 reading",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "decon rule fixed",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {},
+   "docs": 18724,
+   "decon_removed": 167,
+   "decon_by_set": {
+    "coqa": 54,
+    "squad": 48,
+    "drop": 20,
+    "boolq": 15,
+    "supergpqa": 13,
+    "mmlu": 4,
+    "triviaqa": 3,
+    "simpleqa": 3,
+    "race": 2,
+    "nq": 2,
+    "mmlu_pro_full": 2,
+    "mmlu_full": 1
+   },
+   "tokens_per_worker": {
+    "w0": 2520651,
+    "w1": 2448654
+   }
+  },
+  {
+   "name": "boolq_m39",
+   "status": "SUPERSEDED",
+   "block": "3 reading",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "no blind check, BoolQ train ~10% wrong",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.3",
+   "shards": {},
+   "docs": 5633,
+   "decon_removed": 1473,
+   "decon_by_set": {
+    "boolq": 1454,
+    "coqa": 8,
+    "squad": 5,
+    "triviaqa": 1,
+    "truthfulqa": 1,
+    "mmlu": 1,
+    "supergpqa": 1,
+    "sciq": 1,
+    "mmlu_full": 1
+   },
+   "tokens_per_worker": {
+    "w0": 405891,
+    "w1": 410408
+   },
+   "label_hist": {
+    "no": 2840,
+    "yes": 2793
+   }
+  },
+  {
+   "name": "coqa_m39b",
+   "status": "REJECTED",
+   "block": "3 reading",
+   "source": "stanfordnlp/coqa train",
+   "licence": "mixed (CC-BY-SA / MSR-LA / Apache)",
+   "verification": "",
+   "reader_check": "5.5% wrong",
+   "reason": "above 5% threshold",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 6876,
+   "decon_removed": 323,
+   "decon_by_set": {
+    "race": 132,
+    "coqa": 87,
+    "squad": 62,
+    "boolq": 39,
+    "supergpqa": 3
+   },
+   "tokens_per_worker": {
+    "w0": 2066823,
+    "w1": 2008292
+   },
+   "yes_pct": 56.05,
+   "median_doc_chars": 2360
+  },
+  {
+   "name": "csmc_m39",
+   "status": "SUPERSEDED",
+   "block": "3 reading",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "replaced by the exact tpl_* sets",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.2",
+   "shards": {},
+   "docs": 41780,
+   "decon_removed": 0,
+   "decon_by_set": {},
+   "tokens_per_worker": {
+    "w0": 4142744,
+    "w1": 4154156
+   }
+  },
+  {
+   "name": "gsm8k_m39",
+   "status": "ACCEPTED",
+   "block": "4 maths",
+   "source": "openai/gsm8k train",
+   "licence": "MIT",
+   "verification": "calculator annotations recomputed, #### equals last value, DeepSeek blind agrees",
+   "reader_check": "0/76; median solution 205 chars (29% < 150) -> small share",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.4",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "4ad0023f5a75550d461ff5db2059ac8e",
+     "bytes": 1162558,
+     "tokens": 581279,
+     "source": "/workspace/kf_data39/out/w0/gsm8k_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "dec8b1363cb1f3e3cbe0b1d8f1845269",
+     "bytes": 1095050,
+     "tokens": 547525,
+     "source": "/workspace/kf_data39/out/w1/gsm8k_m39/part_0000.u16"
+    }
+   },
+   "docs": 1680,
+   "decon_removed": 40,
+   "decon_by_set": {
+    "gsm8k_test": 16,
+    "gsm_plus": 13,
+    "gsm8k": 5,
+    "gsm_symbolic": 5,
+    "math_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 580416,
+    "w1": 546706
+   },
+   "yes_pct": 50.0,
+   "median_solution_chars": 205,
+   "short_solution_pct_lt150chars": 29.22,
+   "median_doc_chars": 2006
+  },
+  {
+   "name": "math_m39c",
+   "status": "ACCEPTED",
+   "block": "4 maths",
+   "source": "EleutherAI/hendrycks_math train",
+   "licence": "MIT",
+   "verification": "Minerva layout; boxed answer required; decon39 question level (numbers must match)",
+   "reader_check": "0/20",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.4",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "08b47859ad59f2b54d810ed9679d1b3f",
+     "bytes": 2315326,
+     "tokens": 1157663,
+     "source": "/workspace/kf_data39/out/w0/math_m39c/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "b1912e7a1ff052f723e8db2fce521e00",
+     "bytes": 2212566,
+     "tokens": 1106283,
+     "source": "/workspace/kf_data39/out/w1/math_m39c/part_0000.u16"
+    }
+   },
+   "docs": 7273,
+   "decon_removed": 223,
+   "decon_by_set": {
+    "math_test": 102,
+    "mmlu": 77,
+    "supergpqa": 24,
+    "agieval_math": 14,
+    "mmlu_val": 5,
+    "mmlu_pro": 1
+   },
+   "tokens_per_worker": {
+    "w0": 1153948,
+    "w1": 1102723
+   },
+   "median_solution_chars": 411,
+   "short_solution_pct_lt150chars": 8.83,
+   "median_doc_chars": 680
+  },
+  {
+   "name": "omr_m39j",
+   "status": "ACCEPTED",
+   "block": "4 maths",
+   "source": "nvidia/OpenMathReasoning cot (has_answer_extracted, post-</think> write-up)",
+   "licence": "CC-BY-4.0",
+   "verification": "math-verify answer == expected; DeepSeek judge (solves first): kept iff final_correct AND reasoning_valid (round 1: 4,998 of 7,659)",
+   "reader_check": "round-1 sample read with omr_m39",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.4",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "c06ebae3d60206f080c311a0a5695b36",
+     "bytes": 4005700,
+     "tokens": 2002850,
+     "source": "/workspace/kf_data39/out/w0/omr_m39j/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "85ec51e8db3d679b647f2e911e1c3fda",
+     "bytes": 4021828,
+     "tokens": 2010914,
+     "source": "/workspace/kf_data39/out/w1/omr_m39j/part_0000.u16"
+    }
+   },
+   "docs": 4998,
+   "decon_removed": 0,
+   "decon_by_set": {},
+   "tokens_per_worker": {
+    "w0": 2000347,
+    "w1": 2008417
+   },
+   "median_solution_chars": 1889,
+   "short_solution_pct_lt150chars": 0.0,
+   "median_doc_chars": 2083
+  },
+  {
+   "name": "omr_m39j2",
+   "status": "ACCEPTED",
+   "block": "4 maths",
+   "source": "same as omr_m39j, disjoint problems",
+   "licence": "CC-BY-4.0",
+   "verification": "judge round 2: 9,787 of 15,285 kept (wrong final 11.3%, invalid reasoning 24.7%)",
+   "reader_check": "0/20 wrong answers, 2/20 flawed steps (at threshold) -> moderate share",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.4",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "1aa41fc7e500d68ce0a4b84ca6d1b607",
+     "bytes": 7986438,
+     "tokens": 3993219,
+     "source": "/workspace/kf_data39/out/w0/omr_m39j2/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "9082bbb409d8c27c97748a39c138b001",
+     "bytes": 7866998,
+     "tokens": 3933499,
+     "source": "/workspace/kf_data39/out/w1/omr_m39j2/part_0000.u16"
+    }
+   },
+   "docs": 9787,
+   "decon_removed": 1,
+   "decon_by_set": {
+    "math_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 3988306,
+    "w1": 3928623
+   },
+   "median_solution_chars": 1904,
+   "short_solution_pct_lt150chars": 0.0,
+   "median_doc_chars": 2088
+  },
+  {
+   "name": "omr_m39",
+   "status": "SUPERSEDED",
+   "block": "4 maths",
+   "source": "nvidia/OpenMathReasoning",
+   "licence": "CC-BY-4.0",
+   "verification": "",
+   "reader_check": "0/20 wrong answers but 3/20 flawed steps; judge: ~35% flawed",
+   "reason": "unjudged pool; only the judged subsets omr_m39j / omr_m39j2 are used",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.4",
+   "shards": {},
+   "docs": 43606,
+   "decon_removed": 384,
+   "decon_by_set": {
+    "math_test": 172,
+    "supergpqa": 115,
+    "info_aime_2022_2024": 42,
+    "mmlu": 36,
+    "agieval_math": 7,
+    "mmlu_pro": 6,
+    "mmlu_val": 4,
+    "ceval": 2
+   },
+   "tokens_per_worker": {
+    "w0": 18989481,
+    "w1": 19064124
+   },
+   "median_solution_chars": 2044,
+   "short_solution_pct_lt150chars": 0.0,
+   "median_doc_chars": 2285
+  },
+  {
+   "name": "math_m39",
+   "status": "SUPERSEDED",
+   "block": "4 maths",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "decon rule (LaTeX / asy windows) fixed in math_m39c",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.4",
+   "shards": {},
+   "docs": 4807,
+   "decon_removed": 2689,
+   "decon_by_set": {
+    "math_test": 2408,
+    "mmlu": 106,
+    "aime_2025": 52,
+    "agieval_math": 40,
+    "supergpqa": 40,
+    "info_aime_2022_2024": 18,
+    "mmlu_val": 9,
+    "aime_2026": 8,
+    "mmlu_pro": 6,
+    "hmmt_feb_2026": 1,
+    "mathqa_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 650537,
+    "w1": 610284
+   },
+   "median_solution_chars": 356,
+   "short_solution_pct_lt150chars": 11.48,
+   "median_doc_chars": 609
+  },
+  {
+   "name": "math_m39b",
+   "status": "SUPERSEDED",
+   "block": "4 maths",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "decon rule (LaTeX / asy windows) fixed in math_m39c",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.4",
+   "shards": {},
+   "docs": 5560,
+   "decon_removed": 1936,
+   "decon_by_set": {
+    "math_test": 1689,
+    "mmlu": 97,
+    "aime_2025": 47,
+    "supergpqa": 44,
+    "info_aime_2022_2024": 16,
+    "agieval_math": 14,
+    "aime_2026": 12,
+    "mmlu_val": 9,
+    "mmlu_pro": 6,
+    "hle_math": 1,
+    "hmmt_feb_2026": 1
+   },
+   "tokens_per_worker": {
+    "w0": 818094,
+    "w1": 786864
+   },
+   "median_solution_chars": 378,
+   "short_solution_pct_lt150chars": 10.65,
+   "median_doc_chars": 648
+  },
+  {
+   "name": "code_doc_m39d",
+   "status": "REJECTED",
+   "block": "5 code",
+   "source": "KodCode/KodCode-V1 shards 0-4",
+   "licence": "CC-BY-NC-4.0",
+   "verification": "gpt_pass >= 0.9 (spec/test agreement), one function, sandbox all tests pass, no placeholder bodies / Solution: lines / fences, HumanEval look-alikes removed; HumanEval layout (signature + docstring + body)",
+   "reader_check": "2/20 spec-vs-code problems",
+   "reason": "KodCode rejected: problems persisted through gpt_pass >= 0.3, >= 0.9 and a DeepSeek spec judge (code_doc_m39e: 9,556 of 10,662 kept, still 4/20)",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 10853,
+   "decon_removed": 560,
+   "decon_by_set": {
+    "humanevalplus": 185,
+    "humaneval": 134,
+    "lcb": 113,
+    "mbppplus": 80,
+    "squad": 14,
+    "hle_math": 13,
+    "crux": 9,
+    "mbpp_test": 5,
+    "lbpp": 4,
+    "math_test": 3
+   },
+   "tokens_per_worker": {
+    "w0": 2028309,
+    "w1": 1985354
+   },
+   "median_doc_chars": 1296
+  },
+  {
+   "name": "code_doc_m39e",
+   "status": "REJECTED",
+   "block": "5 code",
+   "source": "KodCode gpt_pass >= 0.9 + DeepSeek spec/correctness judge",
+   "licence": "CC-BY-NC-4.0",
+   "verification": "judge kept 9,556 of 10,662",
+   "reader_check": "4/20 (wrong sample output, undefined edge case, size/area mismatch, Java signature)",
+   "reason": "rejected with KodCode",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 9556,
+   "decon_removed": 0,
+   "decon_by_set": {},
+   "tokens_per_worker": {
+    "w0": 1749096,
+    "w1": 1716526
+   },
+   "median_doc_chars": 1254
+  },
+  {
+   "name": "code_mbpp_orig_m39",
+   "status": "ACCEPTED",
+   "block": "5 code",
+   "source": "google-research-datasets/mbpp full: train / validation / prompt (human-written; test never used)",
+   "licence": "CC-BY-4.0",
+   "verification": "reference solutions re-run with their asserts in sandbox39; MBPP lm-eval layout, 3 tasks per doc; decon39",
+   "reader_check": "human-written source",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "c2e94f8da81604a987aed82e57bd5f94",
+     "bytes": 19162,
+     "tokens": 9581,
+     "source": "/workspace/kf_data39/out/w0/code_mbpp_orig_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "b7e95f1bca8022b5e890d01866a8bcaf",
+     "bytes": 26248,
+     "tokens": 13124,
+     "source": "/workspace/kf_data39/out/w1/code_mbpp_orig_m39/part_0000.u16"
+    }
+   },
+   "docs": 40,
+   "decon_removed": 117,
+   "decon_by_set": {
+    "mbppplus": 92,
+    "mbpp_test": 25
+   },
+   "tokens_per_worker": {
+    "w0": 9564,
+    "w1": 13099
+   },
+   "median_doc_chars": 1626
+  },
+  {
+   "name": "code_mbpp_m39d",
+   "status": "REJECTED",
+   "block": "5 code",
+   "source": "KodCode (gpt_pass >= 0.9) + MBPP train/validation/prompt (sandbox-pass)",
+   "licence": "CC-BY-NC-4.0 / CC-BY-4.0",
+   "verification": "MBPP layout, 3 tasks per doc, all asserts pass",
+   "reader_check": "4/60 spec problems",
+   "reason": "rejected with KodCode (judge run on it stopped); MBPP layout comes from human MBPP (code_mbpp_orig_m39)",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 2360,
+   "decon_removed": 677,
+   "decon_by_set": {
+    "mbppplus": 201,
+    "lcb": 160,
+    "humanevalplus": 132,
+    "humaneval": 102,
+    "mbpp_test": 36,
+    "squad": 21,
+    "hle_math": 10,
+    "crux": 7,
+    "lbpp": 4,
+    "math_test": 4
+   },
+   "tokens_per_worker": {
+    "w0": 1505001,
+    "w1": 1494224
+   },
+   "median_doc_chars": 4638
+  },
+  {
+   "name": "code_doc_m39",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "earlier placeholder / layout rules",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": 78561,
+   "decon_removed": 4516,
+   "decon_by_set": {
+    "humanevalplus": 1617,
+    "humaneval": 1182,
+    "mbppplus": 861,
+    "lcb": 578,
+    "crux": 96,
+    "squad": 42,
+    "hle_math": 41,
+    "lbpp": 34,
+    "mbpp_test": 30,
+    "math_test": 18,
+    "supergpqa": 10,
+    "mmlu": 6,
+    "gsm_plus": 1
+   },
+   "tokens_per_worker": {
+    "w0": 18159252,
+    "w1": 17935988
+   }
+  },
+  {
+   "name": "code_doc_m39b",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "earlier placeholder / layout rules",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": null,
+   "decon_removed": null,
+   "decon_by_set": null,
+   "tokens_per_worker": {
+    "w0": null,
+    "w1": null
+   }
+  },
+  {
+   "name": "code_mbpp_m39",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "earlier placeholder / layout rules",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": 22061,
+   "decon_removed": 5344,
+   "decon_by_set": {
+    "humanevalplus": 1594,
+    "lcb": 1287,
+    "humaneval": 1131,
+    "mbppplus": 940,
+    "crux": 85,
+    "mbpp_test": 84,
+    "squad": 82,
+    "lbpp": 58,
+    "hle_math": 42,
+    "math_test": 25,
+    "supergpqa": 9,
+    "mmlu": 6,
+    "gsm_plus": 1
+   },
+   "tokens_per_worker": {
+    "w0": 17449484,
+    "w1": 17743603
+   }
+  },
+  {
+   "name": "code_doc_m39c",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "KodCode gpt_pass >= 0.3",
+   "licence": "CC-BY-NC-4.0",
+   "verification": "",
+   "reader_check": "4/20 and 8/58 spec-vs-test mismatches",
+   "reason": "replaced by the gpt_pass >= 0.9 rebuild (*_m39d)",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": 30466,
+   "decon_removed": 1680,
+   "decon_by_set": {
+    "humanevalplus": 571,
+    "humaneval": 437,
+    "lcb": 350,
+    "mbppplus": 212,
+    "crux": 35,
+    "lbpp": 20,
+    "hle_math": 20,
+    "squad": 16,
+    "mbpp_test": 12,
+    "math_test": 6,
+    "supergpqa": 1
+   },
+   "tokens_per_worker": {
+    "w0": 5789520,
+    "w1": 5808873
+   },
+   "median_doc_chars": 1328
+  },
+  {
+   "name": "code_mbpp_m39c",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "KodCode gpt_pass >= 0.3",
+   "licence": "CC-BY-NC-4.0",
+   "verification": "",
+   "reader_check": "4/20 and 8/58 spec-vs-test mismatches",
+   "reason": "replaced by the gpt_pass >= 0.9 rebuild (*_m39d)",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": 6660,
+   "decon_removed": 1692,
+   "decon_by_set": {
+    "lcb": 494,
+    "humanevalplus": 444,
+    "mbppplus": 310,
+    "humaneval": 279,
+    "mbpp_test": 52,
+    "crux": 32,
+    "lbpp": 31,
+    "squad": 29,
+    "hle_math": 15,
+    "math_test": 6
+   },
+   "tokens_per_worker": {
+    "w0": 4278238,
+    "w1": 4456440
+   },
+   "median_doc_chars": 4819
+  },
+  {
+   "name": "spec_codeconcepts_m39b",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "nvidia/Nemotron-Pretraining-Specialized-v1.1 Code-Concepts (first parquet, 60k rows)",
+   "licence": "CC-BY-4.0",
+   "verification": "nothing stripped; parses; doctest.testmod passes in sandbox39: 31,785 of 59,972 (failures checked: real wrong doctests / code, not the sandbox)",
+   "reader_check": "failure sample 35/35 real; reader 4/20 docstrings misdescribe the method",
+   "reason": "replaced by _m39c (DeepSeek docstring-accuracy judge)",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": 29736,
+   "decon_removed": 2027,
+   "decon_by_set": {
+    "humanevalplus": 1749,
+    "humaneval": 192,
+    "mbppplus": 73,
+    "crux": 6,
+    "lcb": 5,
+    "squad": 2
+   },
+   "tokens_per_worker": {
+    "w0": 6522982,
+    "w1": 6539924
+   },
+   "median_doc_chars": 1608
+  },
+  {
+   "name": "spec_codeconcepts_m39c",
+   "status": "ACCEPTED",
+   "block": "5 code",
+   "source": "Specialized-v1.1 Code-Concepts (from _m39b)",
+   "licence": "CC-BY-4.0",
+   "verification": "doctests pass + DeepSeek judge: docstring claims true of the code and code correct for all allowed inputs",
+   "reader_check": "PENDING",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "tokens_per_worker": {
+    "w0": 0,
+    "w1": 0
+   }
+  },
+  {
+   "name": "spec_unconditionalalgorithmic_m39b",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "Specialized-v1.1 Unconditional-Algorithmic",
+   "licence": "CC-BY-4.0",
+   "verification": "one python block, stdin program reproduces every worked example of its statement in sandbox39; plain .py layout (statement docstring + program)",
+   "reader_check": "6/20 wrong solution explanations",
+   "reason": "replaced by _m39c (explanations cut)",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": 16119,
+   "decon_removed": 1351,
+   "decon_by_set": {
+    "humanevalplus": 1075,
+    "humaneval": 126,
+    "mbppplus": 110,
+    "lcb": 22,
+    "hle_math": 9,
+    "lbpp": 4,
+    "crux": 4,
+    "mbpp_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 8288788,
+    "w1": 8214325
+   },
+   "median_doc_chars": 2868
+  },
+  {
+   "name": "spec_unconditionalalgorithmic_m39c",
+   "status": "ACCEPTED",
+   "block": "5 code",
+   "source": "Specialized-v1.1 Unconditional-Algorithmic (from _m39b)",
+   "licence": "CC-BY-4.0",
+   "verification": "as _m39b; docstring cut before the solution explanation (strip39.py), statement + examples + verified program",
+   "reader_check": "programs 20/20 correct on examples and brute-force random tests; 2/20 statements with a false 64-bit-fits constraint claim, 2 minor leftovers -> SMALL share",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "8d4561e62ac48b3e82ccf4084d0c023c",
+     "bytes": 11436916,
+     "tokens": 5718458,
+     "source": "/workspace/kf_data39/out/w0/spec_unconditionalalgorithmic_m39c/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "7cc5bdcf1605e9df6df259dfe2f573bd",
+     "bytes": 11315452,
+     "tokens": 5657726,
+     "source": "/workspace/kf_data39/out/w1/spec_unconditionalalgorithmic_m39c/part_0000.u16"
+    }
+   },
+   "docs": 16118,
+   "decon_removed": 1,
+   "decon_by_set": {
+    "lcb": 1
+   },
+   "tokens_per_worker": {
+    "w0": 5710368,
+    "w1": 5649696
+   },
+   "median_doc_chars": 1853
+  },
+  {
+   "name": "spec_codeconcepts_m39",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "spec39 stripped \"**\" as markdown bold, breaking every Python power operator",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": 56020,
+   "decon_removed": 3947,
+   "decon_by_set": {
+    "humanevalplus": 3375,
+    "humaneval": 423,
+    "mbppplus": 117,
+    "crux": 19,
+    "mbpp_test": 5,
+    "lcb": 5,
+    "squad": 2,
+    "hle_math": 1
+   },
+   "tokens_per_worker": {
+    "w0": 12765712,
+    "w1": 12881164
+   },
+   "median_doc_chars": 1674
+  },
+  {
+   "name": "spec_unconditionalalgorithmic_m39",
+   "status": "SUPERSEDED",
+   "block": "5 code",
+   "source": "",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "spec39 stripped \"**\" as markdown bold, breaking every Python power operator",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.5",
+   "shards": {},
+   "docs": 55618,
+   "decon_removed": 4382,
+   "decon_by_set": {
+    "humanevalplus": 3362,
+    "humaneval": 697,
+    "mbppplus": 185,
+    "lcb": 103,
+    "hle_math": 14,
+    "crux": 13,
+    "lbpp": 5,
+    "mbpp_test": 2,
+    "math_test": 1
+   },
+   "tokens_per_worker": {
+    "w0": 41363350,
+    "w1": 40542955
+   },
+   "median_doc_chars": 4624
+  },
+  {
+   "name": "rstar_m39",
+   "status": "REJECTED",
+   "block": "5 code",
+   "source": "microsoft/rStar-Coder seed_sft + seed_testcase",
+   "licence": "CC-BY-4.0",
+   "verification": "stdin programs reproduce stdout of up to 10 tests in sandbox39 (2,709 of 4,710 problems; 2,392 after decon); plain .py layout",
+   "reader_check": "reader 4/20: 1 program wrong beyond the weak tests, 3 statements damaged by scraping (blank formulas, \"Ten\" for 10, stray \"none\" sample lines)",
+   "reason": "rejected (above 1 in 20)",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 2392,
+   "decon_removed": 317,
+   "decon_by_set": {
+    "lcb": 226,
+    "humanevalplus": 47,
+    "humaneval": 27,
+    "crux": 5,
+    "mbppplus": 4,
+    "info_aime_2022_2024": 3,
+    "hle_math": 3,
+    "math_test": 1,
+    "squad": 1
+   },
+   "tokens_per_worker": {
+    "w0": 76192343,
+    "w1": 20365491
+   },
+   "median_doc_chars": 2416
+  },
+  {
+   "name": "dqa_nvagr_m39",
+   "status": "ACCEPTED",
+   "block": "6 STEM web",
+   "source": "nvidia/Nemotron-CC-v2.1 High-Quality-DQA part 0",
+   "licence": "NVIDIA Data Agreement (accepted 2026-11-15)",
+   "verification": ">= 2 Q/A pairs, markup dropped, decon39 (questions at question level); DeepSeek judge 150 docs: major errors 7.3%",
+   "reader_check": "2/160 Q/A pairs wrong",
+   "reason": "",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "3.6",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "793b6302ef99256f6d24d4ee4d3c9890",
+     "bytes": 252602228,
+     "tokens": 126301114,
+     "source": "/workspace/kf_data39/out/w0/dqa_nvagr_m39/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "801c8dfff049fd4e40f72e28d7436901",
+     "bytes": 253459936,
+     "tokens": 126729968,
+     "source": "/workspace/kf_data39/out/w1/dqa_nvagr_m39/part_0000.u16"
+    }
+   },
+   "docs": 247228,
+   "decon_removed": 2641,
+   "decon_by_set": {
+    "race": 1431,
+    "hle_math": 894,
+    "supergpqa": 85,
+    "mmlu_val": 73,
+    "math_test": 46,
+    "gpqa": 34,
+    "mmlu": 16,
+    "squad": 9,
+    "boolq": 8,
+    "medqa_test": 7,
+    "coqa": 7,
+    "triviaqa": 6,
+    "drop": 4,
+    "arc": 4,
+    "info_aime_2022_2024": 3,
+    "nq": 2,
+    "mmlu_pro": 2,
+    "mmlu_pro_full": 2,
+    "lcb": 2,
+    "qasc": 2,
+    "mmlu_full": 1,
+    "csqa": 1,
+    "sciq": 1,
+    "agieval_logiqa-en": 1
+   },
+   "tokens_per_worker": {
+    "w0": 126177664,
+    "w1": 126606188
+   },
+   "yes_pct": 74.1,
+   "median_doc_chars": 4336
+  },
+  {
+   "name": "howto_m39",
+   "status": "REJECTED",
+   "block": "6 prose",
+   "source": "life29 (kf_data30; WebOrganizer/Corpus-200B = DCLM pool, everyday topics, already in the 7B mix since v9) procedural subset",
+   "licence": "as recorded for life29 in reports/weakness_saga7b_27000.md (WebOrganizer / DCLM pool card)",
+   "verification": "procedural filter + quality filter (prose39.qual) + decon39",
+   "reader_check": "reader 14/20 bad (site chrome, comment threads, affiliate / product marketing, spun SEO text, unsafe advice); also 99.5% on w0 (unsalted worker split)",
+   "reason": "rejected: life29 procedural pages are mostly blog / commercial pages; the rebuild howto_m39b was stopped; general-prose share goes to FineWeb-Edu 4+ and audited replay",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 149617,
+   "decon_removed": 54,
+   "decon_by_set": {
+    "supergpqa": 15,
+    "race": 11,
+    "squad": 10,
+    "triviaqa": 8,
+    "coqa": 3,
+    "drop": 3,
+    "bbeh": 1,
+    "truthfulqa": 1,
+    "piqa": 1,
+    "hle_math": 1
+   },
+   "tokens_per_worker": {
+    "w0": 154025075,
+    "w1": 1019291
+   },
+   "yes_pct": 64.17,
+   "median_doc_chars": 3700
+  },
+  {
+   "name": "fwedu4b_m39_p0",
+   "status": "REJECTED",
+   "block": "6 prose",
+   "source": "FineWeb-Edu score >= 4 (fwedu4b_28 w0 files; in the 7B mix since v8 -> quality-filtered second pass)",
+   "licence": "ODC-BY",
+   "verification": "quality filter (short / essay mill / paywall / marketing / teaser / navigation) + decon39 (filter dropped 22.7M of 272.7M tokens)",
+   "reader_check": "reader 8/20 bad (~30-43% by chars): factual errors, essay-mill filler, garbled / keyword-stuffed pages",
+   "reason": "rejected; chunks p1-p3 not built (job stopped); general prose comes from audited replay instead",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 204343,
+   "decon_removed": 1385,
+   "decon_by_set": {
+    "boolq": 260,
+    "squad": 206,
+    "supergpqa": 189,
+    "mmlu": 144,
+    "hle_math": 121,
+    "coqa": 116,
+    "sciq": 63,
+    "mmlu_pro_full": 46,
+    "mmlu_full": 39,
+    "hellaswag": 38,
+    "drop": 38,
+    "triviaqa": 28,
+    "strategyqa": 22,
+    "race": 19,
+    "arc": 13,
+    "medqa_test": 5,
+    "math_test": 4,
+    "mmlu_val": 4,
+    "lcb": 3,
+    "truthfulqa": 3,
+    "aqua_test": 3,
+    "agieval_logiqa-en": 3,
+    "mathqa_test": 3,
+    "mmlu_pro": 3,
+    "gsm_plus": 2,
+    "crux": 1,
+    "humaneval": 1,
+    "simpleqa": 1,
+    "agieval_sat_math": 1,
+    "piqa": 1,
+    "nq": 1,
+    "lbpp": 1,
+    "reclor": 1,
+    "bbeh": 1,
+    "gpqa": 1
+   },
+   "tokens_per_worker": {
+    "w0": 122323662,
+    "w1": 122913859
+   },
+   "yes_pct": 67.52,
+   "median_doc_chars": 3832
+  },
+  {
+   "name": "aqua30_f36",
+   "status": "ACCEPTED",
+   "block": "7 weakness29 sets",
+   "source": "AQuA-RAT rationales, fixed",
+   "licence": "see reports/weakness_saga7b_27000.md",
+   "verification": "built and audited in round 36 (decon36, readers)",
+   "reader_check": "see weakness report",
+   "reason": "",
+   "root": "/workspace/kf_data36",
+   "report_section": "3.7",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "421112b17c0841ac1d1aa810c15d79cc",
+     "bytes": 253522,
+     "tokens": 126761,
+     "source": "/workspace/kf_data36/w0/aqua30_f36/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "b58f1fb73d5ca4d81e729c6a62cb3b14",
+     "bytes": 271950,
+     "tokens": 135975,
+     "source": "/workspace/kf_data36/w1/aqua30_f36/part_0000.u16"
+    }
+   },
+   "tokens_per_worker": {
+    "w0": 126761,
+    "w1": 135975
+   }
+  },
+  {
+   "name": "dis36_f36",
+   "status": "ACCEPTED",
+   "block": "7 weakness29 sets",
+   "source": "distractor-reasoning MC",
+   "licence": "see reports/weakness_saga7b_27000.md",
+   "verification": "built and audited in round 36 (decon36, readers)",
+   "reader_check": "see weakness report",
+   "reason": "",
+   "root": "/workspace/kf_data36",
+   "report_section": "3.7",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "edae45a2e8e29f89369ceb0ea1e8dc0d",
+     "bytes": 118602,
+     "tokens": 59301,
+     "source": "/workspace/kf_data36/w0/dis36_f36/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "48f1637d2efc053c891580c7eca3d2b2",
+     "bytes": 108284,
+     "tokens": 54142,
+     "source": "/workspace/kf_data36/w1/dis36_f36/part_0000.u16"
+    }
+   },
+   "tokens_per_worker": {
+    "w0": 59301,
+    "w1": 54142
+   }
+  },
+  {
+   "name": "rev30_f36",
+   "status": "ACCEPTED",
+   "block": "7 weakness29 sets",
+   "source": "review / revision prose",
+   "licence": "see reports/weakness_saga7b_27000.md",
+   "verification": "built and audited in round 36 (decon36, readers)",
+   "reader_check": "see weakness report",
+   "reason": "",
+   "root": "/workspace/kf_data36",
+   "report_section": "3.7",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "a92dc1f8a8372f8b106a03afc0e1e2bf",
+     "bytes": 13561970,
+     "tokens": 6780985,
+     "source": "/workspace/kf_data36/w0/rev30_f36/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "42ca6df5db2ae64e0024c1657ea5bf58",
+     "bytes": 13229806,
+     "tokens": 6614903,
+     "source": "/workspace/kf_data36/w1/rev30_f36/part_0000.u16"
+    }
+   },
+   "tokens_per_worker": {
+    "w0": 6780985,
+    "w1": 6614903
+   }
+  },
+  {
+   "name": "law29_f36",
+   "status": "ACCEPTED",
+   "block": "7 weakness29 sets",
+   "source": "law exam MC",
+   "licence": "see reports/weakness_saga7b_27000.md",
+   "verification": "built and audited in round 36 (decon36, readers)",
+   "reader_check": "see weakness report",
+   "reason": "",
+   "root": "/workspace/kf_data36",
+   "report_section": "3.7",
+   "shards": {
+    "w0/part_0000.u16": {
+     "md5": "db731b7f4807fcae2fc6dc9f4767dfdb",
+     "bytes": 91686804,
+     "tokens": 45843402,
+     "source": "/workspace/kf_data36/w0/law29_f36/part_0000.u16"
+    },
+    "w1/part_0000.u16": {
+     "md5": "aa55b99c631a3eb4c884bee5604bf22b",
+     "bytes": 83691000,
+     "tokens": 41845500,
+     "source": "/workspace/kf_data36/w1/law29_f36/part_0000.u16"
+    }
+   },
+   "tokens_per_worker": {
+    "w0": 45843402,
+    "w1": 41845500
+   }
+  },
+  {
+   "name": "spec_multiplechoice_m39b",
+   "status": "REJECTED",
+   "block": "1 exam knowledge",
+   "source": "Specialized-v1.1 Multiple-Choice",
+   "licence": "CC-BY-4.0",
+   "verification": "",
+   "reader_check": "",
+   "reason": "reader 4/20 unsupported or ambiguous keys and invented explanations, although DeepSeek blind agreement was 97%",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 112977,
+   "decon_removed": 231,
+   "decon_by_set": {
+    "race": 79,
+    "boolq": 27,
+    "coqa": 26,
+    "supergpqa": 23,
+    "squad": 13,
+    "mmlu_pro_full": 11,
+    "drop": 10,
+    "arc": 9,
+    "mmlu_full": 8,
+    "triviaqa": 8,
+    "piqa": 4,
+    "mmlu": 4,
+    "math_test": 2,
+    "hellaswag": 2,
+    "sciq": 2,
+    "gsm_plus": 1,
+    "agieval_sat_math": 1,
+    "mmlu_val": 1
+   },
+   "tokens_per_worker": {
+    "w0": 25197674,
+    "w1": 25571660
+   },
+   "label_hist": {
+    "A": 28247,
+    "B": 28250,
+    "C": 28242,
+    "D": 28238
+   },
+   "yes_pct": 75.0,
+   "median_doc_chars": 2174
+  },
+  {
+   "name": "spec_multiplechoice_m39",
+   "status": "REJECTED",
+   "block": "1 exam knowledge",
+   "source": "Specialized-v1.1 Multiple-Choice",
+   "licence": "CC-BY-4.0",
+   "verification": "",
+   "reader_check": "",
+   "reason": "letter skew; superseded then rejected with _m39b",
+   "root": "/workspace/kf_data39/out",
+   "report_section": "5",
+   "shards": {},
+   "docs": 59870,
+   "decon_removed": 130,
+   "decon_by_set": {
+    "race": 48,
+    "boolq": 20,
+    "squad": 12,
+    "coqa": 11,
+    "supergpqa": 11,
+    "drop": 5,
+    "triviaqa": 5,
+    "mmlu_pro_full": 4,
+    "mmlu_full": 4,
+    "piqa": 3,
+    "mmlu": 2,
+    "arc": 2,
+    "sciq": 1,
+    "math_test": 1,
+    "hellaswag": 1
+   },
+   "tokens_per_worker": {
+    "w0": 13867299,
+    "w1": 14057123
+   },
+   "label_hist": {
+    "A": 9871,
+    "B": 20523,
+    "C": 21219,
+    "D": 8257
+   },
+   "yes_pct": 100.0,
+   "median_doc_chars": 2271
+  },
+  {
+   "name": "spec_formallogic",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "Specialized-v1.1 Formal-Logic",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "blind disagreement 25.7%",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "spec_economics",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "Specialized-v1.1 Economics",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "blind disagreement 10.5%",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "tbr_m39",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "MegaScience/TextbookReasoning",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "judge: 24% wrong reference answers",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "hqsyn_nvagr_m39",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "Nemotron-CC-v2.1 High-Quality-Synthetic",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "judge: 18% major errors",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "ccmath_nvagr_m39",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "Nemotron-CC-Math-v1 4plus",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "judge: 14% major errors",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "B_omi2 (math15_sol)",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "OpenMathInstruct-2 subset",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "40.1% wrong final answers",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "openr1_m39",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "OpenR1 math15_sol",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "cancelled for budget; OMR judged sets cover the role",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "FinePhrase",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "HuggingFaceFW FinePhrase",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "7B audit 54-70% factual errors; not re-judged",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "code27_kod",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "KodCode as laid out in pretraining",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "48% \"Solution:\" lines, 19% pass-only stubs, 91% fences (HumanEval placeholder source)",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "OpenCodeReasoning",
+   "status": "REJECTED",
+   "block": "-",
+   "source": "nvidia/OpenCodeReasoning",
+   "licence": "",
+   "verification": "",
+   "reader_check": "",
+   "reason": "no tests to execute",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "Nemotron-Pretraining-Specialized-v1 (Qwen licence note)",
+   "status": "PAUSED",
+   "block": "-",
+   "source": "nvidia",
+   "licence": "licence question",
+   "verification": "",
+   "reader_check": "",
+   "reason": "paused (licence); not built",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  },
+  {
+   "name": "Nemotron-Pretraining-SFT-v1",
+   "status": "PAUSED",
+   "block": "-",
+   "source": "nvidia",
+   "licence": "licence question",
+   "verification": "",
+   "reader_check": "",
+   "reason": "paused (licence); not built",
+   "root": "",
+   "report_section": "5",
+   "shards": {}
+  }
+ ],
+ "problems": [
+  "MISSING /workspace/kf_data39/out/w0/spec_codeconcepts_m39c",
+  "MISSING /workspace/kf_data39/out/w1/spec_codeconcepts_m39c"
+ ]
+}
