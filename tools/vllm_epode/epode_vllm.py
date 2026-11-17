@@ -7,7 +7,7 @@ Weights: export_hf.py writes config.json + safetensors with the HF port's parame
 
 Same math as hf/modeling_epode.py (the reference forward):
   * fp32 residual stream; RMSNorm in fp32 with fp32 epsilon; inputs of every GEMM in bf16
-  * embedding (tied with the head) scaled by sqrt(d); logits soft-capped 30 * tanh(z / 30) (LogitsProcessor soft_cap)
+  * embedding (tied with the head) scaled by sqrt(d) (config emb_scale / tie_word_embeddings: Canto 3.3B is untied, unscaled); logits soft-capped 30 * tanh(z / 30) (LogitsProcessor soft_cap)
   * attention: [q; gate] and [k; v] projections, per-head RMSNorm of q and k, RoPE (neox halves, theta 1e5) in fp32,
     value residual v <- lerp(v, v_layer0, lam) from layer 1 on, output * sigmoid(gate); sliding window 1024 on local layers
     (global: every 4th layer and the last); vLLM's window w covers the token and the w - 1 before it, as ours (qp - kp < w)
@@ -43,11 +43,12 @@ class EpodeConfig(PretrainedConfig):
 
     def __init__(self, vocab_size=65536, d=2048, n_layer=24, n_head=16, n_kv=4, head_dim=128, n_dense=2, dense_ff=6144,
                  n_exp=44, moe_top_k=4, exp_ff=1024, shared_ff=2048, seq=4096, window=1024, global_every=4,
-                 rope_theta=1e5, rope_theta_global=0.0, softcap=30.0, bos_token_id=0, eos_token_id=0, pad_token_id=0, **kw):
+                 rope_theta=1e5, rope_theta_global=0.0, softcap=30.0, emb_scale=None, bos_token_id=0, eos_token_id=0, pad_token_id=0, **kw):
         self.vocab_size, self.d, self.n_layer, self.n_head, self.n_kv, self.head_dim = vocab_size, d, n_layer, n_head, n_kv, head_dim
         self.n_dense, self.dense_ff, self.n_exp, self.moe_top_k, self.exp_ff, self.shared_ff = n_dense, dense_ff, n_exp, moe_top_k, exp_ff, shared_ff
         self.seq, self.window, self.global_every = seq, window, global_every
         self.rope_theta, self.rope_theta_global, self.softcap = rope_theta, rope_theta_global, softcap
+        self.emb_scale = emb_scale                     # None = sqrt(d) (Saga, Verse); 1.0 = unscaled (Canto 3.3B)
         self.hidden_size, self.num_hidden_layers, self.num_attention_heads, self.num_key_value_heads = d, n_layer, n_head, n_kv
         self.max_position_embeddings = seq
         kw.setdefault('tie_word_embeddings', True)
@@ -163,7 +164,7 @@ class EpodeModel(nn.Module):
                 intermediate_tensors: IntermediateTensors | None = None,
                 inputs_embeds: torch.Tensor | None = None) -> torch.Tensor:
         e = inputs_embeds if inputs_embeds is not None else self.emb(input_ids)
-        x = e.float() * math.sqrt(self.c.d)
+        x = e.float() * (getattr(self.c, 'emb_scale', None) or math.sqrt(self.c.d))
         v1 = None
         for b in self.blocks:
             x, v1 = b(positions, x, v1)
@@ -177,7 +178,8 @@ class EpodeForCausalLM(nn.Module):
         self.config = c
         self.model = EpodeModel(vllm_config=vllm_config, prefix='model')
         self.lm_head = ParallelLMHead(c.vocab_size, c.d, prefix='lm_head')
-        self.lm_head = self.lm_head.tie_weights(self.model.emb)
+        if getattr(c, 'tie_word_embeddings', True):    # Canto 3.3B keeps its own head (checkpoint name head.weight)
+            self.lm_head = self.lm_head.tie_weights(self.model.emb)
         self.logits_processor = LogitsProcessor(c.vocab_size, soft_cap=c.softcap)
 
     def embed_input_ids(self, input_ids):
@@ -195,7 +197,11 @@ class EpodeForCausalLM(nn.Module):
         embedding): with --quantization fp8 those parameters start on the meta device and are quantized as they load."""
         params = dict(self.named_parameters())
         loaded = set()
+        tied = getattr(self.config, 'tie_word_embeddings', True)
         for name, t in weights:
+            if name == 'head.weight' and not tied:
+                p = params['lm_head.weight']
+                (getattr(p, 'weight_loader', None) or (lambda q, x: q.data.copy_(x)))(p, t.to(p.dtype)); loaded.add('lm_head.weight'); continue
             n = 'model.' + name
             moe = t.dim() == 3 and ('.ffn.w13' in n or '.ffn.w2' in n)
             n = n.replace('.ffn.w13', '.ffn.experts.w13_weight') if moe and '.ffn.w13' in n else n
@@ -226,7 +232,7 @@ class EpodeForCausalLM(nn.Module):
                     raise ValueError(f'{name}: checkpoint {tuple(t.shape)} vs parameter {tuple(p.shape)}')
                 p.data.copy_(t.to(p.dtype))
             loaded.add(n)
-        missing = [n for n in params if n not in loaded and not n.startswith('lm_head')]
+        missing = [n for n in params if n not in loaded and (tied and not n.startswith('lm_head') or not tied)]
         if missing:
             raise ValueError(f'parameters without checkpoint tensors: {missing[:6]} ({len(missing)})')
         return loaded | {n for n in params if n.startswith('lm_head')}
