@@ -12,5 +12,6 @@ echo "SFT $N kind $K mix $MX rows $ROWS epochs $EP -> $STEPS steps, lr $LR, batc
 $PY $RC/train_chat.py --kind $K --init $W --data $D --out $O --steps $STEPS --micro $MI --accum $AC --lr $LR --warmup 30 \
   --save-every $(( (STEPS + 3) / 4 )) --val-every 100 2>&1 | grep -E 'val_loss|saved|"step": [0-9]*00,|Traceback|Error' | cut -c1-300
 last=$(ls $O/step_*.pt | tail -1); X=$C/hfx/$N; [ -d $X ] || $PY $RC/export_small.py $K $last $X
+L=$C/persist.list; for e in "file $last" "file $O/log.jsonl"; do grep -qxF "$e" $L || echo "$e" >> $L; done   # final checkpoint + log to /workspace
 flock $C/suite.lock bash $RC/suite_small.sh $N $K $last $X     # one suite at a time (each fills the GPU)
 echo RUN_SFT_DONE $N

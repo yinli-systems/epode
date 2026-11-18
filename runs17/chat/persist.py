@@ -43,7 +43,10 @@ def one_pass(st):
         rel = os.path.relpath(p, C)
         try:
             if mode == 'append' and os.path.exists(p):
-                off = st.get('off:' + p, 0); size = os.path.getsize(p)
+                ino = os.stat(p).st_ino; size = os.path.getsize(p)
+                if st.get('ino:' + p) not in (None, ino) or size < st.get('off:' + p, 0):   # replaced / truncated: new epoch
+                    print('PERSIST_RESET', p, flush=True); st['off:' + p] = 0
+                st['ino:' + p] = ino; off = st.get('off:' + p, 0)
                 if size <= off: continue
                 with open(p, 'rb') as f:
                     f.seek(off); data = f.read(size - off)
@@ -51,7 +54,7 @@ def one_pass(st):
                 if cut == 0: continue
                 tmp = f'{C}/.persist_tmp'
                 with open(tmp, 'wb') as g: g.write(data[:cut])
-                rec = put(tmp, rel + '.part', 'append', p, dict(offset=off, length=cut)); os.remove(tmp)
+                rec = put(tmp, rel + '.part', 'append', p, dict(offset=off, length=cut, epoch=ino)); os.remove(tmp)
                 st['off:' + p] = off + cut; done.append(rec)
             elif mode == 'file' and os.path.exists(p):
                 sig = f'{os.path.getsize(p)}:{os.path.getmtime(p)}'

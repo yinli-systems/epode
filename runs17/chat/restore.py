@@ -14,6 +14,12 @@ def md5(p):
 
 
 recs = [json.loads(l) for l in open(f'{W}/MANIFEST.jsonl')]
+void = {r['obj'] for r in recs if r['kind'] == 'void'}                 # objects declared invalid (e.g. rows from a dead server)
+recs = [r for r in recs if r['kind'] != 'void' and r['obj'] not in void]
+last_epoch = {}
+for r in recs:
+    if r['kind'] == 'append': last_epoch[r['local']] = r.get('epoch')    # parts of an earlier epoch (file replaced) are dropped
+recs = [r for r in recs if r['kind'] != 'append' or r.get('epoch') == last_epoch[r['local']]]
 st = {}; by = {}
 for r in recs: by.setdefault((r['kind'], r['local']), []).append(r)
 for (kind, local), rs in sorted(by.items()):

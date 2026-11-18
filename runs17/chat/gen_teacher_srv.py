@@ -17,8 +17,18 @@ def rid(r, i):
     return str(r.get('id') or hashlib.md5(json.dumps(r.get('messages', []), ensure_ascii=False).encode()).hexdigest()[:16] + f'_{i}')
 
 
+SALT = ['']
+
+
 def seed_of(k, turn):
-    return int(hashlib.md5(f'{k}|{turn}'.encode()).hexdigest()[:8], 16)
+    return int(hashlib.md5(f'{k}|{turn}{SALT[0]}'.encode()).hexdigest()[:8], 16)
+
+
+STOP = [False]
+
+
+class ServerDown(Exception):
+    """The server stopped answering: the row is not written (a resume redoes it) and the whole client stops."""
 
 
 class Teacher:
@@ -39,7 +49,7 @@ class Teacher:
                 return c['message']['content'] or '', c.get('finish_reason')
             except Exception as e:
                 s.errors += 1
-                if attempt == 7: s.bad.append(str(e)[:200]); return '', 'http_error'
+                if attempt == 7 or STOP[0]: s.bad.append(str(e)[:200]); raise ServerDown(str(e)[:200])
                 await asyncio.sleep(min(60, 2 ** attempt))
 
 
@@ -96,8 +106,8 @@ async def main():
     ap.add_argument('--url', default='http://127.0.0.1:8100'); ap.add_argument('--conc', type=int, default=1024)
     ap.add_argument('--max-tokens', type=int, default=2048); ap.add_argument('--temperature', type=float, default=0.7)
     ap.add_argument('--teacher-name', default='Qwen3-Next-80B-A3B-Instruct-FP8'); ap.add_argument('--every', type=int, default=60)
-    ap.add_argument('--limit', type=int, default=0)
-    a = ap.parse_args()
+    ap.add_argument('--limit', type=int, default=0); ap.add_argument('--salt', default='', help='changes every sampling seed (retry passes)')
+    a = ap.parse_args(); SALT[0] = a.salt
     rows = [json.loads(l) for l in open(a.inp)]
     keys = [rid(r, i) for i, r in enumerate(rows)]
     assert len(set(keys)) == len(keys), 'duplicate ids in the input'
@@ -126,7 +136,12 @@ async def main():
             while True:
                 try: i = q.get_nowait()
                 except asyncio.QueueEmpty: return
-                r = await run_row(T, a, rows[i], keys[i]); r['_key'] = keys[i]
+                if STOP[0]: return
+                try:
+                    r = await run_row(T, a, dict(rows[i]), keys[i]); r['_key'] = keys[i]
+                except ServerDown as e:
+                    if not STOP[0]: print('GEN_ABORT server down:', str(e)[:200], flush=True)
+                    STOP[0] = True; return
                 out.write(json.dumps(r, ensure_ascii=False) + '\n'); out.flush(); nd[0] += 1
                 why[r.get('drop') or ('late_' + r['late_drop'] if r.get('late_drop') else 'kept')] += 1
                 rows[i] = None
@@ -146,6 +161,8 @@ async def main():
         rep.cancel()
     out.close()
     el = time.time() - t0
+    if STOP[0]:
+        print('GEN_STOPPED', json.dumps(dict(written=nd[0], total=total, seconds=round(el))), flush=True); sys.exit(3)
     print('GEN_DONE', json.dumps(dict(rows=total, written=nd[0], seconds=round(el), gen_tokens=T.gen_tokens,
                                       tok_s=round(T.gen_tokens / max(1, el)), reasons=dict(why))), flush=True)
 

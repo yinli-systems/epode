@@ -13,7 +13,7 @@ usage: chat_eval.py gen NAME MODEL [--epode verse1b|canto3b] ;  chat_eval.py jud
 import argparse, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 O = '/opt/chat17/chat_eval'; SUITES = ['mt_bench', 'empathy_en', 'empathy_zh', 'zh_chat', 'rewrite']
-JUDGE = '/opt/chat17/models/Qwen3-Next-80B-A3B-Instruct'
+JUDGE = '/opt/chat17/models/Qwen3-Next-80B-A3B-Instruct-FP8'   # judge differs from the teacher (Qwen3-30B-A3B-2507)
 PAIR = """You are an expert evaluator of AI assistants. Compare two assistants' replies to the same user over one conversation.
 Judge the WHOLE conversation of each assistant on: (1) helpfulness and factual / logical correctness; (2) emotional
 attunement: when the user shares feelings, does the reply acknowledge them sincerely and specifically, without being
