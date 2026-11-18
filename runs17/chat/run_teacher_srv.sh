@@ -58,7 +58,7 @@ for attempt in 1 2 3 4 5; do
 done
 written=$(wc -l < $D/raw.jsonl); total=$(wc -l < $D/input.jsonl)
 [ "$written" -ge "$total" ] || { echo "TEACHER_INCOMPLETE $written / $total"; exit 1; }
-$C/venv/bin/python $R/verify_gen.py $D/raw.jsonl $D/verified_main.jsonl.tmp && mv $D/verified_main.jsonl.tmp $D/verified_main.jsonl
+$C/venv/bin/python $R/verify_gen.py $D/raw.jsonl $D/verified_main.jsonl.tmp && mv $D/verified_main.jsonl.tmp $D/verified_main.jsonl || { echo TEACHER_VERIFY_FAIL; exit 1; }
 # retry pass: maths / code rows that failed verification get one more attempt (new seeds, 3,072-token cap)
 $C/venv/bin/python - $D/raw.jsonl $D/verified_main.jsonl $D/retry_in.jsonl <<'PY'
 import json, sys
@@ -76,9 +76,10 @@ PY
 grep -qxF "append $D/raw_retry.jsonl" $C/persist.list || echo "append $D/raw_retry.jsonl" >> $C/persist.list
 if [ -s $D/retry_in.jsonl ]; then
   start_server && $C/vllm/bin/python $R/gen_teacher_srv.py --inp $D/retry_in.jsonl --out $D/raw_retry.jsonl --conc ${CONC:-512} --teacher-name $TN --salt _r1 --max-tokens 3072
-  $C/venv/bin/python $R/verify_gen.py $D/raw_retry.jsonl $D/verified_retry.jsonl
+  $C/venv/bin/python $R/verify_gen.py $D/raw_retry.jsonl $D/verified_retry.jsonl || { echo TEACHER_VERIFY_FAIL retry; exit 1; }
 fi
 [ -n "$KEEP_SERVER" ] || { pkill -f "vllm serve $M"; sleep 20; }
+[ -s $D/verified_main.jsonl ] || { echo TEACHER_VERIFY_FAIL empty; exit 1; }
 cat $D/verified_main.jsonl $D/verified_retry.jsonl 2>/dev/null > $D/verified.jsonl.tmp && mv $D/verified.jsonl.tmp $D/verified.jsonl
 echo "VERIFIED_ALL $(wc -l < $D/verified.jsonl) rows (main $(wc -l < $D/verified_main.jsonl), retry $(wc -l < $D/verified_retry.jsonl 2>/dev/null || echo 0))"
 echo "file $D/verified.jsonl" >> $C/persist.list

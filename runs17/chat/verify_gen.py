@@ -104,7 +104,7 @@ def check(line):
 
 def main():
     inp, out = sys.argv[1:3]; control = '--control' in sys.argv
-    lines = open(inp).read().splitlines()
+    lines = [l for l in open(inp, encoding='utf-8').read().split('\n') if l.strip()]   # not splitlines(): replies contain U+2028 etc.
     if control:                                     # references through the same path
         L = []
         for l in lines:

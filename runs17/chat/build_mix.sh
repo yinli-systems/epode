@@ -22,4 +22,6 @@ for K in verse1b canto3b; do [ -s $C/data/replay/$K.u32 ] || $PY $R/build_replay
 # epochs: emotional support, identity and video-rewrite data twice (small, central to the chat style), the rest once
 SPEC="$D/t_chat.clean.jsonl=1,$D/t_chat_zh.clean.jsonl=1,$D/t_emp.clean.jsonl=2,$D/t_rw.clean.jsonl=2,$D/t_ident.clean.jsonl=2,$D/t_math.clean.jsonl=1,$D/t_code.clean.jsonl=1,$D/c_tulu.clean.jsonl=1"
 for K in verse1b canto3b; do $PY $R/pack_sft.py --kind $K --spec "$SPEC" --out $D/pack_$K --replay $C/data/replay/$K.u32 --replay-share 0.15 | grep -E "PACKED|SRC"; done
+for K in verse1b canto3b; do [ -s $D/pack_$K/meta.json ] || { echo "BUILD_MIX_FAIL pack_$K missing"; exit 1; }; done
+for f in $D/t_*.clean.jsonl; do [ -s $f ] || { echo "BUILD_MIX_FAIL empty $f"; exit 1; }; done
 echo BUILD_MIX_DONE $MX
