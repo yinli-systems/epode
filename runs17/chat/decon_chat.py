@@ -131,7 +131,7 @@ def check(inp, out):
     from multiprocessing import Pool
     _load()
     kept = removed = 0; why = collections.Counter()
-    with Pool(96) as p, open(out, 'w') as fo, open(out + '.removed.jsonl', 'w') as fr:
+    with Pool(int(os.environ.get("CHAT17_WORKERS", "48"))) as p, open(out, 'w') as fo, open(out + '.removed.jsonl', 'w') as fr:
         for r, n in p.imap(hit_row, open(inp), chunksize=64):
             if n: removed += 1; why[n] += 1; fr.write(json.dumps(dict(r, decon_hit=n), ensure_ascii=False) + '\n')
             else: kept += 1; fo.write(json.dumps(r, ensure_ascii=False) + '\n')

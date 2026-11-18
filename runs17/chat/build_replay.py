@@ -22,7 +22,8 @@ def init():
     global ENC, KIND; KIND = kind; ENC = CF.encoder(kind); decon_chat._load()
 src = [('dclm', f'{RAW}/dclm/**/*.parquet', .45), ('fwedu', f'{RAW}/fineweb-edu/**/*.parquet', .40), ('zh', f'{RAW}/zh/**/*.parquet', .15)]
 arr, stats = [], {}
-with Pool(96, initializer=init) as p:
+decon_chat._load()                     # loaded once before the fork: workers share it copy-on-write
+with Pool(int(os.environ.get("CHAT17_WORKERS", "48")), initializer=init) as p:
     for name, pat, share in src:
         need, got, nd, nx = int(target * share), 0, 0, 0
         for ids in p.imap(enc_one, docs(pat), chunksize=64):

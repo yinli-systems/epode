@@ -26,7 +26,7 @@ def main():
     ap.add_argument('--replay', default=''); ap.add_argument('--replay-share', type=float, default=0.0); ap.add_argument('--seed', type=int, default=1234)
     a = ap.parse_args(); L = a.seq + 1; rng = random.Random(a.seed); eot, end = CF.EOT_ID[a.kind], CF.END_ID[a.kind]
     train, val, stats = [], [], collections.OrderedDict()
-    with Pool(96, initializer=_init, initargs=(a.kind,)) as pool:
+    with Pool(int(os.environ.get("CHAT17_WORKERS", "48")), initializer=_init, initargs=(a.kind,)) as pool:
         for item in a.spec.split(','):
             path, ep = item.rsplit('=', 1); ep = float(ep)
             docs = [d for d in pool.imap(_render, open(path), chunksize=256) if d is not None]

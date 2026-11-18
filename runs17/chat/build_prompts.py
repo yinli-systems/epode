@@ -156,7 +156,8 @@ for cfg in ('algebra', 'counting_and_probability', 'geometry', 'intermediate_alg
         if ok_prompt(r['problem']):
             add('math_t', 'math_train', 'en', [{'role': 'user', 'content': r['problem']}], ref=r['solution'], task='math', level=r.get('level'), sys_extra=MATH_EN)
 try:
-    nm = datasets.load_dataset('AI-MO/NuminaMath-CoT', split='train')
+    _nl = sorted(glob.glob(f'{RAW}/NuminaMath-CoT/data/train-*.parquet'))
+    nm = datasets.load_dataset('parquet', data_files=_nl, split='train') if _nl else datasets.load_dataset('AI-MO/NuminaMath-CoT', split='train')
     idx = rng.sample(range(len(nm)), min(60000, len(nm)))
     n = 0
     for i in idx:

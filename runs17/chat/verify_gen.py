@@ -116,7 +116,7 @@ def main():
             else: continue
             L.append(json.dumps(r, ensure_ascii=False))
         lines = L
-    with Pool(96) as p:
+    with Pool(int(os.environ.get("CHAT17_WORKERS", "48"))) as p:
         res = list(p.imap(check, lines, chunksize=8))
     st = {}
     with open(out, 'w') as f:
