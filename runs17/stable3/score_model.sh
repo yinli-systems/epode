@@ -10,11 +10,20 @@ say() { echo "$(date -u +%T) S3EV $*" | tee -a $O/run.log; }
 [ -e $o/DONE ] && exit 0
 t0=$(date +%s)
 q() { k=$1; fr=$2; shift 2; [ -s $o/$k/summary.json ] && return; $PY $E/fulleval7b.py --ckpt $f --out $o/$k --mem-frac $fr --specs "$@" > $o/$k.log 2>&1 < /dev/null & sleep 5; }
+if [ "${SHARED:-0}" = 1 ]; then   # GPU shared with other services (~100 GB taken): two waves of two queues, same specs
+  q avg8 0.25 "hellaswag,arc_challenge,arc_easy,piqa,winogrande,boolq,openbookqa,sciq:0:16"
+  EPODE_FAST_GEN=1 q gen 0.28 gsm8k_cot:8:64 humaneval:0:64
+  wait
+  q mmlu 0.25 mmlu:5:32
+  q pro 0.25 leaderboard_mmlu_pro:5:32
+  wait
+else
 q avg8 0.22 "hellaswag,arc_challenge,arc_easy,piqa,winogrande,boolq,openbookqa,sciq:0:16"
 q mmlu 0.20 mmlu:5:32
 q pro 0.20 leaderboard_mmlu_pro:5:32
 EPODE_FAST_GEN=1 q gen 0.30 gsm8k_cot:8:64 humaneval:0:64
 wait
+fi
 python3 - $o $n <<'PY' >> $O/summary.jsonl
 import json, os, sys
 o, n = sys.argv[1:3]; r = {}

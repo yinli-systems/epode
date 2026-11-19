@@ -4,6 +4,9 @@
 R=/opt/keyframe-v12-20261106; cd $R; LOG=logs/run_stable3.log; STOP=28800; starts=""
 say() { echo "$(date -u +%FT%T) $*" >> $LOG; }
 last() { tail -n 50 runs7b/stable3/log.jsonl 2>/dev/null | grep -o '"step": [0-9]*' | tail -1 | grep -o '[0-9]*$'; }
+# Hold: while runs17/stable3/HOLD exists, do not start the trainer.
+# Remove the file to allow training again.
+[ -e runs17/stable3/HOLD ] && { say "held: runs17/stable3/HOLD exists ($(head -c 200 runs17/stable3/HOLD)); not starting (last step $(last))"; exit 0; }
 while true; do
   now=$(date +%s); starts="$starts $now"; n=0; for t in $starts; do [ $((now - t)) -lt 3600 ] && n=$((n + 1)); done
   [ $n -gt 4 ] && { say "RUN_STABLE3_GIVING_UP: $n starts within an hour"; exit 1; }
