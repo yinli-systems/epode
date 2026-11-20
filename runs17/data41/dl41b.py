@@ -4,7 +4,7 @@
 import os, time, concurrent.futures as cf
 os.environ["HF_TOKEN"] = open("/opt/t18/secrets/hf.token").read().strip()
 from huggingface_hub import HfApi, hf_hub_download
-api = HfApi(); REPO = "allenai/dolmino-mix-1124"; DST = "/workspace/kf_data41/raw/dolmino-mix-1124"
+api = HfApi(); REPO = "allenai/dolmino-mix-1124"; DST = "/opt/data41/raw/dolmino-mix-1124"
 DIRS = ["data/math/tinyGSM-MIND", "data/math/tulu_math", "data/math/metamath-owmfilter", "data/math/mathcoder2-synthmath"]
 def listing():
     for a in range(20):

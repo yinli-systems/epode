@@ -15,7 +15,7 @@ import glob, gzip, json, os, re, sys, collections
 sys.path.insert(0, '/opt/t18/weak')
 import m39lib
 m39lib.OUT = '/opt/data41/out'
-RAW = '/workspace/kf_data41/raw'
+RAW = "/opt/data41/raw"; RAWC = "/workspace/kf_data41/raw"
 name = sys.argv[1]
 BAD = re.compile(r'<think>|</think>|<\|im_|<\|end|^\s*(User|Assistant|System)\s*:', re.M)
 c = collections.Counter(); docs = []
@@ -57,7 +57,7 @@ elif name == 'cosmo41':
     import pyarrow.parquet as pq
     KEEP = {'college_students', 'college_studnets', 'high_school_studnets', 'high_school_students', 'researchers', 'general'}
     for sub in ('stanford', 'khanacademy', 'openstax'):
-        for f in sorted(glob.glob(f'{RAW}/cosmopedia/data/{sub}/*.parquet')):
+        for f in sorted(glob.glob(f'{RAWC}/cosmopedia/data/{sub}/*.parquet')):
             for r in pq.read_table(f, columns=['text', 'audience']).to_pylist():
                 if r['audience'] not in KEEP: c[f'drop_audience_{sub}'] += 1; continue
                 add(r['text'], hi=60000)
