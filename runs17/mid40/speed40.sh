@@ -22,7 +22,7 @@ export PYTHONPATH=$R:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102
        KF_OPT17=2 KF_PROFILE_AT=0 KF_VAL_EVERY=50 KF_VAL_DOCS=150
 . $R/runs7b/mid40cfg/mix_mid40.env; M=$R/runs7b/mid40cfg/reels_mid40; MIX=$($PY mix13.py $M "$KF_MIX")
 counters() {  # out file: GPM counters every 2 s while the arm runs past its warm-up
-  /opt/t18/nvmlvenv/bin/python - $1 <<'PYC' &
+  /opt/t18/nvmlvenv/bin/python - $1 > /dev/null 2>&1 <<'PYC' &
 import sys, time, json, pynvml as N
 N.nvmlInit(); h = N.nvmlDeviceGetHandleByIndex(0)
 K = ['SM_UTIL', 'SM_OCCUPANCY', 'ANY_TENSOR_UTIL', 'DRAM_BW_UTIL']; ids = [getattr(N, 'NVML_GPM_METRIC_' + k) for k in K]
