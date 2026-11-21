@@ -36,3 +36,12 @@
 10:19:55 EVG4 m41a15000_v13 rc=0 158 s avg8 69.75 mmlu 56.25 cloze 44.05 hs 72.39 wg 65.35 gsm None mbpp None he_raw None he_rstrip None
 10:22:19 EVG4 m41s15000_v13 rc=0 144 s avg8 69.47 mmlu 56.25 cloze 43.65 hs 72.01 wg 65.43 gsm None mbpp None he_raw None he_rstrip None
 10:22:19 EVG4 V13_15000_MC_DONE
+10:27:21 EVG4 merges15 built: x15m 27e9c3b0 x15a 70ea89c9
+10:28:54 EVG4 m41a15000_v13gen rc=0 395 s avg8 None mmlu None cloze None hs None wg None gsm 49.25 mbpp 37.5 he_raw 34.76 he_rstrip 22.56
+10:34:08 EVG4 m41s15000_v13gen rc=0 314 s avg8 None mmlu None cloze None hs None wg None gsm 45.75 mbpp 39.5 he_raw 32.93 he_rstrip 17.68
+10:34:08 EVG4 V13_15000_DONE
+10:36:37 EVG4 x15m_v13 rc=0 136 s avg8 69.72 mmlu 55.95 cloze 44.9 hs 71.8 wg 66.06 gsm None mbpp None he_raw None he_rstrip None
+10:39:00 EVG4 x15a_v13 rc=0 143 s avg8 69.75 mmlu 56.9 cloze 44.4 hs 72.05 wg 65.27 gsm None mbpp None he_raw None he_rstrip None
+10:44:37 EVG4 x15m_v13gen rc=0 337 s avg8 None mmlu None cloze None hs None wg None gsm 52.5 mbpp 39.5 he_raw 34.15 he_rstrip 21.95
+10:50:06 EVG4 x15a_v13gen rc=0 329 s avg8 None mmlu None cloze None hs None wg None gsm 52.5 mbpp 39.0 he_raw 34.76 he_rstrip 26.83
+10:50:06 EVG4 MERGE15_DONE

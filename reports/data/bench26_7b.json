@@ -3,6 +3,10 @@
  "saga": {"name": "Epode Saga 7B (mxs)", "active": 1.39e9, "total": 6.93e9, "tokens": 80.7e9,
           "tokens_note": "1,048,576 x (2 x 39,000 - 2,512) = 79.2B (one worker until step 2,512, two after) + 1.57B mid-training",
           "avg8": 70.03, "mmlu": 53.24, "mmlu_pro": 30.93, "gsm8k": 62.09, "humaneval": 30.49},
+ "saga_latest": {"name": "Epode Saga 7B (x14m)", "active": 1.39e9, "total": 6.93e9, "tokens": 95.38e9,
+          "tokens_note": "mxs 80.72B + 14,000 single-GPU steps x 1,048,576 tokens after mxs (stable3 steps 0-8,000, mid41 steps 8,000-14,000); x14m = mxs 1/2 + mean of mid41 steps 12,000, 13,000, 14,000 1/2, tokens of its newest part",
+          "source": "eval pod 2026-11-21, /opt/ev41/res_x14m (eval41_score.sh, same lm-eval 0.4.13 specs; control mxs rescored there 69.97 / 53.20 / 30.90 / 62.17 / 30.49)",
+          "avg8": 70.63, "mmlu": 54.80, "mmlu_pro": 32.22, "gsm8k": 63.23, "humaneval": 32.32},
  "public": [
   {"name": "OLMo-2-7B", "hf": "allenai/OLMo-2-1124-7B", "active": 7.3e9, "tokens": 4.05e12, "avg8": 74.90, "mmlu_pro": 30.51, "gsm8k": 63.23},
   {"name": "Llama-3.1-8B", "hf": "meta-llama/Llama-3.1-8B", "active": 8.0e9, "tokens": 15e12, "avg8": 73.76, "mmlu_pro": 32.06, "gsm8k": 54.97},
@@ -11,10 +15,10 @@
   {"name": "Olmo-3-7B", "hf": "allenai/Olmo-3-1025-7B", "active": 7.3e9, "tokens": null, "avg8": 72.28, "mmlu_pro": 33.93, "gsm8k": 77.26},
   {"name": "Falcon3-7B", "hf": "tiiuae/Falcon3-7B-Base", "active": 7.5e9, "tokens": 14e12, "avg8": 71.70, "mmlu_pro": 39.15, "gsm8k": 75.89},
   {"name": "Yi-1.5-6B", "hf": "01-ai/Yi-1.5-6B", "active": 6.1e9, "tokens": null, "avg8": 71.01, "mmlu_pro": 31.62, "gsm8k": 60.80},
-  {"name": "IBM moe-7b-1b", "hf": "ibm-research/moe-7b-1b-active-shared-experts", "active": 1.0e9, "tokens": null, "avg8": 70.63},
-  {"name": "OLMoE-1B-7B", "hf": "allenai/OLMoE-1B-7B-0125", "active": 1.3e9, "tokens": 5.033e12, "avg8": 69.97},
-  {"name": "Llama-2-7B", "hf": "NousResearch/Llama-2-7b-hf", "active": 6.7e9, "tokens": 2e12, "avg8": 69.71},
-  {"name": "Qwen1.5-MoE-A2.7B", "hf": "Qwen/Qwen1.5-MoE-A2.7B", "active": 2.7e9, "tokens": null, "avg8": 69.39},
-  {"name": "DeepSeek-7B", "hf": "deepseek-ai/deepseek-llm-7b-base", "active": 6.9e9, "tokens": 2e12, "avg8": 68.21}
+  {"name": "IBM moe-7b-1b", "hf": "ibm-research/moe-7b-1b-active-shared-experts", "active": 1.0e9, "tokens": null, "avg8": 70.63, "mmlu_pro": 25.12, "gsm8k": 54.66},
+  {"name": "OLMoE-1B-7B", "hf": "allenai/OLMoE-1B-7B-0125", "active": 1.3e9, "tokens": 5.033e12, "avg8": 69.97, "mmlu_pro": 19.27, "gsm8k": 51.33},
+  {"name": "Llama-2-7B", "hf": "NousResearch/Llama-2-7b-hf", "active": 6.7e9, "tokens": 2e12, "avg8": 69.71, "mmlu_pro": 18.12, "gsm8k": 13.50},
+  {"name": "Qwen1.5-MoE-A2.7B", "hf": "Qwen/Qwen1.5-MoE-A2.7B", "active": 2.7e9, "tokens": null, "avg8": 69.39, "mmlu_pro": 27.98, "gsm8k": 2.35},
+  {"name": "DeepSeek-7B", "hf": "deepseek-ai/deepseek-llm-7b-base", "active": 6.9e9, "tokens": 2e12, "avg8": 68.21, "mmlu_pro": 18.29, "gsm8k": 11.68}
  ]
 }

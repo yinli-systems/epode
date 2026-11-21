@@ -1,0 +1,1 @@
+10:53:42 EV41 x14a done in 37 min: {"name": "x14a", "hellaswag": 71.76, "arc_challenge": 48.98, "arc_easy": 77.19, "piqa": 77.86, "winogrande": 66.06, "boolq": 81.22, "openbookqa": 43.8, "sciq": 97.2, "avg8": 70.51, "mmlu_5shot": 54.89, "mmlu_pro_5shot": 32.6, "gsm8k_8shot_cot": 62.93, "humaneval": 32.32}

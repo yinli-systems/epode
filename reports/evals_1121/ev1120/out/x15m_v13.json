@@ -1,0 +1,19 @@
+{
+ "ckpt": "/opt/ev41/ckpt/x15m.f16.pt",
+ "mc": {
+  "arc_challenge": 46.08,
+  "arc_easy": 74.41,
+  "boolq": 80.61,
+  "ceval": 46.51,
+  "ceval_cf": 35.22,
+  "hellaswag": 71.8,
+  "mmlu": 55.95,
+  "mmlu_cf": 44.9,
+  "openbookqa": 42.6,
+  "piqa": 78.51,
+  "sciq": 97.7,
+  "winogrande": 66.06,
+  "avg8": 69.72
+ },
+ "seconds": 132
+}

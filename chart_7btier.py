@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Epode Saga 7B (mxs) against the 7B tier, all scored with the same harness (runs17/v10/bench26, lm-eval 0.4.13):
+"""Epode Saga 7B (newest scored average, x14m; mxs drawn hollow) against the 7B tier, all scored with the same harness (runs17/v10/bench26, lm-eval 0.4.13):
 avg8 against tokens trained (log x), marker area = active parameters per token. Static SVG for the README.
 Data: reports/data/bench26_7b.json. Models without a stated / checked token count are left out and named in the footnote.
-Positive control: mxs avg8 must be the 70.03 of reports/mid39_result.md.
+Positive control: mxs avg8 must be the 70.03 of reports/mid39_result.md; x14m 70.63 from the eval pod (2026-11-21).
 Output: reports/charts/readme_7btier_tokens_vs_avg8.svg
 usage: chart_7btier.py   (stdlib only)"""
 import json, math
 from make_report14 import C1, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
 
 D = json.load(open('reports/data/bench26_7b.json'))
-S = D['saga']
-assert abs(S['avg8'] - 70.03) < 0.005, S['avg8']
+S0, S = D['saga'], D['saga_latest']
+assert abs(S0['avg8'] - 70.03) < 0.005 and abs(S['avg8'] - 70.63) < 0.005, (S0['avg8'], S['avg8'])
 PUB = sorted([p for p in D['public'] if p['tokens']], key=lambda p: -p['avg8'])
 OUT = [p for p in D['public'] if not p['tokens']]
-ahead = [p for p in D['public'] if p['avg8'] < S['avg8']]
+ahead = [p for p in D['public'] if p['avg8'] < S['avg8'] - 0.005]
+level = [p for p in D['public'] if abs(p['avg8'] - S['avg8']) <= 0.005]
+lead = sorted(p['avg8'] - S['avg8'] for p in D['public'] if p['avg8'] > S['avg8'] + 0.005)
 
 W, H = 1000, 640
 px, py, pw, ph = 80, 132, 600, 390
@@ -48,16 +50,21 @@ for p in PUB:
     a(f'<polyline points="{X(p["tokens"]):.1f},{Y(p["avg8"]):.1f} {px + pw + 14},{y - 4:.1f} {px + pw + 22},{y - 4:.1f}" fill="none" stroke="{GRAY}" stroke-width="0.8"/>')
     a(f'<text x="{px + pw + 26}" y="{y:.1f}" font-size="11.5" fill="{INK2}">{esc(p["name"])} <tspan font-weight="650">{p["avg8"]:.2f}</tspan>'
       f'<tspan fill="{MUTED}">, {p["tokens"] / 1e12:.3g}T, {p["active"] / 1e9:.2g}B act.</tspan></text>')
+ox, oy = X(S0['tokens']), Y(S0['avg8'])
 sx, sy = X(S['tokens']), Y(S['avg8'])
+a(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{R(S0["active"]) + 1:.1f}" fill="{SURF}" stroke="{C1}" stroke-width="2"/>')
+a(f'<line x1="{ox + 9:.1f}" y1="{oy - 4:.1f}" x2="{sx - 13:.1f}" y2="{sy + 5:.1f}" stroke="{C1}" stroke-width="1.6"/>')
+a(f'<text x="{ox - 12:.1f}" y="{oy + 26:.1f}" font-size="11" fill="{INK2}" text-anchor="middle">mxs {S0["avg8"]:.2f}, {S0["tokens"] / 1e9:.0f}B</text>')
 a(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{R(S["active"]) + 5:.1f}" fill="{C1}" stroke="{SURF}" stroke-width="2.5"/>')
 a(f'<text x="{sx - 14:.1f}" y="{sy - 40:.1f}" font-size="15" fill="{INK}" font-weight="750">Epode Saga 7B  {S["avg8"]:.2f}</text>')
 a(f'<text x="{sx - 14:.1f}" y="{sy - 24:.1f}" font-size="11" fill="{INK2}">1.39B active / 6.93B total, about {S["tokens"] / 1e9:.0f}B tokens</text>')
-a(f'<text x="{sx + 22:.1f}" y="{sy + 26:.1f}" font-size="12" fill="{C1}" font-weight="650">ahead of {len(ahead)} of the {len(D["public"])} models scored so far;</text>')
-a(f'<text x="{sx + 22:.1f}" y="{sy + 42:.1f}" font-size="12" fill="{C1}">the 2024-2025 dense 7B models lead by 1.0 to 4.9</text>')
+a(f'<text x="{sx - 14:.1f}" y="{sy - 80:.1f}" font-size="12" fill="{C1}" font-weight="650">ahead of {len(ahead)} and level with {len(level)} of the {len(D["public"])} models scored so far;</text>')
+a(f'<text x="{sx - 14:.1f}" y="{sy - 64:.1f}" font-size="12" fill="{C1}">the 2024-2025 dense 7B models lead by {lead[0]:.1f} to {lead[-1]:.1f}</text>')
 outs = ', '.join(f'{p["name"]} {p["avg8"]:.2f}' for p in OUT)
-a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">avg8 = HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ (acc_norm; WinoGrande, BoolQ acc). '
-  f'Saga = weight average mxs (decay + mid-training).</text>')
+a(f'<text x="24" y="{H - 56}" font-size="10.5" fill="{MUTED}">avg8 = HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ (acc_norm; WinoGrande, BoolQ acc).</text>')
+a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Saga = weight average x14m: mxs 1/2 + the mean of continued-pretraining steps 12,000-14,000 1/2 (tokens of its newest part). '
+  f'Hollow marker = mxs, the earlier release.</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">Not plotted (no stated pretraining token count): {esc(outs)}. 14B / 20B tier in progress.</text>')
 a('</svg>')
 open('reports/charts/readme_7btier_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
-print('7BTIER saga %.2f ahead of %d / %d, plotted %d' % (S['avg8'], len(ahead), len(D['public']), len(PUB)))
+print('7BTIER saga %.2f ahead of %d, level %d / %d, plotted %d, lead %.2f..%.2f' % (S['avg8'], len(ahead), len(level), len(D['public']), len(PUB), lead[0], lead[-1]))

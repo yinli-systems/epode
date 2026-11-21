@@ -1,0 +1,18 @@
+{
+ "spec": "leaderboard_mmlu_pro:5:32",
+ "batch": 2,
+ "seconds": 679,
+ "results": {
+  "leaderboard_mmlu_pro": {
+   "sample_len": 12032,
+   "acc,none": 0.3259640957446808,
+   "acc_stderr,none": 0.004273419575985455
+  }
+ },
+ "n_samples": {
+  "leaderboard_mmlu_pro": {
+   "original": 12032,
+   "effective": 12032
+  }
+ }
+}

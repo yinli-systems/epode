@@ -1,0 +1,1 @@
+10:15:20 EV41 m41a14000 done in 32 min: {"name": "m41a14000", "hellaswag": 71.93, "arc_challenge": 48.72, "arc_easy": 75.84, "piqa": 78.56, "winogrande": 63.14, "boolq": 82.11, "openbookqa": 43.4, "sciq": 96.8, "avg8": 70.06, "mmlu_5shot": 54.57, "mmlu_pro_5shot": 33.18}
