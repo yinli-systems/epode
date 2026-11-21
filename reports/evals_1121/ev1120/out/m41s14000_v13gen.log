@@ -1,0 +1,27 @@
+/opt/ev1120/venv/lib/python3.12/site-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::BFloat16, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+  return torch.rms_norm(input, normalized_shape, weight, eps)
+Traceback (most recent call last):
+  File "/opt/ev1120/ev1120_bundle/repo/eval_kf12.py", line 248, in <module>
+    main()
+  File "/opt/ev1120/ev1120_bundle/repo/eval_kf12.py", line 241, in main
+    res[name] = fn(model, c, enc, decode, n)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ev1120/ev1120_bundle/repo/eval_kf12.py", line 174, in eval_gsm
+    outs = generate(model, c, enc, [[K.EOT] + pre + enc(i['q']) for i in items], min(t['max_new'], 256), t['stop'], decode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ev1120/ev1120_bundle/repo/eval_kf12.py", line 167, in generate
+    return generate_kv(model, c, enc_ids, prompts, max_new, stop, decode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ev1120/venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ev1120/ev1120_bundle/repo/kf12_infer.py", line 29, in generate_kv
+    hidden, state = engine.prefill_chunks(x, max_new, 8)      # the masked prefill is quadratic in memory
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ev1120/ev1120_bundle/kfv3/keyframe_eval_kvfast.py", line 137, in prefill_chunks
+    h,s=self.prefill(idx[start:start+chunk_size],max_new)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ev1120/ev1120_bundle/kfv3/keyframe_eval_kvfast.py", line 77, in prefill
+    a = F.scaled_dot_product_attention(q,k,v,attn_mask=mask,dropout_p=0.0,enable_gqa=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 206.00 MiB. GPU 0 has a total capacity of 267.68 GiB of which 38.00 MiB is free. Process 13231 has 5.72 GiB memory in use. Process 398250 has 146.92 GiB memory in use. Process 507519 has 44.16 GiB memory in use. Process 507529 has 23.42 GiB memory in use. Including non-PyTorch memory, this process has 47.34 GiB memory in use. Of the allocated memory 46.15 GiB is allocated by PyTorch, and 428.87 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

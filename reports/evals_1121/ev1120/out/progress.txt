@@ -1,0 +1,18 @@
+15:41:16 verse_mid2000: loading model
+15:41:23 verse_mid2000: eval_mc start
+15:44:31 verse_mid2000: eval_mc done in 189 s (avg8 63.27, mmlu 42.9)
+15:44:32 verse_mid2000: ALL DONE
+15:45:57 verse_mid2000_gen: loading model
+15:46:03 verse_mid2000_gen: eval_gsm start
+15:47:04 verse_mid2000_gen: eval_gsm done in 62 s -> 34.5
+15:47:04 verse_mid2000_gen: eval_mbpp start
+15:47:36 verse_mid2000_gen: eval_mbpp done in 31 s -> 20.5
+15:47:36 verse_mid2000_gen: eval_humaneval start
+15:48:12 verse_mid2000_gen: eval_humaneval done in 36 s -> 16.46
+15:48:12 verse_mid2000_gen: eval_humaneval start
+15:48:47 verse_mid2000_gen: eval_humaneval done in 36 s -> 1.83
+15:48:47 verse_mid2000_gen: ALL DONE
+15:49:15 saga_mxs_gen: loading model
+15:49:15 saga_mxs: loading model
+15:49:51 saga_mxs_gen: eval_gsm start
+15:49:51 saga_mxs: eval_mc start

@@ -1,0 +1,8 @@
+{
+ "ckpt": "/opt/ev41/ckpt/x14m.f16.pt",
+ "gsm8k": 55.0,
+ "mbpp": 42.0,
+ "humaneval_raw": 34.76,
+ "humaneval_rstrip": 25.0,
+ "seconds": 357
+}

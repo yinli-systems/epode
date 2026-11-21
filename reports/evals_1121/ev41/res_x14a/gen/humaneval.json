@@ -1,0 +1,18 @@
+{
+ "spec": "humaneval:0:64",
+ "batch": 64,
+ "seconds": 107,
+ "results": {
+  "humaneval": {
+   "sample_len": 164,
+   "pass@1,create_test": 0.3231707317073171,
+   "pass@1_stderr,create_test": 0.03663209644602847
+  }
+ },
+ "n_samples": {
+  "humaneval": {
+   "original": 164,
+   "effective": 164
+  }
+ }
+}

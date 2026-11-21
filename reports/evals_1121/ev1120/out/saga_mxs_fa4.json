@@ -1,0 +1,19 @@
+{
+ "ckpt": "/opt/ev1120/ckpt/saga_mxs.f16.pt",
+ "mc": {
+  "arc_challenge": 44.03,
+  "arc_easy": 73.95,
+  "boolq": 78.72,
+  "ceval": 46.29,
+  "ceval_cf": 35.36,
+  "hellaswag": 70.3,
+  "mmlu": 54.15,
+  "mmlu_cf": 43.65,
+  "openbookqa": 44.0,
+  "piqa": 78.18,
+  "sciq": 97.9,
+  "winogrande": 66.06,
+  "avg8": 69.14
+ },
+ "seconds": 180
+}

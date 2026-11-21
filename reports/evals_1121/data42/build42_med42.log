@@ -1,0 +1,10 @@
+Generating train split:   0%|          | 0/182822 [00:00<?, ? examples/s]Generating train split:  25%|██▌       | 46000/182822 [00:00<00:00, 452027.48 examples/s]Generating train split:  60%|█████▉    | 109000/182822 [00:00<00:00, 545859.63 examples/s]Generating train split: 100%|██████████| 182822/182822 [00:00<00:00, 611195.43 examples/s]Generating train split: 100%|██████████| 182822/182822 [00:00<00:00, 573613.88 examples/s]
+Generating test split:   0%|          | 0/6150 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 6150/6150 [00:00<00:00, 1018115.31 examples/s]
+Generating validation split:   0%|          | 0/4183 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 4183/4183 [00:00<00:00, 632928.34 examples/s]
+CONTROL medmcqa explanation names option at shift {0: 60162, 3: 14634, 2: 14310, 1: 14944}
+Generating train split:   0%|          | 0/10178 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 10178/10178 [00:00<00:00, 243570.49 examples/s]
+Generating test split:   0%|          | 0/1273 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1273/1273 [00:00<00:00, 203986.59 examples/s]
+CONTROL medqa answer != options[answer_idx]: 0 of 10178
+COUNTS {"medmcqa": 120260, "medmcqa_multi_skipped": 62057, "medmcqa_bad": 505, "medqa": 10178, "layout_cloze": 11466, "layout_letter": 14613, "layout_cot": 6531} docs 32610
+FINAL39 {"name": "med42", "docs_in": 32610, "docs_out": 27334, "decon_removed": 5276, "decon_by_set": {"mmlu": 1791, "supergpqa": 1722, "medqa_test": 1581, "medmcqa_val": 86, "mmlu_val": 79, "mmlu_full": 6, "sciq": 4, "race": 2, "mmlu_pro_full": 2, "boolq": 2, "drop": 1}, "label_hist": {"A": 4459, "B": 4459, "C": 4410, "D": 4400}, "zero_width_stripped": 26, "yesno_answers": {"yes": 2, "no": 57}, "yes_pct": 3.39, "median_doc_chars": 728, "w0_docs": 13782, "w0_tokens": 3538134, "w1_docs": 13552, "w1_tokens": 3465213}
+BUILD42_DONE med42

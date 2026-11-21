@@ -1,0 +1,6 @@
+CHECK blocks.22.n2.weight ratio 0.5
+CHECK blocks.10.attn.wkv.weight ratio 0.5
+CHECK blocks.19.ffn.shared.w2.weight ratio 0.5
+CHECK blocks.23.attn.wqg.weight ratio 0.5
+NONFLOAT_DIFFER 0 []
+SOUP3_OK x15m.f16.pt ['1/2', '1/2'] 95 s

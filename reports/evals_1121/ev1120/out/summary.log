@@ -1,0 +1,38 @@
+15:41:13 EVG4 have verse_mid2000.pt md5 8298dbb8a6a3
+15:44:32 EVG4 verse_mid2000 rc=0 199 s avg8 63.27 mmlu 42.9 cloze 35.5 hs 55.36 gsm None mbpp None he_raw None he_rstrip None
+15:44:32 EVG4 control target: avg8 63.28 mmlu 43.25 cloze 35.45 (eval1b SDPA run 2026-11-19)
+15:45:53 EVG4 parallel runner started
+15:48:48 EVG4 verse_mid2000_gen rc=0 175 s avg8 None mmlu None cloze None hs None gsm 34.5 mbpp 20.5 he_raw 16.46 he_rstrip 1.83
+15:49:12 EVG4 have saga_mxs.f16.pt md5 6f70eb5d6b85
+15:49:12 EVG4 mxs reference md5 6f70eb5d6b85
+15:50:47 EVG4 verse_mid2000_fa4 rc=0 120 s avg8 63.18 mmlu 43.05 cloze 35.65 hs 55.42
+15:51:23 EVG4 FA4 runner started (SDPA Saga jobs stopped)
+15:54:28 EVG4 saga_mxs_fa4 rc=0 185 s avg8 69.14 mmlu 54.15 cloze 43.65 hs 70.3 gsm None mbpp None he_raw None he_rstrip None
+15:55:04 EVG4 have saga_xa11.f16.pt md5 49349f5a711f
+15:58:28 EVG4 saga_mxs_gen_fa4 rc=0 424 s avg8 None mmlu None cloze None hs None gsm 52.5 mbpp 38.5 he_raw 34.15 he_rstrip 20.12
+15:58:57 EVG4 saga_xa11_fa4 rc=0 233 s avg8 69.04 mmlu 55.15 cloze 44.25 hs 70.94 gsm None mbpp None he_raw None he_rstrip None
+16:01:52 EVG4 saga_xa11_gen_fa4 rc=0 408 s avg8 None mmlu None cloze None hs None gsm 50.0 mbpp 40.0 he_raw 34.15 he_rstrip 26.22
+16:01:52 EVG4 EVG4_ALL_DONE
+09:08:41 EVG4 m41a14000_v13 rc=0 133 s avg8 69.13 mmlu 55.3 cloze 43.85 hs 72.29 gsm None mbpp None he_raw None he_rstrip None
+09:16:00 EVG4 m41a14000_v13gen rc=0 439 s avg8 None mmlu None cloze None hs None gsm 53.25 mbpp 37.5 he_raw 33.54 he_rstrip 26.22
+09:18:34 EVG4 merges built: 2d34c23b 97821dae 6171f77d 
+09:18:35 EVG4 m41s14000_v13 rc=1 90 s FileNotFoundError: [Errno 2] No such file or directory: '/opt/ev1120/out/m41s14000_v13.json'
+09:19:04 EVG4 m41s14000_v13gen rc=1 29 s FileNotFoundError: [Errno 2] No such file or directory: '/opt/ev1120/out/m41s14000_v13gen.json'
+09:19:04 EVG4 V13Q_DONE
+09:21:24 EVG4 x14a_v13 OOM (try 1), retry in 60 s
+09:22:48 EVG4 x14a_v13 rc=1 24 s FileNotFoundError: [Errno 2] No such file or directory: '/opt/ev1120/out/x14a_v13.json'
+09:23:11 EVG4 x14b_v13 rc=1 23 s FileNotFoundError: [Errno 2] No such file or directory: '/opt/ev1120/out/x14b_v13.json'
+09:23:31 EVG4 x14m_v13 rc=1 20 s FileNotFoundError: [Errno 2] No such file or directory: '/opt/ev1120/out/x14m_v13.json'
+09:33:11 EVG4 x14a_v13 rc=0 193 s avg8 69.77 mmlu 56.4 cloze 44.65 hs 72.01 wg 66.06 gsm None mbpp None he_raw None he_rstrip None
+09:36:36 EVG4 x14b_v13 rc=0 205 s avg8 69.35 mmlu 56.5 cloze 44.25 hs 72.28 wg 64.25 gsm None mbpp None he_raw None he_rstrip None
+09:39:35 EVG4 x14m_v13 rc=0 179 s avg8 69.81 mmlu 56.2 cloze 44.6 hs 71.87 wg 66.46 gsm None mbpp None he_raw None he_rstrip None
+09:42:28 EVG4 m41s14000_v13 rc=0 173 s avg8 69.38 mmlu 55.85 cloze 43.6 hs 71.82 wg 64.56 gsm None mbpp None he_raw None he_rstrip None
+09:42:28 EVG4 MERGE_MC_DONE
+09:43:39 EVG4 x14a_v13gen OOM (try 1), retry in 60 s
+09:52:03 EVG4 x14a_v13gen rc=0 444 s avg8 None mmlu None cloze None hs None wg None gsm 52.0 mbpp 41.0 he_raw 32.93 he_rstrip 27.44
+09:59:42 EVG4 x14b_v13gen rc=0 459 s avg8 None mmlu None cloze None hs None wg None gsm 50.75 mbpp 39.5 he_raw 33.54 he_rstrip 26.83
+10:05:43 EVG4 x14m_v13gen rc=0 361 s avg8 None mmlu None cloze None hs None wg None gsm 55.0 mbpp 42.0 he_raw 34.76 he_rstrip 25.0
+10:05:43 EVG4 MERGE14_DONE
+10:19:55 EVG4 m41a15000_v13 rc=0 158 s avg8 69.75 mmlu 56.25 cloze 44.05 hs 72.39 wg 65.35 gsm None mbpp None he_raw None he_rstrip None
+10:22:19 EVG4 m41s15000_v13 rc=0 144 s avg8 69.47 mmlu 56.25 cloze 43.65 hs 72.01 wg 65.43 gsm None mbpp None he_raw None he_rstrip None
+10:22:19 EVG4 V13_15000_MC_DONE
