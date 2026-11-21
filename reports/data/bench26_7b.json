@@ -6,7 +6,7 @@
  "saga_latest": {"name": "Epode Saga 7B (x14m)", "active": 1.39e9, "total": 6.93e9, "tokens": 95.38e9,
           "tokens_note": "mxs 80.72B + 14,000 single-GPU steps x 1,048,576 tokens after mxs (stable3 steps 0-8,000, mid41 steps 8,000-14,000); x14m = mxs 1/2 + mean of mid41 steps 12,000, 13,000, 14,000 1/2, tokens of its newest part",
           "source": "eval pod 2026-11-21, /opt/ev41/res_x14m (eval41_score.sh, same lm-eval 0.4.13 specs; control mxs rescored there 69.97 / 53.20 / 30.90 / 62.17 / 30.49)",
-          "avg8": 70.63, "mmlu": 54.80, "mmlu_pro": 32.22, "gsm8k": 63.23, "humaneval": 32.32},
+          "avg8": 70.63, "mmlu": 54.80, "mmlu_pro": 32.22, "gsm8k": 63.23, "humaneval": 32.32, "humaneval_plus": 26.83, "mbpp": 42.2, "mbpp_plus": 57.41},
  "public": [
   {"name": "OLMo-2-7B", "hf": "allenai/OLMo-2-1124-7B", "active": 7.3e9, "tokens": 4.05e12, "avg8": 74.90, "mmlu_pro": 30.51, "gsm8k": 63.23},
   {"name": "Llama-3.1-8B", "hf": "meta-llama/Llama-3.1-8B", "active": 8.0e9, "tokens": 15e12, "avg8": 73.76, "mmlu_pro": 32.06, "gsm8k": 54.97},

@@ -17,3 +17,5 @@ FULLEVAL_LOADED 6 s
 FULLEVAL_TOKCACHE mbpp hits 0 new 0 batch 32
 FULLEVAL_DONE mbpp 200 s {"mbpp": {"sample_len": 500, "pass_at_1,none": 0.422}}
 FULLEVAL_ALL_DONE 212 s
+FULLEVAL_DONE mbpp_plus 141 s {"mbpp_plus": {"sample_len": 378, "pass_at_1,none": 0.5741}}
+FULLEVAL_DONE humaneval_plus 122 s {"humaneval_plus": {"sample_len": 164, "pass@1,create_test": 0.2683, "pass@1_stderr,create_test": 0.0347}}
