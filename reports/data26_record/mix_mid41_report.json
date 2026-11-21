@@ -1,0 +1,521 @@
+{
+ "steps": 19000,
+ "tokens": 19922944000.0,
+ "groups": {
+  "web_hq": 0.4,
+  "edu": 0.13,
+  "ref": 0.1,
+  "book": 0.04,
+  "math": 0.16,
+  "code": 0.09,
+  "qa": 0.03,
+  "fmt": 0.035,
+  "zh": 0.015
+ },
+ "domains": [
+  {
+   "domain": "dclm16f_v7",
+   "group": "web_hq",
+   "share": 0.142857,
+   "tokens_m": 7076.5,
+   "passes": 0.402
+  },
+  {
+   "domain": "dclm13_v7",
+   "group": "web_hq",
+   "share": 0.107143,
+   "tokens_m": 8750.0,
+   "passes": 0.244
+  },
+  {
+   "domain": "nemohq40",
+   "group": "web_hq",
+   "share": 0.107143,
+   "tokens_m": 4672.0,
+   "passes": 0.457
+  },
+  {
+   "domain": "fwedu4_27",
+   "group": "edu",
+   "share": 0.043333,
+   "tokens_m": 1989.3,
+   "passes": 0.434
+  },
+  {
+   "domain": "fwedu4b_28",
+   "group": "edu",
+   "share": 0.043333,
+   "tokens_m": 1947.4,
+   "passes": 0.443
+  },
+  {
+   "domain": "fwedu13_v7",
+   "group": "edu",
+   "share": 0.043333,
+   "tokens_m": 4643.9,
+   "passes": 0.186
+  },
+  {
+   "domain": "wiki13_v7",
+   "group": "ref",
+   "share": 0.04,
+   "tokens_m": 8448.9,
+   "passes": 0.094
+  },
+  {
+   "domain": "tgsm41",
+   "group": "math",
+   "share": 0.036019,
+   "tokens_m": 4250.5,
+   "passes": 0.169
+  },
+  {
+   "domain": "cosmo41",
+   "group": "book",
+   "share": 0.035,
+   "tokens_m": 805.3,
+   "passes": 0.866
+  },
+  {
+   "domain": "crane_code",
+   "group": "code",
+   "share": 0.03,
+   "tokens_m": 4583.2,
+   "passes": 0.13
+  },
+  {
+   "domain": "mc2m41",
+   "group": "math",
+   "share": 0.025728,
+   "tokens_m": 3353.4,
+   "passes": 0.153
+  },
+  {
+   "domain": "pes2o16_v7",
+   "group": "ref",
+   "share": 0.025,
+   "tokens_m": 5065.2,
+   "passes": 0.098
+  },
+  {
+   "domain": "finemath13_v8",
+   "group": "math",
+   "share": 0.020583,
+   "tokens_m": 9463.8,
+   "passes": 0.043
+  },
+  {
+   "domain": "crane_math_v7",
+   "group": "math",
+   "share": 0.020583,
+   "tokens_m": 2485.8,
+   "passes": 0.165
+  },
+  {
+   "domain": "swallow_code_v8",
+   "group": "code",
+   "share": 0.02,
+   "tokens_m": 2612.4,
+   "passes": 0.153
+  },
+  {
+   "domain": "stack_edu_top_v8",
+   "group": "code",
+   "share": 0.02,
+   "tokens_m": 2172.2,
+   "passes": 0.183
+  },
+  {
+   "domain": "cc_top_v7",
+   "group": "web_hq",
+   "share": 0.017857,
+   "tokens_m": 7999.3,
+   "passes": 0.044
+  },
+  {
+   "domain": "swallow_math_qa_v8",
+   "group": "math",
+   "share": 0.015437,
+   "tokens_m": 1215.2,
+   "passes": 0.253
+  },
+  {
+   "domain": "sci_pdf_v7",
+   "group": "ref",
+   "share": 0.015,
+   "tokens_m": 1578.8,
+   "passes": 0.189
+  },
+  {
+   "domain": "code_v7",
+   "group": "code",
+   "share": 0.015,
+   "tokens_m": 9024.5,
+   "passes": 0.033
+  },
+  {
+   "domain": "wiki_rcqa_v7",
+   "group": "qa",
+   "share": 0.015,
+   "tokens_m": 2667.6,
+   "passes": 0.112
+  },
+  {
+   "domain": "life29",
+   "group": "web_hq",
+   "share": 0.014286,
+   "tokens_m": 1021.7,
+   "passes": 0.279
+  },
+  {
+   "domain": "cs15_howto",
+   "group": "web_hq",
+   "share": 0.010714,
+   "tokens_m": 120.5,
+   "passes": 1.772
+  },
+  {
+   "domain": "tulum41",
+   "group": "math",
+   "share": 0.010291,
+   "tokens_m": 205.5,
+   "passes": 0.998
+  },
+  {
+   "domain": "msol16_r1_v8",
+   "group": "math",
+   "share": 0.010291,
+   "tokens_m": 581.0,
+   "passes": 0.353
+  },
+  {
+   "domain": "se16_v8",
+   "group": "ref",
+   "share": 0.01,
+   "tokens_m": 662.7,
+   "passes": 0.301
+  },
+  {
+   "domain": "flan_v7",
+   "group": "qa",
+   "share": 0.01,
+   "tokens_m": 4535.5,
+   "passes": 0.044
+  },
+  {
+   "domain": "dqa_nvagr_m39",
+   "group": "fmt",
+   "share": 0.009341,
+   "tokens_m": 253.0,
+   "passes": 0.735
+  },
+  {
+   "domain": "zh_edu",
+   "group": "zh",
+   "share": 0.009091,
+   "tokens_m": 4910.8,
+   "passes": 0.037
+  },
+  {
+   "domain": "infimath13_v7",
+   "group": "math",
+   "share": 0.008233,
+   "tokens_m": 5899.3,
+   "passes": 0.028
+  },
+  {
+   "domain": "gsmmeta19",
+   "group": "math",
+   "share": 0.00564,
+   "tokens_m": 28.1,
+   "passes": 4.0
+  },
+  {
+   "domain": "pg19_28",
+   "group": "ref",
+   "share": 0.005,
+   "tokens_m": 184.5,
+   "passes": 0.54
+  },
+  {
+   "domain": "wikilead19",
+   "group": "ref",
+   "share": 0.005,
+   "tokens_m": 187.7,
+   "passes": 0.531
+  },
+  {
+   "domain": "edu_zh",
+   "group": "zh",
+   "share": 0.004545,
+   "tokens_m": 11711.2,
+   "passes": 0.008
+  },
+  {
+   "domain": "law29_f36",
+   "group": "fmt",
+   "share": 0.003114,
+   "tokens_m": 87.7,
+   "passes": 0.707
+  },
+  {
+   "domain": "fc_mmlu_bal",
+   "group": "fmt",
+   "share": 0.003114,
+   "tokens_m": 3242.1,
+   "passes": 0.019
+  },
+  {
+   "domain": "sci_mmlu_bal",
+   "group": "fmt",
+   "share": 0.003114,
+   "tokens_m": 120.4,
+   "passes": 0.515
+  },
+  {
+   "domain": "metam41",
+   "group": "math",
+   "share": 0.003087,
+   "tokens_m": 83.3,
+   "passes": 0.739
+  },
+  {
+   "domain": "textbook19",
+   "group": "book",
+   "share": 0.003,
+   "tokens_m": 24.8,
+   "passes": 2.415
+  },
+  {
+   "domain": "code_he",
+   "group": "code",
+   "share": 0.003,
+   "tokens_m": 81.2,
+   "passes": 0.736
+  },
+  {
+   "domain": "rc_orca27",
+   "group": "qa",
+   "share": 0.003,
+   "tokens_m": 43.7,
+   "passes": 1.366
+  },
+  {
+   "domain": "rev30_f36",
+   "group": "fmt",
+   "share": 0.00269,
+   "tokens_m": 13.4,
+   "passes": 4.0
+  },
+  {
+   "domain": "race_m39b",
+   "group": "fmt",
+   "share": 0.002408,
+   "tokens_m": 12.0,
+   "passes": 4.0
+  },
+  {
+   "domain": "spec_unconditionalalgorithmic_m39c",
+   "group": "fmt",
+   "share": 0.002284,
+   "tokens_m": 11.4,
+   "passes": 4.0
+  },
+  {
+   "domain": "mmlux23_v8",
+   "group": "fmt",
+   "share": 0.002213,
+   "tokens_m": 11.0,
+   "passes": 4.0
+  },
+  {
+   "domain": "medtext19",
+   "group": "book",
+   "share": 0.002,
+   "tokens_m": 11.0,
+   "passes": 3.637
+  },
+  {
+   "domain": "swe16_traj",
+   "group": "code",
+   "share": 0.002,
+   "tokens_m": 556.6,
+   "passes": 0.072
+  },
+  {
+   "domain": "omr_m39j2",
+   "group": "math",
+   "share": 0.001591,
+   "tokens_m": 7.9,
+   "passes": 4.0
+  },
+  {
+   "domain": "zhwiki20",
+   "group": "zh",
+   "share": 0.001364,
+   "tokens_m": 25.2,
+   "passes": 1.077
+  },
+  {
+   "domain": "cbqa_m39",
+   "group": "fmt",
+   "share": 0.001084,
+   "tokens_m": 5.4,
+   "passes": 4.0
+  },
+  {
+   "domain": "mathshort19_plain",
+   "group": "math",
+   "share": 0.001029,
+   "tokens_m": 39.1,
+   "passes": 0.524
+  },
+  {
+   "domain": "squad_m39b",
+   "group": "fmt",
+   "share": 0.001002,
+   "tokens_m": 5.0,
+   "passes": 4.0
+  },
+  {
+   "domain": "b17_race_p1_v8",
+   "group": "qa",
+   "share": 0.001,
+   "tokens_m": 15.7,
+   "passes": 1.267
+  },
+  {
+   "domain": "b17_race_p2_v8",
+   "group": "qa",
+   "share": 0.001,
+   "tokens_m": 15.7,
+   "passes": 1.267
+  },
+  {
+   "domain": "omr_m39j",
+   "group": "math",
+   "share": 0.000806,
+   "tokens_m": 4.0,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_hellaswag_m39",
+   "group": "fmt",
+   "share": 0.000788,
+   "tokens_m": 3.9,
+   "passes": 4.0
+  },
+  {
+   "domain": "mcq_en_m39",
+   "group": "fmt",
+   "share": 0.000583,
+   "tokens_m": 2.9,
+   "passes": 4.0
+  },
+  {
+   "domain": "math_m39c",
+   "group": "math",
+   "share": 0.000455,
+   "tokens_m": 2.3,
+   "passes": 4.0
+  },
+  {
+   "domain": "drop_m39c",
+   "group": "fmt",
+   "share": 0.000409,
+   "tokens_m": 2.0,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_sciq_m39",
+   "group": "fmt",
+   "share": 0.000229,
+   "tokens_m": 1.1,
+   "passes": 4.0
+  },
+  {
+   "domain": "gsm8k_m39",
+   "group": "math",
+   "share": 0.000227,
+   "tokens_m": 1.1,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_social_iqa_m39",
+   "group": "fmt",
+   "share": 0.000206,
+   "tokens_m": 1.0,
+   "passes": 4.0
+  },
+  {
+   "domain": "mcq_pro_m39",
+   "group": "fmt",
+   "share": 0.000202,
+   "tokens_m": 1.0,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_winogrande_m39",
+   "group": "fmt",
+   "share": 0.000181,
+   "tokens_m": 0.9,
+   "passes": 4.0
+  },
+  {
+   "domain": "boolq_m39b",
+   "group": "fmt",
+   "share": 0.000144,
+   "tokens_m": 0.7,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_piqa_m39",
+   "group": "fmt",
+   "share": 0.000134,
+   "tokens_m": 0.7,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_boolq_m39",
+   "group": "fmt",
+   "share": 8.7e-05,
+   "tokens_m": 0.4,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_commonsense_qa_m39b",
+   "group": "fmt",
+   "share": 6.6e-05,
+   "tokens_m": 0.3,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_openbookqa_m39",
+   "group": "fmt",
+   "share": 2.1e-05,
+   "tokens_m": 0.1,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_arc_easy_m39",
+   "group": "fmt",
+   "share": 1.6e-05,
+   "tokens_m": 0.1,
+   "passes": 4.0
+  },
+  {
+   "domain": "tpl_arc_challenge_m39",
+   "group": "fmt",
+   "share": 9e-06,
+   "tokens_m": 0.0,
+   "passes": 4.0
+  },
+  {
+   "domain": "code_mbpp_orig_m39",
+   "group": "fmt",
+   "share": 5e-06,
+   "tokens_m": 0.0,
+   "passes": 4.0
+  }
+ ]
+}

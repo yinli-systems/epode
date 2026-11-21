@@ -1,0 +1,284 @@
+{
+ "b17_hellaswag_c_v7": {
+  "files": 1,
+  "own_bytes": 19992440,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 9996220
+ },
+ "b17_medmcqa_c2_v7": {
+  "files": 1,
+  "own_bytes": 15025758,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 7512879
+ },
+ "b17_medmcqa_c3_v7": {
+  "files": 1,
+  "own_bytes": 15025758,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 7512879
+ },
+ "b17_medmcqa_c_v7": {
+  "files": 1,
+  "own_bytes": 15025758,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 7512879
+ },
+ "b17_medmcqa_p1_v7": {
+  "files": 1,
+  "own_bytes": 17411730,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 8705865
+ },
+ "b17_medmcqa_p2_v7": {
+  "files": 1,
+  "own_bytes": 17407100,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 8703550
+ },
+ "cc_top_v7": {
+  "files": 9218,
+  "own_bytes": 41797954,
+  "symlinks": 9206,
+  "symlink_targets": [
+   "/opt/data17/reels65/cc_top"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 7999335307
+ },
+ "code15_comp_v7": {
+  "files": 3,
+  "own_bytes": 0,
+  "symlinks": 3,
+  "symlink_targets": [
+   "/opt/data17/reels65/code15_comp"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 18647235
+ },
+ "code_v7": {
+  "files": 19,
+  "own_bytes": 18049063676,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 9024531838
+ },
+ "crane_math_v7": {
+  "files": 96,
+  "own_bytes": 527729112,
+  "symlinks": 86,
+  "symlink_targets": [
+   "/opt/data17/reels65/crane_math"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 2485791278
+ },
+ "dclm13_v7": {
+  "files": 41,
+  "own_bytes": 5614610058,
+  "symlinks": 28,
+  "symlink_targets": [
+   "/opt/data17/reels65/dclm13"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 8749960421
+ },
+ "dclm16f_v7": {
+  "files": 180,
+  "own_bytes": 155628038,
+  "symlinks": 178,
+  "symlink_targets": [
+   "/opt/data17/reels65/dclm16f"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 7076509393
+ },
+ "finemath13_v7": {
+  "files": 64,
+  "own_bytes": 14806762638,
+  "symlinks": 14,
+  "symlink_targets": [
+   "/opt/data17/reels65/finemath13"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 9471054293
+ },
+ "flan_v7": {
+  "files": 209,
+  "own_bytes": 1319655524,
+  "symlinks": 182,
+  "symlink_targets": [
+   "/opt/data17/reels65/flan"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 4535529496
+ },
+ "fwedu13_v7": {
+  "files": 47,
+  "own_bytes": 3208553354,
+  "symlinks": 31,
+  "symlink_targets": [
+   "/opt/data17/reels65/fwedu13"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 4643947569
+ },
+ "gen_reason_v7": {
+  "files": 32,
+  "own_bytes": 12486335904,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 6243167952
+ },
+ "infimath13_v7": {
+  "files": 32,
+  "own_bytes": 11473091346,
+  "symlinks": 1,
+  "symlink_targets": [
+   "/opt/data17/reels65/infimath13"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 5899259449
+ },
+ "msol16_r1_v7": {
+  "files": 136,
+  "own_bytes": 1075876304,
+  "symlinks": 22,
+  "symlink_targets": [
+   "/opt/data17/reels65/msol16_r1"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 580976436
+ },
+ "msol16o_sol_v7": {
+  "files": 64,
+  "own_bytes": 1039368,
+  "symlinks": 61,
+  "symlink_targets": [
+   "/opt/data17/reels65/msol16o_sol"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 12463729
+ },
+ "nccmath16_v7": {
+  "files": 4,
+  "own_bytes": 8633377712,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 4316688856
+ },
+ "pes2o16_v7": {
+  "files": 60,
+  "own_bytes": 0,
+  "symlinks": 60,
+  "symlink_targets": [
+   "/opt/data17/reels65/pes2o16"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 5065197723
+ },
+ "phys23_v7": {
+  "files": 1,
+  "own_bytes": 10330464,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 5165232
+ },
+ "sci15_sol_v7": {
+  "files": 2,
+  "own_bytes": 1548666244,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 774333122
+ },
+ "sci_pdf_v7": {
+  "files": 4831,
+  "own_bytes": 1828250,
+  "symlinks": 4829,
+  "symlink_targets": [
+   "/opt/data17/reels65/sci_pdf"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 1578785708
+ },
+ "se16_v7": {
+  "files": 32,
+  "own_bytes": 44211702,
+  "symlinks": 31,
+  "symlink_targets": [
+   "/opt/data17/reels65/se16"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 663157290
+ },
+ "stack_edu_top_v7": {
+  "files": 12,
+  "own_bytes": 4589580696,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 2294790348
+ },
+ "swallow_math_qa_v7": {
+  "files": 18,
+  "own_bytes": 2005934744,
+  "symlinks": 5,
+  "symlink_targets": [
+   "/opt/data17/reels65/swallow_math_qa"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 1297062802
+ },
+ "synth_qa_v7": {
+  "files": 1024,
+  "own_bytes": 60752040,
+  "symlinks": 1017,
+  "symlink_targets": [
+   "/opt/data17/reels65/synth_qa"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 4409808638
+ },
+ "tulu_sft_v7": {
+  "files": 5,
+  "own_bytes": 1986738488,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 993369244
+ },
+ "wiki13_v7": {
+  "files": 15,
+  "own_bytes": 16897764804,
+  "symlinks": 0,
+  "symlink_targets": [],
+  "hardlinked": 0,
+  "tokens_total": 8448882402
+ },
+ "wiki_rcqa_v7": {
+  "files": 17257,
+  "own_bytes": 29476818,
+  "symlinks": 17167,
+  "symlink_targets": [
+   "/opt/data17/reels65/wiki_rcqa"
+  ],
+  "hardlinked": 0,
+  "tokens_total": 2667579692
+ }
+}

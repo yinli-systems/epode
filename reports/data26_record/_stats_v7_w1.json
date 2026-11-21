@@ -1,0 +1,300 @@
+{
+ "b17_hellaswag_c": {
+  "mode": "hellaswag",
+  "files_read": 1,
+  "docs_in": 26371,
+  "tokens_in": 10821876,
+  "hellaswag": 23324,
+  "docs_out": 26371,
+  "tokens_out": 9969848,
+  "plain": 3047,
+  "seconds": 16
+ },
+ "b17_medmcqa_c": {
+  "mode": "medletter",
+  "files_read": 1,
+  "docs_in": 24648,
+  "tokens_in": 7538481,
+  "plain": 18687,
+  "docs_out": 24648,
+  "tokens_out": 7488230,
+  "medletter": 5961,
+  "seconds": 5
+ },
+ "phys23": {
+  "mode": "ptb",
+  "files_read": 1,
+  "docs_in": 20929,
+  "tokens_in": 5164640,
+  "ptb": 10337,
+  "docs_out": 20929,
+  "tokens_out": 5144302,
+  "plain": 10592,
+  "seconds": 6
+ },
+ "msol16o_sol": {
+  "mode": "block",
+  "tokens_in": 12471615,
+  "files_linked": 61,
+  "tokens_out": 12463729,
+  "drop_blocklist": 16,
+  "files_rewritten": 3,
+  "seconds": 0
+ },
+ "se16": {
+  "mode": "block",
+  "tokens_in": 663158004,
+  "files_linked": 31,
+  "tokens_out": 663157290,
+  "drop_blocklist": 1,
+  "files_rewritten": 1,
+  "seconds": 0
+ },
+ "stack_edu_top": {
+  "mode": "fim",
+  "files_read": 111,
+  "docs_in": 3427019,
+  "tokens_in": 2314127334,
+  "fim_spm": 860346,
+  "docs_out": 3427016,
+  "tokens_out": 2291363320,
+  "plain": 1705181,
+  "fim_psm": 861489,
+  "drop_blocklist": 3,
+  "python_parse_fim_order": 0.0,
+  "python_parse_restored": 0.015,
+  "python_checked": 400,
+  "seconds": 1878
+ },
+ "tulu_sft": {
+  "mode": "refusal",
+  "files_read": 75,
+  "docs_in": 1126656,
+  "tokens_in": 1012404278,
+  "plain": 1119049,
+  "docs_out": 1119049,
+  "tokens_out": 992250190,
+  "refusal": 7600,
+  "drop_blocklist": 7,
+  "seconds": 405
+ },
+ "gen_reason": {
+  "mode": "residue",
+  "files_read": 529,
+  "docs_in": 1108555,
+  "tokens_in": 6245141547,
+  "plain": 1016226,
+  "docs_out": 1108270,
+  "tokens_out": 6242059650,
+  "drop_blocklist": 285,
+  "residue_cut": 92044,
+  "seconds": 26
+ },
+ "b17_medmcqa_c2": {
+  "mode": "medletter",
+  "files_read": 1,
+  "docs_in": 24648,
+  "tokens_in": 7538481,
+  "plain": 18687,
+  "docs_out": 24648,
+  "tokens_out": 7488230,
+  "medletter": 5961,
+  "seconds": 6
+ },
+ "b17_medmcqa_c3": {
+  "mode": "medletter",
+  "files_read": 1,
+  "docs_in": 24648,
+  "tokens_in": 7538481,
+  "plain": 18687,
+  "docs_out": 24648,
+  "tokens_out": 7488230,
+  "medletter": 5961,
+  "seconds": 6
+ },
+ "b17_medmcqa_p1": {
+  "mode": "medletter",
+  "files_read": 1,
+  "docs_in": 24648,
+  "tokens_in": 8731467,
+  "plain": 18687,
+  "docs_out": 24648,
+  "tokens_out": 8681216,
+  "medletter": 5961,
+  "seconds": 7
+ },
+ "b17_medmcqa_p2": {
+  "mode": "medletter",
+  "files_read": 1,
+  "docs_in": 24648,
+  "tokens_in": 8729152,
+  "plain": 18687,
+  "docs_out": 24648,
+  "tokens_out": 8678901,
+  "medletter": 5961,
+  "seconds": 7
+ },
+ "msol16_r1": {
+  "mode": "block",
+  "tokens_in": 581457539,
+  "files_linked": 22,
+  "tokens_out": 580976436,
+  "drop_blocklist": 539,
+  "files_rewritten": 114,
+  "seconds": 1
+ },
+ "code": {
+  "mode": "block",
+  "tokens_in": 9024690245,
+  "drop_blocklist": 305,
+  "files_rewritten": 19,
+  "tokens_out": 9024531838,
+  "seconds": 38
+ },
+ "wiki13": {
+  "mode": "block",
+  "tokens_in": 8450166040,
+  "drop_blocklist": 199,
+  "files_rewritten": 15,
+  "tokens_out": 8448882402,
+  "seconds": 34
+ },
+ "nccmath16": {
+  "mode": "block",
+  "tokens_in": 4316826729,
+  "drop_blocklist": 41,
+  "files_rewritten": 4,
+  "tokens_out": 4316688856,
+  "seconds": 18
+ },
+ "wiki_rcqa": {
+  "mode": "block",
+  "tokens_in": 2667612540,
+  "files_linked": 17167,
+  "tokens_out": 2667579692,
+  "drop_blocklist": 119,
+  "files_rewritten": 90,
+  "seconds": 0
+ },
+ "infimath13": {
+  "mode": "block",
+  "tokens_in": 5899413968,
+  "drop_blocklist": 105,
+  "files_rewritten": 31,
+  "tokens_out": 5899259449,
+  "files_linked": 1,
+  "seconds": 21
+ },
+ "finemath13": {
+  "mode": "block",
+  "tokens_in": 9471213550,
+  "drop_blocklist": 104,
+  "files_rewritten": 50,
+  "tokens_out": 9471054293,
+  "files_linked": 14,
+  "seconds": 26
+ },
+ "flan": {
+  "mode": "block",
+  "tokens_in": 4535576620,
+  "drop_blocklist": 39,
+  "files_rewritten": 27,
+  "tokens_out": 4535529496,
+  "files_linked": 182,
+  "seconds": 2
+ },
+ "swallow_math_qa": {
+  "mode": "block",
+  "tokens_in": 1297080807,
+  "files_linked": 5,
+  "tokens_out": 1297062802,
+  "drop_blocklist": 22,
+  "files_rewritten": 13,
+  "seconds": 3
+ },
+ "fwedu13": {
+  "mode": "block",
+  "tokens_in": 4644071037,
+  "drop_blocklist": 21,
+  "files_rewritten": 16,
+  "tokens_out": 4643947569,
+  "files_linked": 31,
+  "seconds": 5
+ },
+ "dclm13": {
+  "mode": "block",
+  "tokens_in": 8750125240,
+  "files_linked": 28,
+  "tokens_out": 8749960421,
+  "drop_blocklist": 18,
+  "files_rewritten": 13,
+  "seconds": 10
+ },
+ "cc_top": {
+  "mode": "block",
+  "tokens_in": 7999411060,
+  "files_linked": 9206,
+  "tokens_out": 7999335307,
+  "drop_blocklist": 12,
+  "files_rewritten": 12,
+  "seconds": 0
+ },
+ "crane_math": {
+  "mode": "block",
+  "tokens_in": 2485801489,
+  "files_linked": 86,
+  "tokens_out": 2485791278,
+  "drop_blocklist": 11,
+  "files_rewritten": 10,
+  "seconds": 1
+ },
+ "sci15_sol": {
+  "mode": "block",
+  "tokens_in": 774337463,
+  "drop_blocklist": 7,
+  "files_rewritten": 2,
+  "tokens_out": 774333122,
+  "seconds": 3
+ },
+ "synth_qa": {
+  "mode": "block",
+  "tokens_in": 4409812596,
+  "files_linked": 1017,
+  "tokens_out": 4409808638,
+  "drop_blocklist": 7,
+  "files_rewritten": 7,
+  "seconds": 0
+ },
+ "dclm16f": {
+  "mode": "block",
+  "tokens_in": 7076513192,
+  "files_linked": 178,
+  "tokens_out": 7076509393,
+  "drop_blocklist": 2,
+  "files_rewritten": 2,
+  "seconds": 0
+ },
+ "sci_pdf": {
+  "mode": "block",
+  "tokens_in": 1578805614,
+  "files_linked": 4829,
+  "tokens_out": 1578785708,
+  "drop_blocklist": 2,
+  "files_rewritten": 2,
+  "seconds": 0
+ },
+ "pes2o16": {
+  "mode": "block",
+  "tokens_in": 5065197723,
+  "files_linked": 60,
+  "tokens_out": 5065197723,
+  "seconds": 0
+ },
+ "code15_comp": {
+  "mode": "block",
+  "tokens_in": 18647235,
+  "files_linked": 3,
+  "tokens_out": 18647235,
+  "seconds": 0
+ }
+}
