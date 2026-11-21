@@ -1,6 +1,6 @@
 {
  "model": "x14m",
- "label": "weight average x14m: mxs 1/2 + mean of mid41 steps 12,000-14,000 1/2",
+ "label": "Saga v2-preview: Saga v1 1/2 + mean of Mid-2 steps 12,000-14,000 1/2",
  "tokens_b": 95,
  "values": {
   "hellaswag": 70.26,

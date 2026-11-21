@@ -54,12 +54,13 @@ KIND = {'single': dict(s=30, marker='o', facecolor='white', edgecolor=LATE, labe
 for k, kw in KIND.items():
     pk = [p for p in P if p[3] == k]
     ax[2].scatter([p[1] for p in pk], [p[2] for p in pk], zorder=5, **kw)
+SHOW = {'va9_t': 'Saga-Pretrain', 'vx39': 'Saga-Decay', 'mxs': 'Saga v1', 'xa11': 'Saga-Anneal', 'x14m': 'Saga v2-preview'}
 OFF = {'v_eq3': (-10, -16, 'right'), 'v_a': (-10, 6, 'right'), 'va9_t': (8, 6, 'left'), 'vx39': (-8, 6, 'right'),
        'mxs': (6, -16, 'left'), 'xa11': (-8, 10, 'right'), 'x14m': (6, 6, 'left')}
 for n, x, v, k in P:
     if n in OFF:
         dx, dy, ha = OFF[n]
-        ax[2].annotate(f'{n} {v:.2f}', (x, v), xytext=(dx, dy), textcoords='offset points', ha=ha, fontsize=10 if n == 'x14m' else 9,
+        ax[2].annotate(f'{SHOW.get(n, n)} {v:.2f}', (x, v), xytext=(dx, dy), textcoords='offset points', ha=ha, fontsize=10 if n == 'x14m' else 9,
                        color=ACC, fontweight='bold')
 
 for x, lab in d['events']:

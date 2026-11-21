@@ -80,7 +80,7 @@ for n, t, act, tot, v in OURS:
     a(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R(act) + 2:.1f}" fill="{C1}" stroke="{SURF}" stroke-width="2"/>')
     a(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" font-size="13" fill="{INK}" font-weight="750" text-anchor="{an}">{esc(n)} {v:.2f}</text>')
     a(f'<text x="{x + dx:.1f}" y="{y + dy + 14:.1f}" font-size="10.5" fill="{MUTED}" text-anchor="{an}">{act / 1e9:.2g}B active / {tot / 1e9:.2g}B, {t / 1e9:.0f}B tokens</text>')
-a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), weight average x14m; '
+a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), Saga v2-preview (weight average); '
   f'on OLMoE-1B-7B, scored with both,</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">the two give 69.86 and 70.12. Tokens: authors\' stated pretraining budgets; ours include mid-training. </text>')
 a('</svg>')
