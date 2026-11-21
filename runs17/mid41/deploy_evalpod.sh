@@ -11,6 +11,8 @@
 # Positive controls and scoring are separate (deploy_evalpod.sh control / score): Verse step 2000 must give the model-card
 # avg8 63.18 / MMLU 43.05 / HellaSwag 55.42 (v13 harness), and mxs the pod-M lm-eval row 70.00 / 53.18 / 30.98 / 61.87 / 30.49.
 # usage: deploy_evalpod.sh <host> <port> [phase ...]     (default: all setup phases)
+# FROM_WORKSPACE=1: the big caches (evalcache 0.6 GB, hf17 14 GB) are not streamed from M (only ~10 MB/s to EUR pods);
+# the pod extracts them itself from /workspace/ev41_xfer/ev41_{evalcache,hf17}.tar (md5-checked, ~110 MB/s).
 H=$1; PT=$2; shift 2; PH=${*:-gpu env files attn pick}
 SP=/tmp/scratch
 V12="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -34,14 +36,15 @@ env)
   say env done ;;
 files)
   R=/opt/keyframe-v12-20261106; O=/opt/omni-tide-20261102
+  if [ "$FROM_WORKSPACE" = 1 ]; then T18X=''; HFX='true'; else T18X=evalcache; HFX="tar cf - -C /opt hf17 | \$Q 'tar xf - -C /opt'"; fi
   $MA "Q='ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -p $PT -c aes128-gcm@openssh.com root@$H'
     \$Q 'mkdir -p $R $O/source $O/data /opt/t18 /opt/t18ev'
     cd $R && tar cf - --exclude=__pycache__ *.py *.json tok/bpe49152.json tok17/bpe65536_r1.json hf17 hf kern ops evals17 runs17/stable3/score_model.sh runs17/mid41/eval41_score.sh runs17/mid41/export41.py | \$Q 'tar xf - -C $R'
     tar cf - -C $O/source --exclude=__pycache__ kfv3 ace | \$Q 'tar xf - -C $O/source'
     tar cf - -C $O/data keyframe_evalset_v4.json keyframe_genevalset_v2.json codeset.json | \$Q 'tar xf - -C $O/data'
-    tar cf - -C /opt/t18 mathlibs evalcache | \$Q 'tar xf - -C /opt/t18'
+    tar cf - -C /opt/t18 mathlibs $T18X | \$Q 'tar xf - -C /opt/t18'
     tar cf - -C /opt/t18ev fulleval7b.py soup2728 | \$Q 'tar xf - -C /opt/t18ev'
-    tar cf - -C /opt hf17 | \$Q 'tar xf - -C /opt'
+    $HFX
     du -sb /opt/hf17 | cut -f1" > /tmp/deploy_hf17_M.txt
   scp -q -P $PT -i $HOME/.ssh/id_ed25519 "$V12/attn_flex41.py" "$V12/attn_sdpa41.py" "$V12/sitecustomize.py" root@$H:$R/
   scp -q -P $PT -i $HOME/.ssh/id_ed25519 $SP/flex_test.py root@$H:/opt/ev/flex_test.py

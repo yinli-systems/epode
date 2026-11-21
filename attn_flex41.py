@@ -9,12 +9,17 @@ from torch.nn.attention.flex_attention import flex_attention, create_block_mask
 
 PAD = 8192
 _flex = torch.compile(flex_attention, dynamic=False)
-_cache = {}          # one block mask per (document layout, window): built once per forward, reused by all 24 layers
+# One block mask per (document layout, window), built once per forward and reused by all layers. It is stored ON the
+# forward's cu tensor object, not in a dict keyed by cu.data_ptr(): the caching allocator hands the same address to the
+# next forward's cu, and a pointer-keyed cache then reuses a stale mask for a different layout (found 2026-11-21).
 
 
 def _block_mask(cu, T, Tp, W, dev):
-    key = (cu.data_ptr(), int(cu.numel()), T, W)
-    bm = _cache.get(key)
+    store = getattr(cu, '_kf_block_masks', None)
+    if store is None:
+        store = {}; cu._kf_block_masks = store
+    key = (T, Tp, W)
+    bm = store.get(key)
     if bm is None:
         doc = torch.searchsorted(cu[1:].to(torch.int64), torch.arange(T, device=dev), right=True)
         if Tp != T:
@@ -25,9 +30,7 @@ def _block_mask(cu, T, Tp, W, dev):
             return m & (qi - ki < W) if W else m
 
         bm = create_block_mask(mm, None, None, Tp, Tp, device=dev, BLOCK_SIZE=128, _compile=True)
-        if len(_cache) > 8:
-            _cache.clear()
-        _cache[key] = bm
+        store[key] = bm
     return bm
 
 

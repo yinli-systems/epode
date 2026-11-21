@@ -1,0 +1,26 @@
+{
+ "model": "va9_t",
+ "label": "weight average va9_t: v_a 2/3, steps 31,000 and 32,000 1/6 each",
+ "tokens_b": 67,
+ "values": {
+  "hellaswag": 63.88,
+  "arc_challenge": 52.05,
+  "arc_easy": 74.75,
+  "piqa": 75.73,
+  "winogrande": 67.4,
+  "boolq": 74.46,
+  "openbookqa": 56.4,
+  "sciq": 97.1,
+  "gsm8k": 60.88,
+  "mmlu": 51.79,
+  "tqa": 39.92,
+  "copa": 84.0,
+  "humaneval": 30.49,
+  "mbpp": 39.0
+ },
+ "change": {
+  "arc_obqa": "OBQA 42.0 &rarr; 56.4, ARC-C 49.7 &rarr; 52.1, ARC-E 79.1 &rarr; 74.8",
+  "hs_piqa": "HellaSwag 65.2 &rarr; 63.9, PIQA 77.0 &rarr; 75.7"
+ },
+ "source": "eval pod /opt/t18/unc/run_va9t.log (2026-11-15: unc ARC / OBQA, per-token HellaSwag / PIQA, extra TruthfulQA mc2 0-shot, COPA, MBPP 3-shot); /opt/t18/soup2728/full_va9_t/summary.jsonl (WinoGrande, BoolQ, SciQ, GSM8K, MMLU, HumanEval). va9_h scored on the same protocol: OBQA 55.6, ARC-C 51.62, ARC-E 74.24, HellaSwag 64.32, PIQA 75.73, TQA 39.71, COPA 83, MBPP 39.6; va9_t ahead on 5 of 8 and its full-suite avg8 / MMLU-Pro / GSM8K are higher, so it replaces v_b."
+}

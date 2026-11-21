@@ -1,0 +1,19 @@
+OLMOFAST 92350 unique pairs, 6424294 tokens, 10 tasks; requests built in 63 s
+OLMOFAST packed into 1587 rows, fill 98.8%
+OLMOFAST scored 6424294 tokens in 150.2 s = 42,782 tokens/s (incl. padding 43,288)
+OLMOFAST arc_easy {"acc": 77.27, "acc_norm": 77.65, "acc_per_token": 77.19, "acc_uncond": 74.16, "n": 2376}
+OLMOFAST arc_challenge {"acc": 46.76, "acc_norm": 48.29, "acc_per_token": 47.53, "acc_uncond": 50.34, "n": 1172}
+OLMOFAST openbookqa {"acc": 32.0, "acc_norm": 44.2, "acc_per_token": 43.0, "acc_uncond": 55.0, "n": 500}
+OLMOFAST hellaswag {"acc": 55.1, "acc_norm": 71.55, "acc_per_token": 70.26, "n": 10042}
+OLMOFAST piqa {"acc": 77.53, "acc_norm": 78.24, "acc_per_token": 78.45, "n": 1838}
+OLMOFAST winogrande {"acc": 66.77, "n": 1267}
+OLMOFAST boolq {"acc": 80.98, "n": 3270}
+OLMOFAST sciq {"acc": 96.9, "acc_norm": 97.4, "n": 1000}
+OLMOFAST copa {"acc": 84.0, "n": 100}
+OLMOFAST truthfulqa_mc2 {"acc": 40.04, "n": 817}
+OLMOFAST_DONE {"ckpt": "/opt/ev41/ckpt/x14m.f16.pt", "pairs": 92350, "tokens": 6424294, "rows": 1587, "score_seconds": 150.2, "seconds": 238}
+RUN_OLMO_DONE x14m rc=0
+FULLEVAL_LOADED 6 s
+FULLEVAL_TOKCACHE mbpp hits 0 new 0 batch 32
+FULLEVAL_DONE mbpp 200 s {"mbpp": {"sample_len": 500, "pass_at_1,none": 0.422}}
+FULLEVAL_ALL_DONE 212 s

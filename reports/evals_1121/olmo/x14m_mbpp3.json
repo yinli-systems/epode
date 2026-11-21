@@ -1,0 +1,18 @@
+{
+ "spec": "mbpp:3:32",
+ "batch": 32,
+ "seconds": 200,
+ "results": {
+  "mbpp": {
+   "sample_len": 500,
+   "pass_at_1,none": 0.422,
+   "pass_at_1_stderr,none": 0.02210903931061855
+  }
+ },
+ "n_samples": {
+  "mbpp": {
+   "original": 500,
+   "effective": 500
+  }
+ }
+}
