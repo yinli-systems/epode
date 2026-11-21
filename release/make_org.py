@@ -9,7 +9,18 @@ spec = importlib.util.spec_from_file_location('mc', os.path.join(H, 'make_cards.
 spec.loader.exec_module(mc)          # also (re)writes the model cards; reuses family(), FOOT, HARNESS
 
 O = os.path.join(H, 'cards', '_org'); os.makedirs(O, exist_ok=True)
-table = mc.family(None)
+def compact():
+    """Small family table for the landing page: size, tokens and six scores (the model cards keep the full table)."""
+    rows = ['| Model | Total / active | Tokens | avg8 | MMLU | MMLU-Pro | GSM8K | HumanEval | MBPP |', '|---|---|---|--:|--:|--:|--:|--:|--:|']
+    for name, repo, p, t, tk, r in mc.FAMILY:
+        g = (lambda k: r.get(mc.SAGA_KEYS[k])) if repo is None else r.get
+        label = f'[{name}]({mc.URL}{repo})' if repo else f'{name} (preview)'
+        rows.append(f'| {label} | {p.replace(" / ", " / ")} | {t} | ' + ' | '.join(mc.f2(g(k)) for k in
+                    ('avg8', 'mmlu_5shot', 'mmlu_pro_5shot', 'gsm8k_8shot_cot', 'humaneval', 'mbpp')) + ' |')
+    return '\n'.join(rows)
+
+
+table = compact()
 readme = f'''---
 title: Epode MoE base family
 emoji: 🎼
@@ -30,9 +41,9 @@ serving. It is a final-year project at the School of Computer Science, Universit
 
 {table}
 
-{mc.FOOT}
-
-{mc.HARNESS}
+Saga 7B is still training (its row is the newest scored weight average). Same harness for every number: lm-eval 0.4.13,
+full test sets, greedy decoding; avg8 = mean of eight 0-shot commonsense and science tasks. The full tables (HumanEval+,
+MBPP+, every avg8 task) are in each model card.
 
 All four use the same architecture family (sigmoid-routed experts with a shared expert, sliding-window plus global
 attention, logit soft-cap) and load with `AutoModelForCausalLM.from_pretrained(..., trust_remote_code=True)` from one
@@ -60,9 +71,9 @@ html = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="
         '@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#8b949e;--line:#30363d;--head:#161b22}}'
         'body{background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;margin:0}'
         'main{max-width:1100px;margin:0 auto;padding:24px 16px}a{color:#2f81f7}'
-        'table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0;font-size:13.5px}'
-        'th,td{border:1px solid var(--line);padding:6px 10px;white-space:nowrap}th{background:var(--head)}'
-        'td:nth-child(n+5),th:nth-child(n+5){text-align:right}code{background:var(--head);padding:1px 4px;border-radius:4px}'
+        'table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0;font-size:12px;width:max-content;max-width:100%}'
+        'th,td{border:1px solid var(--line);padding:3px 8px;white-space:nowrap;line-height:1.35}th{background:var(--head);font-weight:600}'
+        'td:nth-child(n+4),th:nth-child(n+4){text-align:right}img{max-width:100%;height:auto}code{background:var(--head);padding:1px 4px;border-radius:4px}'
         'p,li{color:var(--ink)}</style></head><body><main id="c"></main>'
         '<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>'
         '<script>const md=' + json.dumps(body) + ';document.getElementById("c").innerHTML=marked.parse(md);</script>'

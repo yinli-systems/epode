@@ -5,7 +5,7 @@
                                             marker area = active parameters per token. Saga = the weight average named in
                                             reports/data/radar7b_ours.json; public 7B models = the published OLMo-protocol
                                             numbers already used by chart_radar7b_public.py (dict P there, read with ast).
-  reports/charts/readme_serving_speed.svg   speed-up of our serving engine (hf/serve_epode.py) over vLLM 0.20 with the
+  reports/charts/readme_serving_speed_1115.svg   (superseded by chart_serving1121.py) speed-up of our serving engine (hf/serve_epode.py) over vLLM 0.20 with the
                                             Saga plugin, both BF16, same GPU, same checkpoint, same client (vllm bench
                                             serve); ours FP8 (W8A16) as a second bar. Mean of 3 repeats, error bar =
                                             1 standard deviation propagated from both means. Data: reports/serving_review/summary.csv.
@@ -152,5 +152,5 @@ a(f'<rect x="{px + 270}" y="{ly - 10}" width="14" height="12" fill="{C2}" fill-o
 a(f'<text x="24" y="{H - 39}" font-size="10.5" fill="{MUTED}">Output check: BF16 next-token agreement with vLLM 99.47% (14,204 positions); our FP8 agrees 99.12% with our BF16.</text>')
 a(f'<text x="24" y="{H - 24}" font-size="10.5" fill="{MUTED}">Long-prompt row: 3,584-token prompts, 256 new tokens. vLLM FP8 serving is not measured yet.</text>')
 a('</svg>')
-open('reports/charts/readme_serving_speed.svg', 'w').write('\n'.join(s))
+open('reports/charts/readme_serving_speed_1115.svg', 'w').write('\n'.join(s))
 print('CHARTS saga avg8 %.2f, best public %s %.2f, %d speed rows' % (SAGA, best[0], best[2], len(ROWS)))
