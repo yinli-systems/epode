@@ -8,8 +8,8 @@
 # phase grid: positive control, boundary grid (fm_serve_grid.sh), control again (ours).
 # usage: fm_job22_engine.sh <ours|vllm> <bf16|fp8> <main|grid>
 ENG=$1; PREC=$2; PH=$3; TAG=${ENG}_${PREC}_r4
-P=/opt/t18/fm/port11; O=/opt/t18/fm/serve; W=/opt/t18/fm/vsaga; MD=/opt/t18/fm/saga_hf; CK=/opt/t18/xw23/soup6_21500_26000.f16.pt
-PY=/opt/omni-tide-20261102/.venv/bin/python
+P=/opt/t18/fm/port11; O=/opt/t18/fm/serve; W=/opt/t18/fm/vsaga; MD=/opt/t18/fm/saga_hf; CK=${CK:-/opt/t18/xw23/soup6_21500_26000.f16.pt}
+PY=${PY:-/opt/omni-tide-20261102/.venv/bin/python}
 export HF_HOME=/opt/hf17 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 HF_ALLOW_CODE_EVAL=1
 say() { echo "$(date -u +%T) FM22 $TAG $PH $*"; }
 mkdir -p $O/$TAG

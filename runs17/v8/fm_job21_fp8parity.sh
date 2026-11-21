@@ -3,7 +3,7 @@
 # vLLM online FP8 (W8A8) offline, our FP8 port (W8A16, EPODE_FP8=1 EPODE_FP8_PREFILL=1), then both and vLLM bf16 against
 # our bf16 port (teacher-forced argmax, |delta log-prob|, NLL, greedy generations; self-control first).
 # usage: fm_job21_fp8parity.sh   (through lockrun_v3.sh)
-W=/opt/t18/fm/vsaga; MD=/opt/t18/fm/saga_hf; P=/opt/t18/fm/port11; CK=/opt/t18/xw23/soup6_21500_26000.f16.pt
+W=/opt/t18/fm/vsaga; MD=/opt/t18/fm/saga_hf; P=/opt/t18/fm/port11; CK=${CK:-/opt/t18/xw23/soup6_21500_26000.f16.pt}
 EV=/opt/omni-tide-20261102/.venv/bin/python
 export HF_HOME=/opt/hf17 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 say() { echo "$(date -u +%T) FM21 $*"; }

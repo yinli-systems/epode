@@ -2,7 +2,7 @@
 # Eval pod (2026-11-15), review round: server ablations, one optimization off at a time against the full server
 # (FP8 + mixed step + chunked prefill 8192 + all Triton paths). Per config: serve_check (positive control), then the
 # matrix subset c1 c16 c64 r16 long8, 3 repeats + goodput. usage: fm_job23_ablate.sh "<name>|<env assignments>|<server args>" ...
-P=/opt/t18/fm/port11; O=/opt/t18/fm/serve; CK=/opt/t18/xw23/soup6_21500_26000.f16.pt; PY=/opt/omni-tide-20261102/.venv/bin/python
+P=/opt/t18/fm/port11; O=/opt/t18/fm/serve; CK=${CK:-/opt/t18/xw23/soup6_21500_26000.f16.pt}; PY=/opt/omni-tide-20261102/.venv/bin/python
 cd /opt/keyframe-v12-20261106
 export PYTHONPATH=/opt/t18/mathlibs:$PWD:/opt/omni-tide-20261102/source/kfv3:/opt/omni-tide-20261102/source/ace HF_HOME=/opt/hf17 HF_HUB_OFFLINE=1 \
        HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 EPODE_MOE_GROUPED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
