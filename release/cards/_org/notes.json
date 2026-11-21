@@ -1,0 +1,4 @@
+{
+ "Epode/Prelude-1B-Base": "> **Not part of the Epode MoE base family.** This is an earlier, separate single-GPU experiment (a dense Llama-style model trained on one NVIDIA L20). The Epode mixture-of-experts base models (Note 0.5B, Verse 1B, Canto 3.3B, Saga 7B) are listed on the [Epode page](https://huggingface.co/spaces/Epode/README).\n",
+ "Epode/Lyric-135M": "> **Not part of the Epode MoE base family.** This is an earlier, separate single-GPU experiment (a dense Llama-style model trained on one NVIDIA L20). The Epode mixture-of-experts base models (Note 0.5B, Verse 1B, Canto 3.3B, Saga 7B) are listed on the [Epode page](https://huggingface.co/spaces/Epode/README).\n"
+}

@@ -1,0 +1,64 @@
+{
+ "canto_bos": {
+  "hellaswag": 68.47,
+  "arc_challenge": 46.42,
+  "arc_easy": 74.12,
+  "piqa": 76.88,
+  "winogrande": 65.19,
+  "boolq": 77.49,
+  "openbookqa": 40.0,
+  "sciq": 95.5,
+  "avg8": 68.01
+ },
+ "canto": {
+  "hellaswag": 68.24,
+  "arc_challenge": 47.78,
+  "arc_easy": 73.82,
+  "piqa": 76.61,
+  "winogrande": 63.38,
+  "boolq": 76.3,
+  "openbookqa": 38.2,
+  "sciq": 94.5,
+  "avg8": 67.35
+ },
+ "note": {
+  "hellaswag": 45.92,
+  "arc_challenge": 36.09,
+  "arc_easy": 68.56,
+  "piqa": 69.15,
+  "winogrande": 52.49,
+  "boolq": 68.01,
+  "openbookqa": 31.8,
+  "sciq": 95.5,
+  "gsm8k_8shot_cot": 5.0,
+  "humaneval": 15.24,
+  "humaneval_plus": 13.41,
+  "mbpp": 6.8,
+  "mbpp_plus": 9.26,
+  "mmlu_5shot": 35.66,
+  "mmlu_pro_5shot": 11.79,
+  "avg8": 58.44
+ },
+ "verse_bos": {
+  "hellaswag": 55.29,
+  "arc_challenge": 43.86,
+  "arc_easy": 69.74,
+  "piqa": 72.42,
+  "winogrande": 57.46,
+  "boolq": 74.19,
+  "openbookqa": 37.8,
+  "sciq": 96.2,
+  "avg8": 63.37
+ },
+ "verse": {
+  "hellaswag": 55.15,
+  "arc_challenge": 43.6,
+  "arc_easy": 70.62,
+  "piqa": 72.52,
+  "winogrande": 58.56,
+  "boolq": 72.11,
+  "openbookqa": 35.6,
+  "sciq": 96.2,
+  "avg8": 63.05
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "canto_e06": {
+  "path": "/opt/rel/canto_e06",
+  "questions": 1346,
+  "acc_rot0": 33.73,
+  "acc_rot0_subject_macro": 33.42,
+  "acc_mean": 34.29,
+  "all4": 3.05,
+  "pick": {
+   "A": 13.6,
+   "B": 38.3,
+   "C": 43.7,
+   "D": 4.3
+  },
+  "seconds": 78
+ },
+ "canto": {
+  "path": "/opt/rel/canto",
+  "questions": 1346,
+  "acc_rot0": 36.85,
+  "acc_rot0_subject_macro": 37.04,
+  "acc_mean": 35.31,
+  "all4": 9.14,
+  "pick": {
+   "A": 15.9,
+   "B": 21.3,
+   "C": 36.4,
+   "D": 26.4
+  },
+  "seconds": 78
+ }
+}
