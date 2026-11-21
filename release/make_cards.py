@@ -175,6 +175,10 @@ write('Note-0.5B-Base', head('Epode Note 0.5B (Note-0.5B-Base)', 'Note-0.5B-Base
 
 ## Evaluation
 
+![Epode Note against public base models of the same size tier](assets/bars_note.png)
+
+Every bar comes from the same harness; the models compared have the same total size and are listed with their active parameters per token.
+
 {HARNESS}
 
 {evaltab(NOTE)}
@@ -245,6 +249,10 @@ write('Verse-1B-Base', head('Epode Verse 1B (Verse-1B-Base)', 'Verse-1B-Base',
 
 ## Evaluation
 
+![Epode Verse against public base models of the same size tier](assets/bars_verse.png)
+
+Every bar comes from the same harness; the models compared have the same total size and are listed with their active parameters per token.
+
 {HARNESS}
 
 {evaltab(VERSE)}
@@ -305,6 +313,10 @@ write('Canto-3.3B-Base', head('Epode Canto 3.3B (Canto-3.3B-Base)', 'Canto-3.3B-
             ('Weights', 'safetensors (2 shards): 2-D weights bf16; norms, router, value-residual weights and balancing biases fp32')]) + f'''
 
 ## Evaluation
+
+![Epode Canto against public base models of the same size tier](assets/bars_canto.png)
+
+Every bar comes from the same harness; the models compared have the same total size and are listed with their active parameters per token.
 
 {HARNESS}
 

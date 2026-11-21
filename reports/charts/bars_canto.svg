@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="660" viewBox="0 0 1240 660" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Noto Sans SC,sans-serif">
+<rect width="1240" height="660" fill="#fcfcfb"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#0b0b0b">Epode Canto 3.3B against public base models of the same size tier</text>
+<text x="28" y="63" font-size="13" fill="#52514e"><tspan font-weight="700" fill="#0b0b0b">0.87B active</tspan> of 3.30B total per token, 112B tokens. The models compared are the same size tier and use 0.80B to 2.53B active parameters per token.</text>
+<text x="28" y="81" font-size="11.5" fill="#7a7974">Same harness for every bar: lm-eval 0.4.13, full test sets, greedy decoding.</text>
+<rect x="28" y="96" width="12" height="12" rx="3" fill="#2a78d6"/>
+<text x="46" y="106.5" font-size="12.5" fill="#0b0b0b" font-weight="650">Epode Canto 3.3B (ours)</text>
+<text x="46" y="122" font-size="10.5" fill="#52514e" font-weight="650">3.30B total, 0.87B active</text>
+<rect x="235.29999999999998" y="96" width="12" height="12" rx="3" fill="#eb6834"/>
+<text x="253.29999999999998" y="106.5" font-size="12.5" fill="#0b0b0b" font-weight="450">Granite-3.1-3B-A800M</text>
+<text x="253.29999999999998" y="122" font-size="10.5" fill="#7a7974" font-weight="400">3.30B total, 0.80B active</text>
+<rect x="421.79999999999995" y="96" width="12" height="12" rx="3" fill="#1baf7a"/>
+<text x="439.79999999999995" y="106.5" font-size="12.5" fill="#0b0b0b" font-weight="450">Granite-3.3-2B</text>
+<text x="439.79999999999995" y="122" font-size="10.5" fill="#7a7974" font-weight="400">2.53B dense, all active</text>
+<rect x="596.9" y="96" width="12" height="12" rx="3" fill="#eda100"/>
+<text x="614.9" y="106.5" font-size="12.5" fill="#0b0b0b" font-weight="450">Qwen3-1.7B-Base</text>
+<text x="614.9" y="122" font-size="10.5" fill="#7a7974" font-weight="400">1.72B dense, all active</text>
+<rect x="772.0" y="96" width="12" height="12" rx="3" fill="#e87ba4"/>
+<text x="790.0" y="106.5" font-size="12.5" fill="#0b0b0b" font-weight="450">SmolLM2-1.7B</text>
+<text x="790.0" y="122" font-size="10.5" fill="#7a7974" font-weight="400">1.71B dense, all active</text>
+<line x1="70" x2="1210" y1="490.0" y2="490.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="60" y="494.0" font-size="11" fill="#7a7974" text-anchor="end">0</text>
+<line x1="70" x2="1210" y1="424.0" y2="424.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="60" y="428.0" font-size="11" fill="#7a7974" text-anchor="end">20</text>
+<line x1="70" x2="1210" y1="358.0" y2="358.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="60" y="362.0" font-size="11" fill="#7a7974" text-anchor="end">40</text>
+<line x1="70" x2="1210" y1="292.0" y2="292.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="60" y="296.0" font-size="11" fill="#7a7974" text-anchor="end">60</text>
+<line x1="70" x2="1210" y1="226.0" y2="226.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="60" y="230.0" font-size="11" fill="#7a7974" text-anchor="end">80</text>
+<line x1="70" x2="1210" y1="160.0" y2="160.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="60" y="164.0" font-size="11" fill="#7a7974" text-anchor="end">100</text>
+<text x="24" y="325.0" font-size="12" fill="#52514e" text-anchor="middle" transform="rotate(-90 24 325.0)">score (%)</text>
+<rect x="72.0" y="160.0" width="99.6" height="330.0" fill="#f3f2ef"/>
+<path d="M80.3,490.0 V271.7 Q80.3,267.7 84.3,267.7 H91.3 Q95.3,267.7 95.3,271.7 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: avg8 67.35</title></path>
+<path d="M97.3,490.0 V270.2 Q97.3,266.2 101.3,266.2 H108.3 Q112.3,266.2 112.3,270.2 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: avg8 67.81</title></path>
+<path d="M114.3,490.0 V265.6 Q114.3,261.6 118.3,261.6 H125.3 Q129.3,261.6 129.3,265.6 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: avg8 69.21</title></path>
+<path d="M131.3,490.0 V274.2 Q131.3,270.2 135.3,270.2 H142.3 Q146.3,270.2 146.3,274.2 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: avg8 66.61</title></path>
+<path d="M148.3,490.0 V270.4 Q148.3,266.4 152.3,266.4 H159.3 Q163.3,266.4 163.3,270.4 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: avg8 67.77</title></path>
+<text x="121.8" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">avg8</text>
+<text x="121.8" y="525" font-size="10" fill="#7a7974" text-anchor="middle">8 tasks</text>
+<line x1="173.6" x2="173.6" y1="154" y2="552" stroke="#bdbcb7" stroke-dasharray="3 4"/>
+<path d="M184.0,490.0 V268.8 Q184.0,264.8 188.0,264.8 H195.0 Q199.0,264.8 199.0,268.8 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: HellaSwag 68.24</title></path>
+<path d="M201.0,490.0 V254.6 Q201.0,250.6 205.0,250.6 H212.0 Q216.0,250.6 216.0,254.6 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: HellaSwag 72.55</title></path>
+<path d="M218.0,490.0 V245.1 Q218.0,241.1 222.0,241.1 H229.0 Q233.0,241.1 233.0,245.1 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: HellaSwag 75.42</title></path>
+<path d="M235.0,490.0 V274.8 Q235.0,270.8 239.0,270.8 H246.0 Q250.0,270.8 250.0,274.8 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: HellaSwag 66.43</title></path>
+<path d="M252.0,490.0 V258.3 Q252.0,254.3 256.0,254.3 H263.0 Q267.0,254.3 267.0,258.3 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: HellaSwag 71.42</title></path>
+<text x="225.5" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">HellaSwag</text>
+<path d="M287.6,490.0 V241.2 Q287.6,237.2 291.6,237.2 H298.6 Q302.6,237.2 302.6,241.2 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: PIQA 76.61</title></path>
+<path d="M304.6,490.0 V232.4 Q304.6,228.4 308.6,228.4 H315.6 Q319.6,228.4 319.6,232.4 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: PIQA 79.27</title></path>
+<path d="M321.6,490.0 V230.3 Q321.6,226.3 325.6,226.3 H332.6 Q336.6,226.3 336.6,230.3 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: PIQA 79.92</title></path>
+<path d="M338.6,490.0 V244.1 Q338.6,240.1 342.6,240.1 H349.6 Q353.6,240.1 353.6,244.1 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: PIQA 75.73</title></path>
+<path d="M355.6,490.0 V238.5 Q355.6,234.5 359.6,234.5 H366.6 Q370.6,234.5 370.6,238.5 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: PIQA 77.42</title></path>
+<text x="329.1" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">PIQA</text>
+<path d="M391.2,490.0 V284.8 Q391.2,280.8 395.2,280.8 H402.2 Q406.2,280.8 406.2,284.8 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: WinoGrande 63.38</title></path>
+<path d="M408.2,490.0 V272.1 Q408.2,268.1 412.2,268.1 H419.2 Q423.2,268.1 423.2,272.1 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: WinoGrande 67.25</title></path>
+<path d="M425.2,490.0 V264.6 Q425.2,260.6 429.2,260.6 H436.2 Q440.2,260.6 440.2,264.6 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: WinoGrande 69.53</title></path>
+<path d="M442.2,490.0 V282.2 Q442.2,278.2 446.2,278.2 H453.2 Q457.2,278.2 457.2,282.2 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: WinoGrande 64.17</title></path>
+<path d="M459.2,490.0 V278.1 Q459.2,274.1 463.2,274.1 H470.2 Q474.2,274.1 474.2,278.1 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: WinoGrande 65.43</title></path>
+<text x="432.7" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">WinoGrande</text>
+<path d="M494.9,490.0 V242.2 Q494.9,238.2 498.9,238.2 H505.9 Q509.9,238.2 509.9,242.2 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: BoolQ 76.30</title></path>
+<path d="M511.9,490.0 V268.0 Q511.9,264.0 515.9,264.0 H522.9 Q526.9,264.0 526.9,268.0 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: BoolQ 68.47</title></path>
+<path d="M528.9,490.0 V258.2 Q528.9,254.2 532.9,254.2 H539.9 Q543.9,254.2 543.9,258.2 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: BoolQ 71.44</title></path>
+<path d="M545.9,490.0 V232.8 Q545.9,228.8 549.9,228.8 H556.9 Q560.9,228.8 560.9,232.8 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: BoolQ 79.14</title></path>
+<path d="M562.9,490.0 V254.9 Q562.9,250.9 566.9,250.9 H573.9 Q577.9,250.9 577.9,254.9 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: BoolQ 72.45</title></path>
+<text x="536.4" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">BoolQ</text>
+<path d="M598.5,490.0 V336.3 Q598.5,332.3 602.5,332.3 H609.5 Q613.5,332.3 613.5,336.3 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: ARC-Challenge 47.78</title></path>
+<path d="M615.5,490.0 V344.8 Q615.5,340.8 619.5,340.8 H626.5 Q630.5,340.8 630.5,344.8 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: ARC-Challenge 45.22</title></path>
+<path d="M632.5,490.0 V347.0 Q632.5,343.0 636.5,343.0 H643.5 Q647.5,343.0 647.5,347.0 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: ARC-Challenge 44.54</title></path>
+<path d="M649.5,490.0 V345.3 Q649.5,341.3 653.5,341.3 H660.5 Q664.5,341.3 664.5,345.3 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: ARC-Challenge 45.05</title></path>
+<path d="M666.5,490.0 V338.6 Q666.5,334.6 670.5,334.6 H677.5 Q681.5,334.6 681.5,338.6 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: ARC-Challenge 47.10</title></path>
+<text x="640.0" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">ARC-Challenge</text>
+<line x1="691.8" x2="691.8" y1="154" y2="552" stroke="#bdbcb7" stroke-dasharray="3 4"/>
+<path d="M702.1,490.0 V338.2 Q702.1,334.2 706.1,334.2 H713.1 Q717.1,334.2 717.1,338.2 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: MMLU 47.22</title></path>
+<path d="M719.1,490.0 V334.6 Q719.1,330.6 723.1,330.6 H730.1 Q734.1,330.6 734.1,334.6 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: MMLU 48.31</title></path>
+<path d="M736.1,490.0 V320.6 Q736.1,316.6 740.1,316.6 H747.1 Q751.1,316.6 751.1,320.6 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: MMLU 52.54</title></path>
+<path d="M753.1,490.0 V287.0 Q753.1,283.0 757.1,283.0 H764.1 Q768.1,283.0 768.1,287.0 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: MMLU 62.74</title></path>
+<path d="M770.1,490.0 V328.6 Q770.1,324.6 774.1,324.6 H781.1 Q785.1,324.6 785.1,328.6 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: MMLU 50.11</title></path>
+<text x="743.6" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">MMLU</text>
+<path d="M805.8,490.0 V429.8 Q805.8,425.8 809.8,425.8 H816.8 Q820.8,425.8 820.8,429.8 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: MMLU-Pro 19.44</title></path>
+<path d="M822.8,490.0 V434.9 Q822.8,430.9 826.8,430.9 H833.8 Q837.8,430.9 837.8,434.9 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: MMLU-Pro 17.92</title></path>
+<path d="M839.8,490.0 V422.3 Q839.8,418.3 843.8,418.3 H850.8 Q854.8,418.3 854.8,422.3 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: MMLU-Pro 21.74</title></path>
+<path d="M856.8,490.0 V385.9 Q856.8,381.9 860.8,381.9 H867.8 Q871.8,381.9 871.8,385.9 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: MMLU-Pro 32.75</title></path>
+<path d="M873.8,490.0 V423.9 Q873.8,419.9 877.8,419.9 H884.8 Q888.8,419.9 888.8,423.9 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: MMLU-Pro 21.24</title></path>
+<text x="847.3" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">MMLU-Pro</text>
+<line x1="899.1" x2="899.1" y1="154" y2="552" stroke="#bdbcb7" stroke-dasharray="3 4"/>
+<path d="M909.4,490.0 V353.2 Q909.4,349.2 913.4,349.2 H920.4 Q924.4,349.2 924.4,353.2 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: GSM8K 42.68</title></path>
+<path d="M926.4,490.0 V350.6 Q926.4,346.6 930.4,346.6 H937.4 Q941.4,346.6 941.4,350.6 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: GSM8K 43.44</title></path>
+<path d="M943.4,490.0 V324.9 Q943.4,320.9 947.4,320.9 H954.4 Q958.4,320.9 958.4,324.9 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: GSM8K 51.25</title></path>
+<path d="M960.4,490.0 V271.3 Q960.4,267.3 964.4,267.3 H971.4 Q975.4,267.3 975.4,271.3 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: GSM8K 67.48</title></path>
+<path d="M977.4,490.0 V399.4 Q977.4,395.4 981.4,395.4 H988.4 Q992.4,395.4 992.4,399.4 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: GSM8K 28.66</title></path>
+<text x="950.9" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">GSM8K</text>
+<text x="950.9" y="525" font-size="10" fill="#7a7974" text-anchor="middle">8-shot CoT</text>
+<path d="M1013.0,490.0 V431.6 Q1013.0,427.6 1017.0,427.6 H1024.0 Q1028.0,427.6 1028.0,431.6 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: HumanEval 18.90</title></path>
+<text x="1041.0" y="486.0" font-size="10" font-weight="600" fill="#52514e" text-anchor="start" transform="rotate(-90 1041.0 486.0)">n/a</text>
+<text x="1058.0" y="486.0" font-size="10" font-weight="600" fill="#52514e" text-anchor="start" transform="rotate(-90 1058.0 486.0)">n/a</text>
+<path d="M1064.0,490.0 V335.0 Q1064.0,331.0 1068.0,331.0 H1075.0 Q1079.0,331.0 1079.0,335.0 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: HumanEval 48.17</title></path>
+<text x="1092.0" y="486.0" font-size="10" font-weight="600" fill="#52514e" text-anchor="start" transform="rotate(-90 1092.0 486.0)">n/a</text>
+<text x="1054.5" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">HumanEval</text>
+<text x="1054.5" y="525" font-size="10" fill="#7a7974" text-anchor="middle">0-shot</text>
+<path d="M1116.7,490.0 V392.4 Q1116.7,388.4 1120.7,388.4 H1127.7 Q1131.7,388.4 1131.7,392.4 V490.0 Z" fill="#2a78d6"><title>Epode Canto 3.3B: MBPP 30.80</title></path>
+<path d="M1133.7,490.0 V377.2 Q1133.7,373.2 1137.7,373.2 H1144.7 Q1148.7,373.2 1148.7,377.2 V490.0 Z" fill="#eb6834"><title>Granite-3.1-3B-A800M: MBPP 35.40</title></path>
+<path d="M1150.7,490.0 V361.3 Q1150.7,357.3 1154.7,357.3 H1161.7 Q1165.7,357.3 1165.7,361.3 V490.0 Z" fill="#1baf7a"><title>Granite-3.3-2B: MBPP 40.20</title></path>
+<path d="M1167.7,490.0 V309.9 Q1167.7,305.9 1171.7,305.9 H1178.7 Q1182.7,305.9 1182.7,309.9 V490.0 Z" fill="#eda100"><title>Qwen3-1.7B-Base: MBPP 55.80</title></path>
+<path d="M1184.7,490.0 V376.5 Q1184.7,372.5 1188.7,372.5 H1195.7 Q1199.7,372.5 1199.7,376.5 V490.0 Z" fill="#e87ba4"><title>SmolLM2-1.7B: MBPP 35.60</title></path>
+<text x="1158.2" y="510" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">MBPP</text>
+<text x="1158.2" y="525" font-size="10" fill="#7a7974" text-anchor="middle">3-shot</text>
+<text x="87.8" y="262.7" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">67.3</text>
+<text x="191.5" y="259.8" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">68.2</text>
+<text x="295.1" y="232.2" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">76.6</text>
+<text x="398.7" y="275.8" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">63.4</text>
+<text x="502.4" y="233.2" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">76.3</text>
+<text x="606.0" y="327.3" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">47.8</text>
+<text x="709.6" y="329.2" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">47.2</text>
+<text x="813.3" y="420.8" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">19.4</text>
+<text x="916.9" y="344.2" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">42.7</text>
+<text x="1020.5" y="422.6" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">18.9</text>
+<text x="1124.2" y="383.4" font-size="10.5" font-weight="700" fill="#0b0b0b" text-anchor="middle" stroke="#fcfcfb" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">30.8</text>
+<line x1="70" x2="1210" y1="490" y2="490" stroke="#bdbcb7"/>
+<path d="M78.0,536 v6 H165.6 v-6" fill="none" stroke="#bdbcb7"/>
+<text x="121.8" y="558" font-size="11.5" fill="#52514e" text-anchor="middle" font-weight="600">Summary</text>
+<path d="M181.6,536 v6 H683.8 v-6" fill="none" stroke="#bdbcb7"/>
+<text x="432.7" y="558" font-size="11.5" fill="#52514e" text-anchor="middle" font-weight="600">Commonsense and reading, 0-shot</text>
+<path d="M699.8,536 v6 H891.1 v-6" fill="none" stroke="#bdbcb7"/>
+<text x="795.5" y="558" font-size="11.5" fill="#52514e" text-anchor="middle" font-weight="600">Knowledge, 5-shot</text>
+<path d="M907.1,536 v6 H1202.0 v-6" fill="none" stroke="#bdbcb7"/>
+<text x="1054.5" y="558" font-size="11.5" fill="#52514e" text-anchor="middle" font-weight="600">Maths and code</text>
+<text x="28" y="590" font-size="10.5" fill="#7a7974">avg8 = mean of HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA and SciQ (0-shot, acc_norm; WinoGrande, BoolQ acc). MMLU / MMLU-Pro 5-shot; GSM8K strict match; pass@1 for code.</text>
+<text x="28" y="606" font-size="10.5" fill="#7a7974">Public models scored by us with their own tokenizers' defaults; Epode models without a BOS token.</text>
+<text x="28" y="622" font-size="10.5" fill="#7a7974">n/a (HumanEval): 0.00-0.61 in this harness, a known prompt-format artifact for that tokenizer family, not a real score.</text>
+<text x="28" y="638" font-size="10.5" fill="#7a7974">Epode avg8 tasks re-run from the released files on Hugging Face; MMLU, MMLU-Pro, GSM8K and code: the same weights before export. Values above our bars; hover for every value.</text>
+</svg>

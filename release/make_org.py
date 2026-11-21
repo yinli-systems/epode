@@ -1,4 +1,4 @@
-"""Landing page of huggingface.co/Epode (the README Space; Epode is a user account, so it shows as a Space, not an org card) and the one-line family notes for the two public repos
+"""Landing page of huggingface.co/Epode (the README Space; Epode is a personal account, so it shows as a Space, not an org card) and the one-line family notes for the two public repos
 that are not part of the MoE family, from the same measured rows as the model cards (make_cards.py).
 usage: python release/make_org.py   -> release/cards/_org/README.md, release/cards/_org/index.html, release/cards/_org/notes.json"""
 import json, os, sys
@@ -38,6 +38,13 @@ All four use the same architecture family (sigmoid-routed experts with a shared 
 attention, logit soft-cap) and load with `AutoModelForCausalLM.from_pretrained(..., trust_remote_code=True)` from one
 shared `modeling_epode.py`. They are base models for research (weights CC BY-NC 4.0); the model repositories are
 private until the project is submitted.
+
+## Epode Saga 7B (preview)
+
+![Epode Saga 7B against public base models of the same size tier](bars_saga.png)
+
+Saga 7B is still training (the bars are its newest scored weight average, Saga v2-preview); its weights will be released
+when the run ends. Every bar comes from the same harness; the models compared are 6.4B to 7.3B in total size.
 
 ## Other models on this account
 

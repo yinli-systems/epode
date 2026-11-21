@@ -1,4 +1,4 @@
-"""Epode is a user account: the README Space becomes a rendered landing page (new title + index.html), and the note on
+"""Epode is a personal account: the README Space becomes a rendered landing page (new title + index.html), and the note on
 Prelude / Lyric points at it instead of an "organisation page". usage: fix_org.py SRC_ROOT"""
 import json, os, sys
 from huggingface_hub import HfApi, CommitOperationAdd, hf_hub_download
