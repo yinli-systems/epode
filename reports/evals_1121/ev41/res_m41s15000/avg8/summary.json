@@ -1,0 +1,56 @@
+{
+ "hellaswag": {
+  "hellaswag": {
+   "sample_len": 10042,
+   "acc,none": 0.5448117904799841,
+   "acc_stderr,none": 0.004969701081068517,
+   "acc_norm,none": 0.7159928301135232,
+   "acc_norm_stderr,none": 0.004500186424444058
+  },
+  "arc_challenge": {
+   "sample_len": 1172,
+   "acc,none": 0.4590443686006826,
+   "acc_stderr,none": 0.01456229107360112,
+   "acc_norm,none": 0.4931740614334471,
+   "acc_norm_stderr,none": 0.014610029151379957
+  },
+  "arc_easy": {
+   "sample_len": 2376,
+   "acc,none": 0.75,
+   "acc_stderr,none": 0.008885233166386385,
+   "acc_norm,none": 0.7638888888888888,
+   "acc_norm_stderr,none": 0.008714480491711245
+  },
+  "piqa": {
+   "sample_len": 1838,
+   "acc,none": 0.7829162132752993,
+   "acc_stderr,none": 0.009618708415756861,
+   "acc_norm,none": 0.7850924918389554,
+   "acc_norm_stderr,none": 0.009583665082653393
+  },
+  "winogrande": {
+   "sample_len": 1267,
+   "acc,none": 0.6456195737963694,
+   "acc_stderr,none": 0.013443314368356059
+  },
+  "boolq": {
+   "sample_len": 3270,
+   "acc,none": 0.809480122324159,
+   "acc_stderr,none": 0.006868561339089548
+  },
+  "openbookqa": {
+   "sample_len": 500,
+   "acc,none": 0.318,
+   "acc_stderr,none": 0.020847571620814014,
+   "acc_norm,none": 0.426,
+   "acc_norm_stderr,none": 0.022136577335085575
+  },
+  "sciq": {
+   "sample_len": 1000,
+   "acc,none": 0.97,
+   "acc_stderr,none": 0.0053971408290991564,
+   "acc_norm,none": 0.972,
+   "acc_norm_stderr,none": 0.005219506034410081
+  }
+ }
+}

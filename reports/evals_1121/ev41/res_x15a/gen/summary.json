@@ -1,0 +1,18 @@
+{
+ "gsm8k_cot": {
+  "gsm8k_cot": {
+   "sample_len": 1319,
+   "exact_match,strict-match": 0.6391205458680819,
+   "exact_match_stderr,strict-match": 0.013228626753925141,
+   "exact_match,flexible-extract": 0.6413949962092494,
+   "exact_match_stderr,flexible-extract": 0.013210317364134028
+  }
+ },
+ "humaneval": {
+  "humaneval": {
+   "sample_len": 164,
+   "pass@1,create_test": 0.3231707317073171,
+   "pass@1_stderr,create_test": 0.03663209644602847
+  }
+ }
+}

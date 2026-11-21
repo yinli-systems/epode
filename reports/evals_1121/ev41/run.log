@@ -1,5 +1,43 @@
-09:29:52 EV41 ctl_mxs done in 27 min: {"name": "ctl_mxs", "hellaswag": 69.78, "arc_challenge": 48.46, "arc_easy": 77.74, "piqa": 78.29, "winogrande": 66.69, "boolq": 78.72, "openbookqa": 43.0, "sciq": 97.1, "avg8": 69.97, "mmlu_5shot": 53.2, "mmlu_pro_5shot": 30.9, "gsm8k_8shot_cot": 62.17, "humaneval": 30.49}
-10:15:20 EV41 m41a14000 done in 32 min: {"name": "m41a14000", "hellaswag": 71.93, "arc_challenge": 48.72, "arc_easy": 75.84, "piqa": 78.56, "winogrande": 63.14, "boolq": 82.11, "openbookqa": 43.4, "sciq": 96.8, "avg8": 70.06, "mmlu_5shot": 54.57, "mmlu_pro_5shot": 33.18}
-10:53:42 EV41 x14a done in 37 min: {"name": "x14a", "hellaswag": 71.76, "arc_challenge": 48.98, "arc_easy": 77.19, "piqa": 77.86, "winogrande": 66.06, "boolq": 81.22, "openbookqa": 43.8, "sciq": 97.2, "avg8": 70.51, "mmlu_5shot": 54.89, "mmlu_pro_5shot": 32.6, "gsm8k_8shot_cot": 62.93, "humaneval": 32.32}
-11:21:31 EV41 x14m done in 27 min: {"name": "x14m", "hellaswag": 71.63, "arc_challenge": 48.63, "arc_easy": 77.48, "piqa": 78.45, "winogrande": 66.54, "boolq": 81.1, "openbookqa": 43.8, "sciq": 97.4, "avg8": 70.63, "mmlu_5shot": 54.8, "mmlu_pro_5shot": 32.22, "gsm8k_8shot_cot": 63.23, "humaneval": 32.32}
-11:21:31 EV41 QUEUE41C_DONE_X14
+12:21:43 EV41 copied m41s14000 64782a6e2723
+12:23:40 EV41 copied m41a15000 e887745df041
+12:25:40 EV41 copied m41s15000 5d633f0a4947
+12:27:37 EV41 copied x15m 27e9c3b0de70
+12:30:00 EV41 copied x15a 70ea89c9ba06
+12:32:14 EV41 copied m41a14000 f0408676f86c
+12:46:11 EV41 m41s14000 done in 24 min: {"name": "m41s14000", "hellaswag": 71.41, "arc_challenge": 48.38, "arc_easy": 75.67, "piqa": 77.26, "winogrande": 63.46, "boolq": 81.25, "openbookqa": 43.0, "sciq": 97.1, "avg8": 69.69, "mmlu_5shot": 53.8, "mmlu_pro_5shot": 31.31, "gsm8k_8shot_cot": 66.26, "humaneval": 28.66}
+13:09:37 EV41 m41a15000 done in 23 min: {"name": "m41a15000", "hellaswag": 72.09, "arc_challenge": 48.98, "arc_easy": 76.26, "piqa": 78.29, "winogrande": 64.09, "boolq": 82.23, "openbookqa": 42.6, "sciq": 97.0, "avg8": 70.19, "mmlu_5shot": 54.53, "mmlu_pro_5shot": 33.0, "gsm8k_8shot_cot": 67.1, "humaneval": 32.32}
+13:32:56 EV41 m41s15000 done in 23 min: {"name": "m41s15000", "hellaswag": 71.6, "arc_challenge": 49.32, "arc_easy": 76.39, "piqa": 78.51, "winogrande": 64.56, "boolq": 80.95, "openbookqa": 42.6, "sciq": 97.2, "avg8": 70.14, "mmlu_5shot": 54.23, "mmlu_pro_5shot": 32.24, "gsm8k_8shot_cot": 65.66, "humaneval": 32.32}
+13:56:24 EV41 x15m done in 23 min: {"name": "x15m", "hellaswag": 71.66, "arc_challenge": 49.15, "arc_easy": 77.48, "piqa": 78.29, "winogrande": 66.14, "boolq": 81.16, "openbookqa": 44.2, "sciq": 97.3, "avg8": 70.67, "mmlu_5shot": 54.97, "mmlu_pro_5shot": 32.46, "gsm8k_8shot_cot": 64.59, "humaneval": 32.32}
+14:19:53 EV41 x15a done in 23 min: {"name": "x15a", "hellaswag": 71.95, "arc_challenge": 48.55, "arc_easy": 77.06, "piqa": 78.02, "winogrande": 66.14, "boolq": 81.35, "openbookqa": 44.2, "sciq": 97.2, "avg8": 70.56, "mmlu_5shot": 54.89, "mmlu_pro_5shot": 32.61, "gsm8k_8shot_cot": 63.91, "humaneval": 32.32}
+14:24:04 EV41 m41a14000 done in 4 min: {"name": "m41a14000", "hellaswag": 71.93, "arc_challenge": 48.72, "arc_easy": 75.84, "piqa": 78.56, "winogrande": 63.14, "boolq": 82.11, "openbookqa": 43.4, "sciq": 96.8, "avg8": 70.06, "mmlu_5shot": 54.57, "mmlu_pro_5shot": 33.18, "gsm8k_8shot_cot": 66.72, "humaneval": 31.1}
+14:24:04 EV41 QUEUE_PRO6000_DONE
+14:39:15 EV41 copied mxs 6f70eb5d6b85
+14:40:56 EV41 built x15m37 c96183800a28
+15:04:33 EV41 x15m37 done in 23 min: {"name": "x15m37", "hellaswag": 72.19, "arc_challenge": 48.29, "arc_easy": 77.02, "piqa": 78.24, "winogrande": 65.19, "boolq": 81.53, "openbookqa": 43.8, "sciq": 97.3, "avg8": 70.44, "mmlu_5shot": 55.13, "mmlu_pro_5shot": 32.8, "gsm8k_8shot_cot": 66.19, "humaneval": 32.32}
+15:04:33 EV41 MERGE37_DONE
+15:10:03 EV41 copied m41s17000 85363585dc17
+15:14:24 EV41 copied m41a17000 dfc12e1213a6
+15:15:50 EV41 built x17m37 59df6e0d35bb
+15:39:19 EV41 m41s17000 done in 23 min: {"name": "m41s17000", "hellaswag": 72.31, "arc_challenge": 49.15, "arc_easy": 74.92, "piqa": 76.5, "winogrande": 64.25, "boolq": 80.83, "openbookqa": 42.2, "sciq": 96.7, "avg8": 69.61, "mmlu_5shot": 53.69, "mmlu_pro_5shot": 32.81, "gsm8k_8shot_cot": 63.99, "humaneval": 35.37}
+16:02:45 EV41 m41a17000 done in 23 min: {"name": "m41a17000", "hellaswag": 72.59, "arc_challenge": 48.12, "arc_easy": 75.34, "piqa": 77.8, "winogrande": 64.01, "boolq": 81.38, "openbookqa": 43.0, "sciq": 96.8, "avg8": 69.88, "mmlu_5shot": 54.31, "mmlu_pro_5shot": 32.89, "gsm8k_8shot_cot": 67.93, "humaneval": 32.32}
+16:26:13 EV41 x17m37 done in 23 min: {"name": "x17m37", "hellaswag": 72.5, "arc_challenge": 47.87, "arc_easy": 75.88, "piqa": 78.35, "winogrande": 64.88, "boolq": 81.25, "openbookqa": 43.8, "sciq": 97.5, "avg8": 70.25, "mmlu_5shot": 54.91, "mmlu_pro_5shot": 32.96, "gsm8k_8shot_cot": 65.58, "humaneval": 31.71}
+16:26:13 EV41 SCORE17_DONE
+18:07:08 EV41 copied m41s18000 b2e782851aff
+18:17:40 EV41 copied m41a18000 b5a824abde2d
+18:19:19 EV41 built x18m37 1e42d9aea97e
+18:57:54 EV41 m41s18000 done in 23 min: {"name": "m41s18000", "hellaswag": 72.26, "arc_challenge": 48.98, "arc_easy": 75.25, "piqa": 76.82, "winogrande": 63.14, "boolq": 78.65, "openbookqa": 42.6, "sciq": 97.2, "avg8": 69.36, "mmlu_5shot": 54.02, "mmlu_pro_5shot": 33.24, "gsm8k_8shot_cot": 61.94, "humaneval": 32.32}
+19:21:02 EV41 m41a18000 done in 23 min: {"name": "m41a18000", "hellaswag": 72.62, "arc_challenge": 48.81, "arc_easy": 75.04, "piqa": 76.99, "winogrande": 62.12, "boolq": 81.62, "openbookqa": 42.8, "sciq": 97.0, "avg8": 69.62, "mmlu_5shot": 54.29, "mmlu_pro_5shot": 33.5, "gsm8k_8shot_cot": 67.25, "humaneval": 33.54}
+19:23:08 EV41 built x18m 8f85dfbe1aba (4 checks)
+19:24:32 EV41 built x18q 8dc418b314ec (4 checks)
+19:44:43 EV41 x18m37 done in 23 min: {"name": "x18m37", "hellaswag": 72.52, "arc_challenge": 48.21, "arc_easy": 76.05, "piqa": 78.35, "winogrande": 65.43, "boolq": 81.16, "openbookqa": 44.6, "sciq": 97.4, "avg8": 70.47, "mmlu_5shot": 54.95, "mmlu_pro_5shot": 33.08, "gsm8k_8shot_cot": 63.91, "humaneval": 34.76}
+19:44:43 EV41 SCORE18_DONE
+20:08:20 EV41 x18m done in 23 min: {"name": "x18m", "hellaswag": 71.71, "arc_challenge": 48.72, "arc_easy": 76.43, "piqa": 78.02, "winogrande": 66.69, "boolq": 80.98, "openbookqa": 44.4, "sciq": 97.4, "avg8": 70.54, "mmlu_5shot": 54.76, "mmlu_pro_5shot": 32.57, "gsm8k_8shot_cot": 63.23, "humaneval": 29.88}
+20:31:36 EV41 x18q done in 23 min: {"name": "x18q", "hellaswag": 72.55, "arc_challenge": 48.38, "arc_easy": 76.3, "piqa": 78.35, "winogrande": 64.88, "boolq": 81.93, "openbookqa": 44.0, "sciq": 97.4, "avg8": 70.47, "mmlu_5shot": 54.96, "mmlu_pro_5shot": 33.37, "gsm8k_8shot_cot": 65.05, "humaneval": 34.76}
+20:31:36 EV41 SCORE18B_DONE
+20:50:21 EV41 copied m41s19000 462d8e725ed0
+21:00:24 EV41 copied m41a19000 0b3a59ab0c44
+21:01:52 EV41 built x19q bc7d5ad002bc
+21:33:59 EV41 m41s19000 done in 23 min: {"name": "m41s19000", "hellaswag": 72.8, "arc_challenge": 48.81, "arc_easy": 75.59, "piqa": 76.88, "winogrande": 61.8, "boolq": 81.04, "openbookqa": 44.0, "sciq": 96.7, "avg8": 69.7, "mmlu_5shot": 54.34, "mmlu_pro_5shot": 33.24, "gsm8k_8shot_cot": 64.14, "humaneval": 29.88}
+21:56:53 EV41 m41a19000 done in 22 min: {"name": "m41a19000", "hellaswag": 72.7, "arc_challenge": 49.57, "arc_easy": 75.29, "piqa": 76.88, "winogrande": 62.51, "boolq": 81.41, "openbookqa": 43.0, "sciq": 96.8, "avg8": 69.77, "mmlu_5shot": 54.45, "mmlu_pro_5shot": 33.84, "gsm8k_8shot_cot": 64.59, "humaneval": 33.54}
+22:20:05 EV41 x19q done in 23 min: {"name": "x19q", "hellaswag": 72.6, "arc_challenge": 49.06, "arc_easy": 76.3, "piqa": 78.4, "winogrande": 64.4, "boolq": 82.11, "openbookqa": 44.8, "sciq": 97.5, "avg8": 70.65, "mmlu_5shot": 55.06, "mmlu_pro_5shot": 33.48, "gsm8k_8shot_cot": 64.82, "humaneval": 32.93}
+22:20:05 EV41 SCORE19_DONE
