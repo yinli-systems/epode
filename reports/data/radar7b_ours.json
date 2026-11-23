@@ -1,27 +1,27 @@
 {
- "model": "x14m",
- "label": "Saga v2-preview: Saga v1 1/2 + mean of Mid-2 steps 12,000-14,000 1/2",
- "tokens_b": 95,
+ "model": "x24q",
+ "label": "Saga v2: Saga v2-preview 1/2 + Mid-2 step 24,000 1/2",
+ "tokens_b": 106,
  "values": {
-  "hellaswag": 70.26,
-  "arc_challenge": 50.34,
-  "arc_easy": 74.16,
-  "piqa": 78.45,
-  "winogrande": 66.54,
-  "boolq": 81.1,
-  "openbookqa": 55.0,
+  "hellaswag": 71.76,
+  "arc_challenge": 49.83,
+  "arc_easy": 72.05,
+  "piqa": 77.97,
+  "winogrande": 65.59,
+  "boolq": 82.29,
+  "openbookqa": 54.8,
   "sciq": 97.0,
-  "gsm8k": 63.23,
-  "mmlu": 54.8,
-  "tqa": 40.04,
-  "copa": 84.0,
-  "humaneval": 32.32,
-  "mbpp": 42.2
+  "gsm8k": 65.43,
+  "mmlu": 55.39,
+  "tqa": 40.54,
+  "copa": 83.0,
+  "humaneval": 34.76,
+  "mbpp": 45.0
  },
  "change": {
-  "arc_obqa": "OBQA 43.8 &rarr; 55.0, ARC-C 48.6 &rarr; 50.3, ARC-E 77.5 &rarr; 74.2",
-  "hs_piqa": "HellaSwag 71.6 &rarr; 70.3, PIQA 78.5 &rarr; 78.5"
+  "arc_obqa": "OBQA 45.2 &rarr; 54.8, ARC-C 49.5 &rarr; 49.8, ARC-E 75.9 &rarr; 72.1",
+  "hs_piqa": "HellaSwag 72.9 &rarr; 71.8, PIQA 78.0 &rarr; 78.0"
  },
- "control": "the same pass reproduced lm-eval's acc / acc_norm of x14m within 0.6 on all eight tasks (largest: OpenBookQA acc +0.6 = 3 of 500 questions; all others within 0.34)",
- "source": "RTX PRO 6000 eval pod 2026-11-21: olmo_fast.py (lm-eval 0.4.13 requests, packed document-masked scoring, no BOS) for ARC / OBQA (unconditional normalisation), HellaSwag / PIQA (per-token), COPA, TruthfulQA mc2; fulleval7b.py for MBPP 3-shot (pass@1 42.2); lm-eval rows of x14m (reports/evals_1121/ev41/res_x14m) for WinoGrande acc, BoolQ acc, SciQ acc (unnormalised), GSM8K 8-shot CoT strict, MMLU 5-shot, HumanEval 0-shot. Previous radar entry: va9_t (reports/data/radar7b_ours_va9t.json)."
+ "control": "olmo_fast.py acc / acc_norm of x24q agree with the fast_mc.py scorer within 0.4 on every task (HellaSwag acc_norm 72.85 vs 72.92, ARC-C 49.57 vs 49.49, SciQ 97.6 vs 97.5)",
+ "source": "RTX PRO 6000 eval pod 2026-11-22: olmo_fast.py (lm-eval 0.4.13 requests, packed document-masked scoring, no BOS) for ARC / OBQA (unconditional normalisation), HellaSwag / PIQA (per-token), SciQ acc (unnormalised), COPA, TruthfulQA mc2; lm-eval 0.4.13 HF path (res_x24q_lmeval) for WinoGrande acc, BoolQ acc, MMLU 5-shot, GSM8K 8-shot CoT strict, HumanEval 0-shot; fulleval7b.py for MBPP 3-shot. Previous radar entry: x14m (reports/data/radar7b_ours_x14m.json)."
 }

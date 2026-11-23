@@ -5,7 +5,7 @@ trained (log x), marker area = active parameters per token. Static SVG for the R
 avg8 = mean of HellaSwag, ARC-Easy, ARC-Challenge, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ, 0-shot.
   Note / Verse / Canto and every public model: our v13 harness on identical items (eval_kf12.py / eval_hf14.py,
   reports/data/baselines14.json; Note and Verse as in chart_moe33.py, Canto = reports/e06_mid16_eval/soup_1000_2000.json).
-  Saga: lm-eval 0.4.13 (acc_norm), newest scored weight average x14m (reports/data/bench26_7b.json saga_latest: mxs 1/2 +
+  Saga: lm-eval 0.4.13 (acc_norm), final base x24q (reports/data/bench26_7b.json saga_latest: mxs 1/2 +
   mean of continued-pretraining steps 12k-14k 1/2); the earlier release mxs (reports/mid39_result.md, 70.03) is not drawn here. The two harnesses were compared on the one model
   scored with both, OLMoE-1B-7B-0125: 69.86 (v13 harness) vs 70.12 (lm-eval), within 0.3; the footnote says so.
 Tokens: authors' stated pretraining budgets (reports/data/train_budget.json); ours include mid-training.
@@ -17,7 +17,7 @@ from make_report14 import C1, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, es
 B = json.load(open('reports/data/baselines14.json')); TB = json.load(open('reports/data/train_budget.json'))['models']
 CANTO = json.load(open('reports/e06_mid16_eval/soup_1000_2000.json'))['mc']['avg8']
 S7 = json.load(open('reports/data/bench26_7b.json')); S0, S1 = S7['saga'], S7['saga_latest']
-assert abs(S0['avg8'] - 70.03) < 0.005 and abs(S1['avg8'] - 70.63) < 0.005
+assert abs(S0['avg8'] - 70.03) < 0.005 and abs(S1['avg8'] - 70.81) < 0.005
 assert abs(CANTO - 67.89) < 0.005 and abs(B['allenai__OLMoE-1B-7B-0125']['avg8'] - 69.86) < 0.005   # positive control (memory / reports)
 # ours: name, tokens, active, total, avg8
 OURS = [('Epode Note 0.5B', 47.2e9, 0.169e9, 0.49e9, 59.04),
@@ -80,7 +80,7 @@ for n, t, act, tot, v in OURS:
     a(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R(act) + 2:.1f}" fill="{C1}" stroke="{SURF}" stroke-width="2"/>')
     a(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" font-size="13" fill="{INK}" font-weight="750" text-anchor="{an}">{esc(n)} {v:.2f}</text>')
     a(f'<text x="{x + dx:.1f}" y="{y + dy + 14:.1f}" font-size="10.5" fill="{MUTED}" text-anchor="{an}">{act / 1e9:.2g}B active / {tot / 1e9:.2g}B, {t / 1e9:.0f}B tokens</text>')
-a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), Saga v2-preview (weight average); '
+a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Note, Verse, Canto and the public models: our harness on identical items. Saga: lm-eval 0.4.13 (acc_norm), Saga v2 (final base, weight average); '
   f'on OLMoE-1B-7B, scored with both,</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">the two give 69.86 and 70.12. Tokens: authors\' stated pretraining budgets; ours include mid-training. </text>')
 a('</svg>')

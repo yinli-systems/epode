@@ -6,7 +6,7 @@ eleven benchmarks, every bar from the same harness (lm-eval 0.4.13, the 7B-tier 
                  HumanEval) and reports/data/bench26_code.json (MBPP).
   Note / Verse / Canto: release/data/rel_rows.json (no-BOS runs of the released files) plus, for Verse / Canto, the
                  suite_small.sh rows of the same weights (MMLU, MMLU-Pro, GSM8K, HumanEval, MBPP).
-  Saga: the newest scored average Saga v2-preview (x14m), reports/data/bench26_7b.json + its per-task avg8 run.
+  Saga: the final base Saga v2 (x24q), reports/data/bench26_7b.json saga_latest (with per-task avg8).
 Form: grouped bars, one percentage axis; colour = model in the validated categorical order (ours always slot 1, blue);
 values printed on our bars only; every bar has a <title> (hover) with model, benchmark and score. A HumanEval of 0.00 /
 0.61 for a tokenizer family listed as a prompt-format artifact in baselines_bench26.md is drawn as "n/a", not as 0.
@@ -52,12 +52,10 @@ def ours(m):
     return out
 
 
-ev = json.load(open('reports/evals_1121/ev41/res_x14m/avg8/summary.json'))
-sl = json.load(open('reports/data/bench26_7b.json'))['saga_latest']
+sl = json.load(open('reports/data/bench26_7b.json'))['saga_latest']   # final base Saga v2 (x24q), per-task avg8 in 'tasks'
 saga = {'avg8': sl['avg8'], 'mmlu': sl['mmlu'], 'mmlu_pro': sl['mmlu_pro'], 'gsm8k': sl['gsm8k'], 'humaneval': sl['humaneval'], 'mbpp': sl['mbpp']}
-X14M = {'hellaswag': 71.63, 'arc_challenge': 48.63, 'piqa': 78.45, 'winogrande': 66.54, 'boolq': 81.1}   # run.log x14m line
-saga.update(X14M)
-assert abs(sum(saga[k] for k in X14M) + 77.48 + 43.8 + 97.4 - 8 * saga['avg8']) < 0.06, 'Saga avg8 does not match its tasks'
+saga.update({k: sl['tasks'][k] for k in ('hellaswag', 'arc_challenge', 'piqa', 'winogrande', 'boolq')})
+assert abs(sum(sl['tasks'].values()) - 8 * saga['avg8']) < 0.06, 'Saga avg8 does not match its tasks'
 
 # comparators: same size tier by TOTAL parameters only (no 7B models in the 3.3B chart, and so on).
 # (hf id, name, total params B, active params B or None for dense). Totals: reports/data/baselines14.json (counted from the
@@ -73,7 +71,7 @@ CHARTS = {
               [('ibm-granite/granite-3.1-3b-a800m-base', 'Granite-3.1-3B-A800M', 3.30, 0.80),
                ('ibm-granite/granite-3.3-2b-base', 'Granite-3.3-2B', 2.53, None),
                ('Qwen/Qwen3-1.7B-Base', 'Qwen3-1.7B-Base', 1.72, None), ('HuggingFaceTB/SmolLM2-1.7B', 'SmolLM2-1.7B', 1.71, None)]),
-    'saga': ('Epode Saga 7B (v2-preview)', 6.93, 1.39, '95B tokens', saga,
+    'saga': ('Epode Saga 7B (v2)', 6.93, 1.39, '106B tokens', saga,
              [('ibm-research/moe-7b-1b-active-shared-experts', 'IBM MoE-7B-1B', 6.37, 1.0),
               ('NousResearch/Llama-2-7b-hf', 'Llama-2-7B', 6.74, None),
               ('allenai/OLMoE-1B-7B-0125', 'OLMoE-1B-7B', 6.92, 1.3), ('allenai/OLMo-2-1124-7B', 'OLMo-2-7B', 7.30, None)]),
@@ -157,7 +155,7 @@ for key, (title, tot, act, tok, me, comps) in CHARTS.items():
     if 'gsm8k' in used:
         foot.append('n/a (GSM8K): Qwen1.5-MoE scores 2.35 under strict match because its answers lack the final period the filter expects, not a real score.')
     if key == 'saga':
-        foot.append('Saga 7B is still training: the newest scored weight average (Saga v2-preview). Values above our bars; hover a bar for every value.')
+        foot.append('Saga 7B: the final base model Saga v2 (weight average). Values above our bars; hover a bar for every value.')
     elif key == 'note':
         foot.append('Epode scores from the released files on Hugging Face (transformers, trust_remote_code). Values above our bars; hover a bar for every value.')
     else:

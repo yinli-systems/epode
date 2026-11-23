@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Epode Saga 7B (newest scored average, x14m; mxs drawn hollow) against the 7B tier, all scored with the same harness (runs17/v10/bench26, lm-eval 0.4.13):
+"""Epode Saga 7B (final base x24q; mxs drawn hollow) against the 7B tier, all scored with the same harness (runs17/v10/bench26, lm-eval 0.4.13):
 avg8 against tokens trained (log x), marker area = active parameters per token. Static SVG for the README.
 Data: reports/data/bench26_7b.json. Models without a stated / checked token count are left out and named in the footnote.
-Positive control: mxs avg8 must be the 70.03 of reports/mid39_result.md; x14m 70.63 from the eval pod (2026-11-21).
+Positive control: mxs avg8 must be the 70.03 of reports/mid39_result.md; x24q 70.89 from the eval pod (2026-11-22).
 Output: reports/charts/readme_7btier_tokens_vs_avg8.svg
 usage: chart_7btier.py   (stdlib only)"""
 import json, math
@@ -10,7 +10,7 @@ from make_report14 import C1, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, es
 
 D = json.load(open('reports/data/bench26_7b.json'))
 S0, S = D['saga'], D['saga_latest']
-assert abs(S0['avg8'] - 70.03) < 0.005 and abs(S['avg8'] - 70.63) < 0.005, (S0['avg8'], S['avg8'])
+assert abs(S0['avg8'] - 70.03) < 0.005 and abs(S['avg8'] - 70.81) < 0.005, (S0['avg8'], S['avg8'])
 PUB = sorted([p for p in D['public'] if p['tokens']], key=lambda p: -p['avg8'])
 OUT = [p for p in D['public'] if not p['tokens']]
 ahead = [p for p in D['public'] if p['avg8'] < S['avg8'] - 0.005]
@@ -56,13 +56,13 @@ a(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{R(S0["active"]) + 1:.1f}" fill="{SUR
 a(f'<line x1="{ox + 9:.1f}" y1="{oy - 4:.1f}" x2="{sx - 13:.1f}" y2="{sy + 5:.1f}" stroke="{C1}" stroke-width="1.6"/>')
 a(f'<text x="{ox - 12:.1f}" y="{oy + 26:.1f}" font-size="11" fill="{INK2}" text-anchor="middle">Saga v1 {S0["avg8"]:.2f}, {S0["tokens"] / 1e9:.0f}B</text>')
 a(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{R(S["active"]) + 5:.1f}" fill="{C1}" stroke="{SURF}" stroke-width="2.5"/>')
-a(f'<text x="{sx - 14:.1f}" y="{sy - 40:.1f}" font-size="15" fill="{INK}" font-weight="750">Epode Saga 7B (v2-preview)  {S["avg8"]:.2f}</text>')
+a(f'<text x="{sx - 14:.1f}" y="{sy - 40:.1f}" font-size="15" fill="{INK}" font-weight="750">Epode Saga 7B (v2)  {S["avg8"]:.2f}</text>')
 a(f'<text x="{sx - 14:.1f}" y="{sy - 24:.1f}" font-size="11" fill="{INK2}">1.39B active / 6.93B total, about {S["tokens"] / 1e9:.0f}B tokens</text>')
 a(f'<text x="{sx - 14:.1f}" y="{sy - 80:.1f}" font-size="12" fill="{C1}" font-weight="650">ahead of {len(ahead)} and level with {len(level)} of the {len(D["public"])} models scored so far;</text>')
 a(f'<text x="{sx - 14:.1f}" y="{sy - 64:.1f}" font-size="12" fill="{C1}">the 2024-2025 dense 7B models lead by {lead[0]:.1f} to {lead[-1]:.1f}</text>')
 outs = ', '.join(f'{p["name"]} {p["avg8"]:.2f}' for p in OUT)
 a(f'<text x="24" y="{H - 56}" font-size="10.5" fill="{MUTED}">avg8 = HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ (acc_norm; WinoGrande, BoolQ acc).</text>')
-a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Saga = Saga v2-preview: Saga v1 1/2 + the mean of continued-pretraining steps 12,000-14,000 1/2 (tokens of its newest part). '
+a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Saga = Saga v2, the final base: Saga v2-preview 1/2 + the Mid-2 checkpoint of step 24,000 1/2 (tokens of its newest part). '
   f'Hollow marker = Saga v1, the earlier release.</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">Not plotted (no stated pretraining token count): {esc(outs)}. 14B / 20B tier in progress.</text>')
 a('</svg>')
