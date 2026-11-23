@@ -53,6 +53,7 @@ def modeling():
 KINDS = {
     'verse1b': dict(cfg=os.path.join(R, 'kf14_A_cfg.json'), tied=True, emb_scale=None, eot=0),
     'canto3b': dict(cfg=None, tied=False, emb_scale=1.0, eot=100257),
+    'saga7b': dict(cfg=os.path.join(R, 'kf7b65_cfg.json'), tied=True, emb_scale=None, eot=0),
 }
 CFG_KEYS = ('d', 'n_layer', 'n_head', 'n_kv', 'head_dim', 'n_dense', 'dense_ff', 'n_exp', 'exp_ff', 'shared_ff', 'seq',
             'window', 'global_every', 'rope_theta', 'softcap')
@@ -63,7 +64,7 @@ def config_for(kind, ck):
     M = modeling(); k = KINDS[kind]
     cfg = json.load(open(k['cfg'])) if k['cfg'] else dict(ck['cfg'])
     rope_g = float((ck.get('rope') or {}).get('theta_global', 0.0) or 0.0)
-    if kind == 'verse1b':
+    if kind in ('verse1b', 'saga7b'):
         rope_g = 0.0                        # Verse was trained and scored with K.ROPE['theta_global'] = 0 (kf12 path)
     kw = {x: cfg[x] for x in CFG_KEYS if x in cfg}
     return M.EpodeConfig(vocab_size=cfg['vocab'], moe_top_k=cfg['top_k'], rope_theta_global=rope_g, emb_scale=k['emb_scale'],
@@ -124,8 +125,8 @@ def cl100k_tokenizer_file(out_dir='/opt/chat17/tok_cl100k'):
 
 def tokenizer(kind):
     from transformers import PreTrainedTokenizerFast
-    if kind == 'verse1b':
-        return PreTrainedTokenizerFast(tokenizer_file=os.path.join(R, 'tok', 'bpe49152.json'),
+    if kind in ('verse1b', 'saga7b'):
+        return PreTrainedTokenizerFast(tokenizer_file=os.path.join(R, 'tok' if kind == 'verse1b' else 'tok17', 'bpe49152.json' if kind == 'verse1b' else 'bpe65536_r1.json'),
                                        bos_token='<|eot|>', eos_token='<|eot|>', pad_token='<|eot|>')
     return PreTrainedTokenizerFast(tokenizer_file=cl100k_tokenizer_file(), bos_token='<|endoftext|>',
                                    eos_token='<|endoftext|>', pad_token='<|endoftext|>')

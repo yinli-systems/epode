@@ -11,13 +11,16 @@ Loss mask: assistant content + its end-of-turn token (the model learns to stop);
 after the end token are context. Control ids are inserted as ids; message text is encoded as plain text, so a control
 string typed inside a message can never act as a control token. Generation stops at the end-of-turn id (or EOT).
 """
-END_ID = {'verse1b': 9, 'canto3b': 100265}
-EOT_ID = {'verse1b': 0, 'canto3b': 100257}
+END_ID = {'verse1b': 9, 'canto3b': 100265, 'saga7b': 9}
+EOT_ID = {'verse1b': 0, 'canto3b': 100257, 'saga7b': 0}
+VERSE_LIKE = ('verse1b', 'saga7b')    # Saga 7B (bpe65536_r1): the same special ids as Verse (eot 0, user 4, assistant 5, system 6, end 9)
 ROLE_ID = {'system': 6, 'user': 4, 'assistant': 5}           # verse1b
 IM_START = 100264
 CONTROL_STRINGS = ('<|eot|>', '<|user|>', '<|assistant|>', '<|system|>', '<|reserved_0|>', '<|end|>', '<|im_start|>',
                    '<|im_end|>', '<|endoftext|>', '<|think|>', '<|/think|>')
 JINJA = {
+    'saga7b': ("{{ bos_token }}{% for m in messages %}{{ '<|' + m['role'] + '|>\n' + m['content'] + '<|reserved_0|>\n' }}"
+               "{% endfor %}{% if add_generation_prompt %}{{ '<|assistant|>\n' }}{% endif %}"),
     'verse1b': ("{{ bos_token }}{% for m in messages %}{{ '<|' + m['role'] + '|>\n' + m['content'] + '<|reserved_0|>\n' }}"
                 "{% endfor %}{% if add_generation_prompt %}{{ '<|assistant|>\n' }}{% endif %}"),
     'canto3b': ("{{ bos_token }}{% for m in messages %}{{ '<|im_start|>' + m['role'] + '\n' + m['content'] + '<|im_end|>\n' }}"
@@ -27,9 +30,9 @@ JINJA = {
 
 def encoder(kind):
     """Plain-text encoder (no special-token parsing) for message content."""
-    if kind == 'verse1b':
+    if kind in VERSE_LIKE:
         from tokenizers import Tokenizer
-        t = Tokenizer.from_file('/opt/keyframe-v12-20261106/tok/bpe49152.json')
+        t = Tokenizer.from_file('/opt/keyframe-v12-20261106/' + ('tok/bpe49152.json' if kind == 'verse1b' else 'tok17/bpe65536_r1.json'))
         return lambda s: t.encode(s, add_special_tokens=False).ids if s else []
     import tiktoken
     t = tiktoken.get_encoding('cl100k_base')
@@ -43,7 +46,7 @@ def clean(text):
 
 
 def _header(kind, role, enc):
-    if kind == 'verse1b':
+    if kind in VERSE_LIKE:
         return [ROLE_ID[role]] + enc('\n')
     return [IM_START] + enc(role + '\n')
 

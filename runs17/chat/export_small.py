@@ -1,7 +1,7 @@
 """Verse 1B / Canto 3.3B training checkpoint -> HF-style directory for vLLM (tools/vllm_epode plugin) and HF loading:
 config.json from hf_port.config_for (emb_scale, tie_word_embeddings), bf16 safetensors with small tensors / routers in
 fp32 (as hf_port.build), tokenizer.json + tokenizer_config.json (chat template included for chat checkpoints).
-usage: export_small.py verse1b|canto3b CKPT.pt OUT_DIR"""
+usage: export_small.py verse1b|canto3b|saga7b CKPT.pt OUT_DIR"""
 import json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import torch
@@ -29,9 +29,10 @@ for i, s in enumerate(shards):
     fn = 'model-%05d-of-%05d.safetensors' % (i + 1, len(shards))
     save_file(s, os.path.join(out, fn), metadata={'format': 'pt'}); index.update({k: fn for k in s})
 json.dump({'metadata': {}, 'weight_map': index}, open(os.path.join(out, 'model.safetensors.index.json'), 'w'), indent=1)
-tokf = os.path.join(hf_port.R, 'tok', 'bpe49152.json') if kind == 'verse1b' else hf_port.cl100k_tokenizer_file()
+tokf = (os.path.join(hf_port.R, 'tok', 'bpe49152.json') if kind == 'verse1b' else os.path.join(hf_port.R, 'tok17', 'bpe65536_r1.json')
+        if kind == 'saga7b' else hf_port.cl100k_tokenizer_file())
 shutil.copy(tokf, os.path.join(out, 'tokenizer.json'))
-sp = '<|eot|>' if kind == 'verse1b' else '<|endoftext|>'
+sp = '<|eot|>' if kind in ('verse1b', 'saga7b') else '<|endoftext|>'
 tc = dict(tokenizer_class='PreTrainedTokenizerFast', bos_token=sp, eos_token=sp, pad_token=sp, model_max_length=4096,
           clean_up_tokenization_spaces=False, chat_template=chat_format.JINJA[kind])
 json.dump(tc, open(os.path.join(out, 'tokenizer_config.json'), 'w'), indent=1, ensure_ascii=False)

@@ -6,7 +6,7 @@ Loss: token cross-entropy on positions with mask 1 (assistant content + end-of-t
 over the step's micro-batches and divided by the step's number of such tokens (no per-sequence or per-micro bias).
 Data: pack_sft.py output DIR/{rows.bin uint32 [N, seq+1], mask.bin uint8 [N, seq+1], meta.json}; DIR_val the same.
 Checkpoints: weights only, {'model', 'cfg', 'rope', 'step', 'kind'} (hf_port.build / export_small.py read them).
-usage: train_chat.py --kind verse1b|canto3b --init BASE.pt --data DIR --out OUT --steps N [--lr 1e-4 ...]"""
+usage: train_chat.py --kind verse1b|canto3b|saga7b --init BASE.pt --data DIR --out OUT --steps N [--lr 1e-4 ...]"""
 import argparse, json, os, queue, threading, time
 import numpy as np, torch
 import keyframe_extreme_backend as backend
@@ -15,7 +15,7 @@ ORIG_EOT, ORIG_MASKS = K.EOT, backend.masks_from_cpu
 from kf13_opt import NorMuon
 from omni_lr_schedule import lr_factor
 
-EOT = {'verse1b': 0, 'canto3b': 100257}
+EOT = {'verse1b': 0, 'canto3b': 100257, 'saga7b': 0}
 
 # The fused linear-CE (video_model_perf.linear_ce, picked by configure_performance) gathers every target, so -100 cannot
 # go in. Only the loss positions enter it: same sum, and the head GEMM skips the context tokens. Model.forward divides by
@@ -29,15 +29,17 @@ _vmp.linear_ce = _masked_linear_ce
 
 
 def load(kind, path):
-    if kind == 'verse1b':
+    if kind in ('verse1b', 'saga7b'):                                 # Saga 7B = the same Model12 family (2026-11-22)
         import kf12_model as KF                                       # sets K.EOT = 0 (its tokenizer)
         K.ROPE['theta_global'] = 0.0
         sd = torch.load(path, map_location='cpu', weights_only=False, mmap=True)
         c = K.Cfg()
-        for k, v in json.load(open('/opt/keyframe-v12-20261106/kf14_A_cfg.json')).items(): setattr(c, k, v)
+        cfgf = 'kf14_A_cfg.json' if kind == 'verse1b' else 'kf7b65_cfg.json'
+        for k, v in json.load(open('/opt/keyframe-v12-20261106/' + cfgf)).items(): setattr(c, k, v)
         model = KF.Model12(c)
         model.emb = KF.ScaledEmbedding(model.emb, c.d ** .5)
-        miss, unexp = model.load_state_dict(sd['model'], strict=False)
+        sdm = {k: v.float() if v.is_floating_point() else v for k, v in sd['model'].items()}   # f16 exports -> fp32 master
+        miss, unexp = model.load_state_dict(sdm, strict=False)
         miss = [m for m in miss if m != 'head.weight']
         assert not miss and not unexp, (miss[:4], unexp[:4])
         assert model.head.weight is model.emb.base.weight
@@ -160,7 +162,7 @@ def main():
         if n.startswith(('emb', 'head')): continue
         (router if n.endswith('router') else muon if p.dim() >= 2 else flat).append(p)
     om = NorMuon(muon, lr=a.lr, orthogonalize=K.newton_schulz)
-    emb_w = model.emb.base.weight if a.kind == 'verse1b' else model.emb.weight
+    emb_w = model.emb.base.weight if a.kind in ('verse1b', 'saga7b') else model.emb.weight
     ag = [dict(params=[emb_w], lr=a.emb_lr, weight_decay=0.), dict(params=router, lr=a.lr * .1, weight_decay=0.),
           dict(params=flat, lr=a.flat_lr or a.lr, weight_decay=0.)]
     if a.kind == 'canto3b': ag.append(dict(params=[model.head.weight], lr=a.emb_lr, weight_decay=0.))
