@@ -1,0 +1,2517 @@
+{
+  "benchmark": "LongBench-v2 full503",
+  "protocol": "base_single_label_full_1Mcap_headtail_oversize",
+  "selected": [
+    {
+      "index": 33,
+      "id": "66f40e44821e116aacb30b45",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 1465809,
+      "budget": 1048576,
+      "sha256": "f75a5d0601692de292eaabf713c9e22fa6b090dab7dc5711d4365e1630487b0d"
+    },
+    {
+      "index": 65,
+      "id": "66f2a4e3821e116aacb2a49b",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 1229434,
+      "budget": 1048576,
+      "sha256": "e2c1863b5993f7d53c7aee18ca49a955cee46bc41ee6225ba7cb63a03b639565"
+    },
+    {
+      "index": 131,
+      "id": "66f299b3821e116aacb29cfa",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 1229181,
+      "budget": 1048576,
+      "sha256": "d0303aaad8140c7ed00c3c1571cd6229d79b40edeacd63103da0e86f1823f29f"
+    },
+    {
+      "index": 157,
+      "id": "66f3fb96821e116aacb3043f",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 1229517,
+      "budget": 1048576,
+      "sha256": "db594c127dd50dd5b99bb280620bfe91f334583388e6f93cc252eb492f0e2960"
+    },
+    {
+      "index": 251,
+      "id": "66fa1e4cbb02136c067c5edf",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 1168968,
+      "budget": 1048576,
+      "sha256": "379d07cd0ca612ff5ee3382f0a323e7b5dce51f06794446162e94771de04752b"
+    },
+    {
+      "index": 263,
+      "id": "66f3fd3a821e116aacb30533",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 2274088,
+      "budget": 1048576,
+      "sha256": "5d6ebaf4f8c5cdec76f9cfc1b24c76cf21df091e5cb51ba35103c31fdc3a53ea"
+    },
+    {
+      "index": 328,
+      "id": "66f2a14b821e116aacb2a128",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 1229463,
+      "budget": 1048576,
+      "sha256": "00e516d6917510a32249176b1efe0b250809bdb9a5f4f6f3172a507d6a750f82"
+    },
+    {
+      "index": 348,
+      "id": "66fa69a4bb02136c067c6b75",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 1085121,
+      "budget": 1048576,
+      "sha256": "e0afa9ca3abc4e0d28366f7ae970b3f26e62d29097bd77795b9dec29a7eb5fe8"
+    },
+    {
+      "index": 368,
+      "id": "66fb77e7bb02136c067c7db1",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 3078391,
+      "budget": 1048576,
+      "sha256": "44f414dc72956cb072b2daefab9889308a387b100ee4f298d792aa811e2e4b46"
+    },
+    {
+      "index": 371,
+      "id": "66f3e318821e116aacb2f9d1",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 3272168,
+      "budget": 1048576,
+      "sha256": "73875beeb5b2693c658d4ddf3ba01c5c44eb2ed43c03c592609f5766e69b5689"
+    },
+    {
+      "index": 390,
+      "id": "66f2982b821e116aacb29c66",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 1229231,
+      "budget": 1048576,
+      "sha256": "90ea5998596d23dc4f8c675b3b2309e7b2a58eeba37cef26beea290a36c5bd9d"
+    },
+    {
+      "index": 407,
+      "id": "67066b87bb02136c067cfaa3",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 1160779,
+      "budget": 1048576,
+      "sha256": "754af9be5b78b21025dc0c3415727de12183082d86c5d80555b204463312d6d7"
+    },
+    {
+      "index": 427,
+      "id": "6700eb6ebb02136c067cb152",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 1834852,
+      "budget": 1048576,
+      "sha256": "c9be967cac54ba279041ac2ea2cb41da7bb83231ba83140af42ab0bf3601805c"
+    },
+    {
+      "index": 449,
+      "id": "6724cae7bb02136c067d79be",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 2947156,
+      "budget": 1048576,
+      "sha256": "f4be078ecff96d208b7cec2574524cfff16c1b3af11605b7cec6bf5dfe83bb77"
+    },
+    {
+      "index": 471,
+      "id": "66ebdd1c5a08c7b9b35e113b",
+      "domain": "Code Repository Understanding",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 2346165,
+      "budget": 1048576,
+      "sha256": "ee9f785531979791d67b65b82c538649ce47e17a1147df42603f035e5fe7a9f6"
+    },
+    {
+      "index": 335,
+      "id": "6700d19dbb02136c067cb024",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 1006166,
+      "budget": 1048576,
+      "sha256": "3af844a115161a973467e3310d463436d7b2cf8526b9ee35d66278dceae5aeb2"
+    },
+    {
+      "index": 405,
+      "id": "66f3c5f2821e116aacb2eccf",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 874533,
+      "budget": 1048576,
+      "sha256": "1d2f25ce47314044b33397b486a29a2d003bf34484689705ad2171a94225b836"
+    },
+    {
+      "index": 447,
+      "id": "66fcf80dbb02136c067c928e",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 833763,
+      "budget": 1048576,
+      "sha256": "9c7547f0a1e2b556a6c64407f412dbcb67fbeb004914eafc92193e0940c17be8"
+    },
+    {
+      "index": 193,
+      "id": "66faa0f5bb02136c067c722c",
+      "domain": "Code Repository Understanding",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 696369,
+      "budget": 1048576,
+      "sha256": "dcb330494b663a8b0e99e05baaebc50a7dde5d7562f8d3c45996a3aa7346cb01"
+    },
+    {
+      "index": 7,
+      "id": "66fa208bbb02136c067c5fc1",
+      "domain": "Code Repository Understanding",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 658976,
+      "budget": 1048576,
+      "sha256": "c48725fca2d69aa275e3d7590ab92c1f0e29085395a3f52d939701482eed8c52"
+    },
+    {
+      "index": 423,
+      "id": "66f3e604821e116aacb2fadf",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 624352,
+      "budget": 1048576,
+      "sha256": "b1deab79f8ce24b836a6e0e9c386fe94310b87572049965861a61690565a85a6"
+    },
+    {
+      "index": 270,
+      "id": "66f2a59d821e116aacb2a553",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 589838,
+      "budget": 1048576,
+      "sha256": "1ab56393bd0561eacd806a5e873b8e6daf7a55b236a747055fa11b4d370ba7cd"
+    },
+    {
+      "index": 217,
+      "id": "66ebeb5a5a08c7b9b35e1ba5",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 563248,
+      "budget": 1048576,
+      "sha256": "2afcb4f92327c16f8da34407ee2d0dec8ab4cb7cfd96e57cba318c2871063423"
+    },
+    {
+      "index": 191,
+      "id": "66f2cb0f821e116aacb2ba6d",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 556168,
+      "budget": 1048576,
+      "sha256": "872f6767a684f2ffc2b822649627b6c5618612c90b4b2659e01b6c34b957694d"
+    },
+    {
+      "index": 360,
+      "id": "66ec088c821e116aacb194d9",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 509758,
+      "budget": 1048576,
+      "sha256": "b40eb05a7410903bcdd8dc0c18c40df41d76abd3dda1ce1de7c9b74f4ff87ee0"
+    },
+    {
+      "index": 115,
+      "id": "66ebd2475a08c7b9b35e0155",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 474886,
+      "budget": 1048576,
+      "sha256": "3f1b32c23c6e8f5dca774cd859c926d3cd6e3c358bdccd0501b6e4d56af75909"
+    },
+    {
+      "index": 57,
+      "id": "67237d8ebb02136c067d6c06",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 471069,
+      "budget": 1048576,
+      "sha256": "72e865aa503d09c66839cd7ae362e990d97b3fbebf59ce73f47cc0de083d1ca4"
+    },
+    {
+      "index": 102,
+      "id": "66f2a80d821e116aacb2a760",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 454187,
+      "budget": 1048576,
+      "sha256": "4fe8cd3af0c3aa0c464fdcb158cf83f54ee44708afbd1a3b7618507a5cd187f0"
+    },
+    {
+      "index": 124,
+      "id": "66fa2734bb02136c067c627a",
+      "domain": "Code Repository Understanding",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 437520,
+      "budget": 1048576,
+      "sha256": "952bd9a8dc30975958707e452dc94739222053af199d0a927d01221ea6777a09"
+    },
+    {
+      "index": 116,
+      "id": "66fa8ccdbb02136c067c6fa7",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 427976,
+      "budget": 1048576,
+      "sha256": "19e9dcd6157fc378f76a9fec657a2698c2d70db70ee4149ba820ede38f34f91c"
+    },
+    {
+      "index": 174,
+      "id": "66f2a46d821e116aacb2a41a",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 421243,
+      "budget": 1048576,
+      "sha256": "391421bc20a14ab7c0ebd000d9cf4825dc14f2f61f079d6a389b724ba1b6a3e9"
+    },
+    {
+      "index": 331,
+      "id": "66f43414821e116aacb310a1",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 403411,
+      "budget": 1048576,
+      "sha256": "33ee60f286589cce4d7ad77442141e387d7a65ef7800214e13aafea2b08f1a81"
+    },
+    {
+      "index": 168,
+      "id": "66f00f1a821e116aacb252cf",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 381576,
+      "budget": 1048576,
+      "sha256": "1a5164cded4bfe9bed35143677a409a7f772e027a367957ac0c2b93b1d896c9c"
+    },
+    {
+      "index": 394,
+      "id": "66f11349821e116aacb269e0",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 371339,
+      "budget": 1048576,
+      "sha256": "356818bad13118967c3862cf8badd8e0094ba997c33fa1d80b9794f05511a7e5"
+    },
+    {
+      "index": 498,
+      "id": "66f2abc5821e116aacb2aab7",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 353410,
+      "budget": 1048576,
+      "sha256": "66462f7ef9bf6a80089b7d7d82942bb4e3d1f6d145661fdc8c3ec4c57f954e74"
+    },
+    {
+      "index": 264,
+      "id": "66ebc04a5a08c7b9b35de740",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 350593,
+      "budget": 1048576,
+      "sha256": "4f9cddbb0631ead9bfa49466fd8c328401c5607614227b1d7e0961b9744c723b"
+    },
+    {
+      "index": 127,
+      "id": "6703f57bbb02136c067cd714",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 342491,
+      "budget": 1048576,
+      "sha256": "c4fe4021fa541a5aef5eea48a54eec5f31989303798e479fd73c1e286d7e51d9"
+    },
+    {
+      "index": 410,
+      "id": "66f24538821e116aacb2865e",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 335642,
+      "budget": 1048576,
+      "sha256": "cac2d1ec3d85a8b4c18e1849857ae24a746147de9cb4e155ed6beca23418ffba"
+    },
+    {
+      "index": 12,
+      "id": "66ebd55f5a08c7b9b35e0698",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 320633,
+      "budget": 1048576,
+      "sha256": "5587400fe6afb063e3d94aa6828804d03805abf8fd9f4c16492a8db3e3b50675"
+    },
+    {
+      "index": 84,
+      "id": "66f40501821e116aacb307e8",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 309083,
+      "budget": 1048576,
+      "sha256": "ebb6cafb04d579f3dec0ff5fb7514adb569e82c9e257f38e92fa51c90a4f277e"
+    },
+    {
+      "index": 120,
+      "id": "66f55828821e116aacb3363e",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 306095,
+      "budget": 1048576,
+      "sha256": "fbea8d259187e0cb05c91ae349893aa75344101ed6505140af256df11adcc177"
+    },
+    {
+      "index": 154,
+      "id": "6724c5febb02136c067d78e7",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 301962,
+      "budget": 1048576,
+      "sha256": "3122d3f3c7e2077dad1d6aedc11135f65410130fb6f32710f5c04831e3068162"
+    },
+    {
+      "index": 96,
+      "id": "6703f73cbb02136c067cd74a",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 276427,
+      "budget": 1048576,
+      "sha256": "70ae288997a47e3bf0d5d37cb1e5a7259e4668bf0ff920e83b4b93fcc40a04b4"
+    },
+    {
+      "index": 392,
+      "id": "66fcfbbcbb02136c067c93d3",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 275457,
+      "budget": 1048576,
+      "sha256": "b5aaeb161aa97fbf242e8ee5abfe8a212607d9879bd6c40809931cff18b735c4"
+    },
+    {
+      "index": 184,
+      "id": "66fcfb1cbb02136c067c938b",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 275444,
+      "budget": 1048576,
+      "sha256": "93398a84a3595619864ab83c0833be0430061cd2f6929e42689b018694f98d24"
+    },
+    {
+      "index": 129,
+      "id": "66fcfd6fbb02136c067c9454",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 275421,
+      "budget": 1048576,
+      "sha256": "f7707c0961946b33c5bff9c02ca7cd9baa7366320df6d1ada7146299bbc401c4"
+    },
+    {
+      "index": 496,
+      "id": "66fcf53fbb02136c067c91e7",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 275416,
+      "budget": 1048576,
+      "sha256": "204de63a49d7a02bbd0c571a495a1831de101591c80df484fd2fd65b2731fdd5"
+    },
+    {
+      "index": 18,
+      "id": "66f61d7dbb02136c067c1802",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 258972,
+      "budget": 1048576,
+      "sha256": "5dade992f3b21f2a6130fdb6147966467c24a2d0f9275acc8adbc1df923cc8e7"
+    },
+    {
+      "index": 108,
+      "id": "66f2b546821e116aacb2b152",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 254605,
+      "budget": 1048576,
+      "sha256": "0a25e1076318132f805cf15f00453d139e2e704d44520e2a7e1c0476e62034f3"
+    },
+    {
+      "index": 442,
+      "id": "66fa788abb02136c067c6d75",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 249096,
+      "budget": 1048576,
+      "sha256": "50d1685a1c65f5f886437f434f8727b7ce3b700d8afeb54345631b86eaa7f485"
+    },
+    {
+      "index": 351,
+      "id": "66f5605a821e116aacb3381f",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 235940,
+      "budget": 1048576,
+      "sha256": "4fff3b66915eaf18c620592c7f8ee3c100f553cca9822c33ac9a8d3226b2543a"
+    },
+    {
+      "index": 376,
+      "id": "67041f08bb02136c067cdb52",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 229997,
+      "budget": 1048576,
+      "sha256": "157033d9148049a255132a9082b2be5d0724e2c68daa792f89ecfe44fc6b9d94"
+    },
+    {
+      "index": 240,
+      "id": "66f97dc3bb02136c067c56c8",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 224621,
+      "budget": 1048576,
+      "sha256": "c62a01462d51fe288d519f774cf36856c37422a20638ee84aa42cfadd6b60664"
+    },
+    {
+      "index": 107,
+      "id": "66efc5e3821e116aacb23df1",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 219390,
+      "budget": 1048576,
+      "sha256": "7cd2f8b3eabb992ff874731344e4201dd9650b7ff2e88a495cfe813321855a3e"
+    },
+    {
+      "index": 501,
+      "id": "66f7c780bb02136c067c35e8",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 218079,
+      "budget": 1048576,
+      "sha256": "2ef3cf987744b632b473a72b4713f88bd594e8e919821e3f99b02b07bfa0aec3"
+    },
+    {
+      "index": 322,
+      "id": "66ece545821e116aacb1dd77",
+      "domain": "Code Repository Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 214767,
+      "budget": 1048576,
+      "sha256": "455ff48d45d033b7c2a9512e49f2d9d135cf138ea383c5ce0fd6d72fa94012bd"
+    },
+    {
+      "index": 34,
+      "id": "66f50109821e116aacb31f16",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 209775,
+      "budget": 1048576,
+      "sha256": "ed1394aa34b67443d363e03ccd60ad2668a99b53adccf823fe140fbd137b7068"
+    },
+    {
+      "index": 111,
+      "id": "66fa0d88bb02136c067c5a8a",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 209057,
+      "budget": 1048576,
+      "sha256": "c1f4c3daf1a589ea6a9a5fd5b21274f5e73dc1323ffc2d44cdc81f4d891befd2"
+    },
+    {
+      "index": 302,
+      "id": "6728586bbb02136c067d8f4f",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 201699,
+      "budget": 1048576,
+      "sha256": "c37d507aba4e18a43fd2ee7b26bacf9f1b5b9775d27024e2965c769982e5650f"
+    },
+    {
+      "index": 409,
+      "id": "66f25a2f821e116aacb28b2f",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 200593,
+      "budget": 1048576,
+      "sha256": "55f36510776be218862e32a1cb732cafde099c4d8e3ed0ff1500ea0a1810b69b"
+    },
+    {
+      "index": 286,
+      "id": "6724645dbb02136c067d73ad",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 198885,
+      "budget": 1048576,
+      "sha256": "1e677e7e0c20fdb66f636406ddf10e99b30a2204d4304f8f06ea7af7c40d5de1"
+    },
+    {
+      "index": 93,
+      "id": "66f2cacb821e116aacb2ba50",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 195230,
+      "budget": 1048576,
+      "sha256": "65c19ee1bcdeb94fa2bd0687bced258027daa8d661837d8975665c7aa0a90c2a"
+    },
+    {
+      "index": 458,
+      "id": "670bffa2bb02136c067d23b5",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "long",
+      "tokens": 193397,
+      "budget": 1048576,
+      "sha256": "9ce7990141dc92be15d7cac642383918e7a21d1e7b5abe871e539f50af8b922d"
+    },
+    {
+      "index": 432,
+      "id": "66fb6527bb02136c067c7b4f",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 189323,
+      "budget": 1048576,
+      "sha256": "35a9b353b82284329f5e5adc5226d7d3378b410e18fa90907c62f5182e9aab97"
+    },
+    {
+      "index": 385,
+      "id": "67246413bb02136c067d7374",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 185764,
+      "budget": 1048576,
+      "sha256": "f6264859246e5e852c7236f89f83434b45626a86aba791d711bf6a20b7dd7be5"
+    },
+    {
+      "index": 406,
+      "id": "66f38969821e116aacb2d6ec",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 177957,
+      "budget": 1048576,
+      "sha256": "40b8ada33901b7dc164d3ed2f3cb4dd4e022e9fc8c628f23d38905db87495df5"
+    },
+    {
+      "index": 488,
+      "id": "66ec2755821e116aacb1b6f2",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 177533,
+      "budget": 1048576,
+      "sha256": "9bd0be61dacb46d743eb2cd1399d75960b196ed2a5d82b03e0b9ae5e57406dfe"
+    },
+    {
+      "index": 228,
+      "id": "66f7f963bb02136c067c3be1",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 176943,
+      "budget": 1048576,
+      "sha256": "c608df34e4f1bcc8ea1ea9e25c32e636dbd2016d8cb066b0abc6afaa43985c5b"
+    },
+    {
+      "index": 32,
+      "id": "66f659a8bb02136c067c1d68",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 176436,
+      "budget": 1048576,
+      "sha256": "c00b1ac4047b791958f91099ca107adbb34ffcf796f81f5e3e9704cd33975e2c"
+    },
+    {
+      "index": 82,
+      "id": "6724c788bb02136c067d792d",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 171904,
+      "budget": 1048576,
+      "sha256": "992f414e571bfd52bc375526ee24269a3a1a48b6f1a3c1cf7ff5ad871f8ec386"
+    },
+    {
+      "index": 14,
+      "id": "66ec3fa7821e116aacb1c75d",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 171896,
+      "budget": 1048576,
+      "sha256": "1b2b8480159c21a713505e854521d47b7bb1f7a4a9445a1a529aa0f4dda48717"
+    },
+    {
+      "index": 346,
+      "id": "66ee3c7b821e116aacb20f80",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 171513,
+      "budget": 1048576,
+      "sha256": "cb0d35ed8ccda4227867650d94f3b22472167f107d145ffeb3cffb0cb1d352a8"
+    },
+    {
+      "index": 426,
+      "id": "6723a63bbb02136c067d71a1",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 169140,
+      "budget": 1048576,
+      "sha256": "9be5fe0dc1480137dbe8c94aa34a7dc28d03c3be261c83a4cd09bc9178be3760"
+    },
+    {
+      "index": 203,
+      "id": "670bf1c4bb02136c067d2341",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "long",
+      "tokens": 167110,
+      "budget": 1048576,
+      "sha256": "43bde270d22c79971bce6ab01617b11277bc928e561325d4413a3a701234645e"
+    },
+    {
+      "index": 69,
+      "id": "66f3e58c821e116aacb2fabc",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 162344,
+      "budget": 1048576,
+      "sha256": "4e990ee1e2a16629fe40476a4b5863797e7e48702e7246c87134d7a5cd9e8709"
+    },
+    {
+      "index": 388,
+      "id": "66f168d8821e116aacb27519",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 160747,
+      "budget": 1048576,
+      "sha256": "250116592d99c972532f052eefb9ada13e3dfe479c29227b430e37dfe6960200"
+    },
+    {
+      "index": 64,
+      "id": "67246903bb02136c067d74f2",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 159295,
+      "budget": 1048576,
+      "sha256": "ee17b671ac50883c0d2c8ef2186b30bd6b6a24e674813ad89c2a95df60e72bbe"
+    },
+    {
+      "index": 374,
+      "id": "66f2d224821e116aacb2bb8a",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 155499,
+      "budget": 1048576,
+      "sha256": "63339457bf18a564f88f86df23733f75a2064024747da8b123608b2b94675f6d"
+    },
+    {
+      "index": 167,
+      "id": "66ec48f2821e116aacb1ca3f",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 150747,
+      "budget": 1048576,
+      "sha256": "3511c2a751f820f448b77d0728417702a47826fd1949eb7d1e7598d67d980d4d"
+    },
+    {
+      "index": 204,
+      "id": "67285f8ebb02136c067d905d",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 148735,
+      "budget": 1048576,
+      "sha256": "6fd07e2cafb80a9a6d6efacdd631fb55d7272033f1919c3848bb914f7d389e0e"
+    },
+    {
+      "index": 459,
+      "id": "6724699dbb02136c067d7564",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 147989,
+      "budget": 1048576,
+      "sha256": "5a0caf4f63f2a0aff4a70167e2e28307686c8e465fcd6152f2e7f6ad5d7ab6b9"
+    },
+    {
+      "index": 342,
+      "id": "6725d8dbbb02136c067d8309",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 147853,
+      "budget": 1048576,
+      "sha256": "e8ee4e2769b3baa886009e0fc7f53c5e9d64b634fdd9b24c19c825e1539990f4"
+    },
+    {
+      "index": 23,
+      "id": "67286634bb02136c067d91f0",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 147782,
+      "budget": 1048576,
+      "sha256": "f4fdf808553872a659263ae524355118fa359d2e9b1e613bf62692824db5dc1c"
+    },
+    {
+      "index": 411,
+      "id": "67246a00bb02136c067d759f",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 147087,
+      "budget": 1048576,
+      "sha256": "f5edd8562b991c2f197e4dcb6c5d4df60019c606f0ff1481b1fdb246d98dbee5"
+    },
+    {
+      "index": 274,
+      "id": "6725e351bb02136c067d8758",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 145896,
+      "budget": 1048576,
+      "sha256": "aed69d43b519dd201e6cbc331b3d1060b9b8f15abb3b95593474ca0951ac43f8"
+    },
+    {
+      "index": 299,
+      "id": "66f947abbb02136c067c4ea6",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 144354,
+      "budget": 1048576,
+      "sha256": "32c2011685494c33ad73b56f6d4a90a6393cac3818bfd5451efa4f83d74bfb92"
+    },
+    {
+      "index": 180,
+      "id": "66f28ede821e116aacb29a27",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 141800,
+      "budget": 1048576,
+      "sha256": "c5420da8fcd89d9654ca4f3d73cb28a2e0605c57600e1c7a2c445be33caf4247"
+    },
+    {
+      "index": 253,
+      "id": "66efd10f821e116aacb2437c",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 140514,
+      "budget": 1048576,
+      "sha256": "99c0d00ef0cb11f408a7b40414da03f69a269e280b261e1ebb17bdfeb24233bc"
+    },
+    {
+      "index": 5,
+      "id": "670aac92bb02136c067d218a",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 138762,
+      "budget": 1048576,
+      "sha256": "e54bcda614bca8c41d6ed04198295ebf6d16ba718eb143391c3d8a61d220a2fe"
+    },
+    {
+      "index": 3,
+      "id": "6723a1ccbb02136c067d70b3",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 135780,
+      "budget": 1048576,
+      "sha256": "6fca80e11b47aab055e9acc5eca77f6ad104bbc53062cbcbdc083eb10620a4f3"
+    },
+    {
+      "index": 172,
+      "id": "66ed168b821e116aacb1ea8c",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 133439,
+      "budget": 1048576,
+      "sha256": "c83113f7e1e4d622382c74565968dcead2a8ca96b0bd60243803fb3359366bd7"
+    },
+    {
+      "index": 94,
+      "id": "66f2c44e821e116aacb2b826",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 131043,
+      "budget": 131072,
+      "sha256": "2bc8235476e80e5a2e46cb69c2a159b5425486415c946bd7f436f2ffaf21b8f4"
+    },
+    {
+      "index": 182,
+      "id": "67249705bb02136c067d76d1",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 130612,
+      "budget": 131072,
+      "sha256": "d1ee7e97a2c6ccda930e399ede69a2601532447abe6001bb6dbb3ec617c4a1df"
+    },
+    {
+      "index": 44,
+      "id": "67285e1dbb02136c067d901b",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 129806,
+      "budget": 131072,
+      "sha256": "3b9b13db092e4cc7e91d956fcc2dccf8fe1e64299207faea76df60a58762308c"
+    },
+    {
+      "index": 413,
+      "id": "66fa415cbb02136c067c671c",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 129700,
+      "budget": 131072,
+      "sha256": "30c6ab707282e1b818f3b63dd51713ce7346e8688835bd40e6ae39e4d3795132"
+    },
+    {
+      "index": 192,
+      "id": "672494e5bb02136c067d7697",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 128254,
+      "budget": 131072,
+      "sha256": "742de5c5f1618d8eb599defbbefc6539e4503dd606d4d07ce4b40c1b49ea1b08"
+    },
+    {
+      "index": 71,
+      "id": "6725d92bbb02136c067d833c",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 126885,
+      "budget": 131072,
+      "sha256": "49943dd4e71a34121b86ed00a8c18585d0c01f3402dca698318af04bf1405c93"
+    },
+    {
+      "index": 359,
+      "id": "6725dda1bb02136c067d8654",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 126869,
+      "budget": 131072,
+      "sha256": "67e5c0e8fe812c88c4bad4a8323db8f46d739dde9bd6514e5bc4c9987ec2c1e7"
+    },
+    {
+      "index": 164,
+      "id": "6723a0a7bb02136c067d7040",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 125893,
+      "budget": 131072,
+      "sha256": "b4c45f1b33231535bc37ec914a32be60df810e099021f790e831516334d744d5"
+    },
+    {
+      "index": 155,
+      "id": "66ec4e43821e116aacb1cb54",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 124488,
+      "budget": 131072,
+      "sha256": "a394c3b7f1f0585095ce34130dc68be5c7fb5113c40a04a90d3620d2e9da5883"
+    },
+    {
+      "index": 420,
+      "id": "66f957e2bb02136c067c51c8",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 124242,
+      "budget": 131072,
+      "sha256": "5fb62e91db427c73a922ea524db7c17d5e6d219b5f13266b9b23c71bae45e5e5"
+    },
+    {
+      "index": 389,
+      "id": "66f4f87b821e116aacb31d62",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 122582,
+      "budget": 131072,
+      "sha256": "2f9d5745649cf0ce4aac202997f7f93b50162be8976c06f1cfd81a58f555ab84"
+    },
+    {
+      "index": 276,
+      "id": "66f2616e821e116aacb28e0c",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 121585,
+      "budget": 131072,
+      "sha256": "a7ef6c2d1de075b2be4a4fc4094c1658f3b26572c04531779ed435e2cf35bce0"
+    },
+    {
+      "index": 257,
+      "id": "6719185cbb02136c067d40ab",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 119363,
+      "budget": 131072,
+      "sha256": "dcd7d8148ed515619de4f549f4dbbd77d599ecfc3accb5cf91c36d9be40705fd"
+    },
+    {
+      "index": 484,
+      "id": "6719dc46bb02136c067d470b",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 119085,
+      "budget": 131072,
+      "sha256": "521cb0adb35de3bec5cffac564675ab7e110b31e2d4c410dc09aef6b571103fb"
+    },
+    {
+      "index": 73,
+      "id": "671b99e5bb02136c067d583d",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 118688,
+      "budget": 131072,
+      "sha256": "2bed05c728ee70f6a1332b3fee02d388485635121164e760df7f4b7a49ad12dd"
+    },
+    {
+      "index": 494,
+      "id": "6718a43fbb02136c067d3ca8",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 118488,
+      "budget": 131072,
+      "sha256": "0f21362f069085261b65788a7d0cbd8395be7f8de2a3bb7d27a7a6cae2331fb0"
+    },
+    {
+      "index": 190,
+      "id": "67189156bb02136c067d3b8d",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 118136,
+      "budget": 131072,
+      "sha256": "ccd57a1f6c13aae1bc201a5fd44d52efbd7c9b5b0d202fc84a240991d48d0897"
+    },
+    {
+      "index": 443,
+      "id": "6719ef50bb02136c067d4911",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 117837,
+      "budget": 131072,
+      "sha256": "087fa04b80de8053d536e1c8db2bb3160af2dde596d372b313bf5438fe47e726"
+    },
+    {
+      "index": 398,
+      "id": "67191791bb02136c067d406c",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 117558,
+      "budget": 131072,
+      "sha256": "aa033f671a0184d9599ab150170e1ba011c9867955561d750d7b69a059497dd0"
+    },
+    {
+      "index": 126,
+      "id": "671a4444bb02136c067d4a40",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 116245,
+      "budget": 131072,
+      "sha256": "837975c6d6f5052ba9faf0dce511e60d2be9ff95db5dca6e7e3d941a9be814ba"
+    },
+    {
+      "index": 281,
+      "id": "671b56cfbb02136c067d54e9",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 116103,
+      "budget": 131072,
+      "sha256": "4a2cb1f270692770cdba669a1d6f447ff19fc7f684602b192141fb19741fda3a"
+    },
+    {
+      "index": 135,
+      "id": "66f53ab2821e116aacb33299",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 115938,
+      "budget": 131072,
+      "sha256": "a7fee6a00882f99ab849c888f9061c3f800746c6c11675799ed9ba5025fa13c6"
+    },
+    {
+      "index": 175,
+      "id": "6719c1febb02136c067d44db",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 115678,
+      "budget": 131072,
+      "sha256": "2625546df7c281038a657aa5f65a874fc87e4b1ad29cf845b3c8cf87ec9e60c6"
+    },
+    {
+      "index": 123,
+      "id": "66ebd3ba5a08c7b9b35e0446",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 114379,
+      "budget": 131072,
+      "sha256": "2949277222a226576c3f97ff7fd03a304a1139b78931e3befe79449e33eb69be"
+    },
+    {
+      "index": 114,
+      "id": "66eb873c5a08c7b9b35dd849",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 112222,
+      "budget": 131072,
+      "sha256": "1e9441d4e7c658643c2d4985d6e87b23c49d79d39cdfa62cf1f48f549afd8d40"
+    },
+    {
+      "index": 99,
+      "id": "66f016e6821e116aacb25497",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 110819,
+      "budget": 131072,
+      "sha256": "01cf6aa81d1df4231f49f1b37069e63c56f18a46c7e627b03e169e441a071eb8"
+    },
+    {
+      "index": 98,
+      "id": "66f3d10b821e116aacb2f14f",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 109083,
+      "budget": 131072,
+      "sha256": "8ab237f39bc282ba66f8bb591aa2c97acd5f5962a3671d79d6eaeb0836175acb"
+    },
+    {
+      "index": 280,
+      "id": "66f26c5f821e116aacb2907c",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 106223,
+      "budget": 131072,
+      "sha256": "51e3312eff5ce9f5a061d79eaa44ce2124ab55fa52228f8a7fec54288e0c2c5e"
+    },
+    {
+      "index": 473,
+      "id": "66ed23ce821e116aacb1ee84",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 106015,
+      "budget": 131072,
+      "sha256": "268bbf5d0d2dcbc5af5ada63c4f134caffe5046dec220e34bec8a44aa962275e"
+    },
+    {
+      "index": 261,
+      "id": "66f2b5ec821e116aacb2b1ec",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 102929,
+      "budget": 131072,
+      "sha256": "2263ebaa4e8ed48f3ecdbc38819e9b929d1cfe1ca70cacffdcac15e02c4d3a0b"
+    },
+    {
+      "index": 89,
+      "id": "66ec2df6821e116aacb1bb7b",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 100696,
+      "budget": 131072,
+      "sha256": "b9009f0235192b6480bd0693a768aa2d4294dbe934927c5768a9489d7f0c4322"
+    },
+    {
+      "index": 446,
+      "id": "66f3cca6821e116aacb2ef7c",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 99419,
+      "budget": 131072,
+      "sha256": "3c51e1ddb7cf2585084662ba024db43dec76417bb4fc290f2d6d8745b8adf37a"
+    },
+    {
+      "index": 189,
+      "id": "670fb882bb02136c067d2c1d",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 99302,
+      "budget": 131072,
+      "sha256": "e13f50280ef39928d510eed3c0817ecdfda512762453947e41ceee628ca93772"
+    },
+    {
+      "index": 85,
+      "id": "670fbb1fbb02136c067d2ca4",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 99301,
+      "budget": 131072,
+      "sha256": "328e088c933fa0192b73bdedb1aa1e2ecd71bbe0d574c86fab8ec4773842a810"
+    },
+    {
+      "index": 311,
+      "id": "66ed1734821e116aacb1ead5",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 99124,
+      "budget": 131072,
+      "sha256": "4cde3674b739b5ccd36701fb0333d1734254770f4bef0fd135e0331bdfece1f0"
+    },
+    {
+      "index": 436,
+      "id": "66ebdfb65a08c7b9b35e140a",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 98503,
+      "budget": 131072,
+      "sha256": "b09dd5508640f45d0b209668fa11df67ef4faaaf47174e5a2045bf96f9383aa2"
+    },
+    {
+      "index": 341,
+      "id": "66ec6582821e116aacb1cf7a",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 96431,
+      "budget": 131072,
+      "sha256": "69bb648e0aba429342609ff2f9c06c7cb19e56fd470c7590a01a0bbe3ac99334"
+    },
+    {
+      "index": 200,
+      "id": "670fbfa4bb02136c067d2dcb",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 96196,
+      "budget": 131072,
+      "sha256": "b340da335e479eb70c2fce1f59630ad412e01a74698d87515ff46628076cc942"
+    },
+    {
+      "index": 83,
+      "id": "670fbb78bb02136c067d2cd3",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 96171,
+      "budget": 131072,
+      "sha256": "70a761a094c2a72ad6ebe6e4410aca90127c028772288b66b39afd294e8b6bcf"
+    },
+    {
+      "index": 418,
+      "id": "6725dc6abb02136c067d8586",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 94831,
+      "budget": 131072,
+      "sha256": "2466673584db13ef5c468f203c22c9506e0fde52059d21cfb2594b8972f157b3"
+    },
+    {
+      "index": 219,
+      "id": "67286533bb02136c067d919f",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 94726,
+      "budget": 131072,
+      "sha256": "6b0b723e22893bef4ba40fad6e6c1bbe1a434bdf4e08d4abfc49020d686429d5"
+    },
+    {
+      "index": 11,
+      "id": "6725dc28bb02136c067d8555",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 94540,
+      "budget": 131072,
+      "sha256": "b31907df3c775a987ea9f32c85082a19cc2bed19d64075e8f68219927d0a72ba"
+    },
+    {
+      "index": 500,
+      "id": "670cf163bb02136c067d26b6",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 92944,
+      "budget": 131072,
+      "sha256": "13c3e894428d4fdc075e8161010f8bbb59cba8dbf2af89f13d2e8f82eb47ca36"
+    },
+    {
+      "index": 254,
+      "id": "66f39ac5821e116aacb2da81",
+      "domain": "Code Repository Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 92747,
+      "budget": 131072,
+      "sha256": "10dfcc47a408308e5440175080d8ba96ae2612027360e26cb68286ecc519e13f"
+    },
+    {
+      "index": 502,
+      "id": "66f2a7a9821e116aacb2a721",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 91793,
+      "budget": 131072,
+      "sha256": "4292ce0833110bbdb58a18f398680d880ed7c7e161e91cbc3fdd7ab1864e3cb0"
+    },
+    {
+      "index": 475,
+      "id": "67286795bb02136c067d92ab",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 90928,
+      "budget": 131072,
+      "sha256": "45b5718462aa84ae5e2f11454b65f15c1bceb33484bf653654eb39d34de9cc49"
+    },
+    {
+      "index": 234,
+      "id": "6725db8bbb02136c067d84eb",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 90919,
+      "budget": 131072,
+      "sha256": "8cd9583a28202fd54f8812d2746c045914060969b8beaff8b29d1172cfcdca87"
+    },
+    {
+      "index": 173,
+      "id": "6725db01bb02136c067d847f",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 90912,
+      "budget": 131072,
+      "sha256": "55bc75a6942067d4dab0e305160f51a6866235caac11544749174a8b2b026799"
+    },
+    {
+      "index": 378,
+      "id": "67286ab8bb02136c067d92e4",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 86631,
+      "budget": 131072,
+      "sha256": "c86ddba3c034c52cfcefde1895e76eb99881981ebae043e0903eaf37083ccc47"
+    },
+    {
+      "index": 383,
+      "id": "66f55ddb821e116aacb33761",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 86189,
+      "budget": 131072,
+      "sha256": "7f20313402d1777dc47145b32b50f933d7bb132257dfdedfa41db4737db9adde"
+    },
+    {
+      "index": 61,
+      "id": "66ec3aff821e116aacb1c52e",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 83800,
+      "budget": 131072,
+      "sha256": "c6ca121853140972f374f47b99bb1ba00d3c6ee9bf861bf94d859662a5d3f1b1"
+    },
+    {
+      "index": 207,
+      "id": "66ebd0ea5a08c7b9b35dff57",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 80919,
+      "budget": 131072,
+      "sha256": "ae039ba52b4be9752978e50f725b9e7147431dea5b2fe9854fc42d0e2449da80"
+    },
+    {
+      "index": 106,
+      "id": "66ed364d821e116aacb1f47e",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 79694,
+      "budget": 131072,
+      "sha256": "b2cb6b113b8d02b3b42fc61bda96da5c853b38dcc791176c2ac95bcea813e2c3"
+    },
+    {
+      "index": 370,
+      "id": "66fa9ff6bb02136c067c71e0",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 78864,
+      "budget": 131072,
+      "sha256": "255b165af85946ed85ce6b4d7d9758e09ea28471bee39f07d4f3514e7f4a26e1"
+    },
+    {
+      "index": 210,
+      "id": "66fd4f54bb02136c067c9987",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 77913,
+      "budget": 131072,
+      "sha256": "edd7ea09f2410a2202373a837f01101facce3c09f8de0d9d698b261070a5a049"
+    },
+    {
+      "index": 476,
+      "id": "66efa5ea821e116aacb23268",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 76208,
+      "budget": 131072,
+      "sha256": "c5944fc85eae453ff100ca3eadc6ee94ebeb7b37ba938ce44162298a0b2cf109"
+    },
+    {
+      "index": 424,
+      "id": "670fbd96bb02136c067d2d49",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 75306,
+      "budget": 131072,
+      "sha256": "727ad563c37302d3e21f44a73879d9eddc69aa4ced7f238ffbab95a81ea670ae"
+    },
+    {
+      "index": 465,
+      "id": "670fb637bb02136c067d2b65",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 75289,
+      "budget": 131072,
+      "sha256": "4be00d1c2c93954c7c99e020993e807bbe1424d2143a91bc52b743d7667e3cab"
+    },
+    {
+      "index": 55,
+      "id": "66f4cd2c821e116aacb316ef",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 74003,
+      "budget": 131072,
+      "sha256": "7ce75d9c15d1fe57a47e7fffa664e5e1faec12e6d8c87be1376f26808bb3da2a"
+    },
+    {
+      "index": 50,
+      "id": "66f3d738821e116aacb2f446",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 73049,
+      "budget": 131072,
+      "sha256": "eb90e11835d240af0bfb360dadb85760f849f8cee4542a33dad8382675466063"
+    },
+    {
+      "index": 489,
+      "id": "66f379e8821e116aacb2d161",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 71707,
+      "budget": 131072,
+      "sha256": "e9aa29da6fce7bae9a829c8db394e07c8fb53d1fc98c683cf92ea21525b27187"
+    },
+    {
+      "index": 444,
+      "id": "66ef1a4d821e116aacb229d5",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 70808,
+      "budget": 131072,
+      "sha256": "79bb66c0fdfa6cacdd13ec2c55e6b652d1d3dc90cc62afae37d1da186f728b1b"
+    },
+    {
+      "index": 38,
+      "id": "66ecfe1e821e116aacb1e41c",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 67589,
+      "budget": 131072,
+      "sha256": "d6c150d22b4439d5b69d800ab0f4732cf8757ce44fddcac7a4bb38fcb3ed026e"
+    },
+    {
+      "index": 224,
+      "id": "66f3c806821e116aacb2ed77",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 67057,
+      "budget": 131072,
+      "sha256": "ba3f4b116c78120f52c6d27613bb613d0b50ecf2df72969d657193f20566e6dc"
+    },
+    {
+      "index": 125,
+      "id": "66f950acbb02136c067c5021",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 65657,
+      "budget": 131072,
+      "sha256": "2b35e890d6a152953a7cf67503b8d2ef1d9c340191a63628460db87def07acb9"
+    },
+    {
+      "index": 450,
+      "id": "66f590fa821e116aacb33f35",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 65416,
+      "budget": 131072,
+      "sha256": "5cc71f030b6d0f51b2ebd35cfc339e72a079fa4887c4875a3701d1ed5590a4e1"
+    },
+    {
+      "index": 8,
+      "id": "66ec0c4c821e116aacb1994a",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 64781,
+      "budget": 131072,
+      "sha256": "c65ad7746f8fcda39ddd6966ae611c035e7add1d981ffe8b6a3e7952d864a0a2"
+    },
+    {
+      "index": 421,
+      "id": "66faa8efbb02136c067c7357",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 63368,
+      "budget": 131072,
+      "sha256": "f6449f9c8a90ee11e7d69ddd69913bccb53272946c042543860ddf53af15ddb8"
+    },
+    {
+      "index": 288,
+      "id": "66ed3e90821e116aacb1f82f",
+      "domain": "Code Repository Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 60974,
+      "budget": 131072,
+      "sha256": "1f542fcfa61136f13f451bf59ddde60484a65a3a953bcee1b4747686212c6e90"
+    },
+    {
+      "index": 230,
+      "id": "66ec1aef821e116aacb1aa1a",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 60424,
+      "budget": 131072,
+      "sha256": "a14823937a9bd3ee239b5df2ed5db0bb0cf4f93ecdb8cf2b0a31065357a5decd"
+    },
+    {
+      "index": 268,
+      "id": "66f2a557821e116aacb2a510",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 58944,
+      "budget": 131072,
+      "sha256": "9f2e7a49856e13b1c54f29a411030def08d80ca8b624e8ddfb5320ea00e6ab90"
+    },
+    {
+      "index": 103,
+      "id": "66ee3c6d821e116aacb20f6f",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 57869,
+      "budget": 131072,
+      "sha256": "b8ca70ad5d2961cb2e070606e1dd8ac9559f3c2a05f36164b84c2d4d72aa14b8"
+    },
+    {
+      "index": 324,
+      "id": "66fbe00fbb02136c067c84c8",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 57272,
+      "budget": 131072,
+      "sha256": "df8df22f6bcc89a44f7b8841a1ddf030cf33c5a86368a2b8436182d69d054f9b"
+    },
+    {
+      "index": 235,
+      "id": "66fe81dcbb02136c067ca2de",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 54868,
+      "budget": 131072,
+      "sha256": "04f61f6f243003f210632351ae849f0f3120286c7c5c8db5bd5a566922cd7952"
+    },
+    {
+      "index": 141,
+      "id": "66f6b623bb02136c067c2646",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 53293,
+      "budget": 131072,
+      "sha256": "500a17d8cc0b8a5abbbced9323eac90f3cfe9fac093abc3d5e291a08172fffff"
+    },
+    {
+      "index": 215,
+      "id": "66ec332a821e116aacb1c042",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 51263,
+      "budget": 131072,
+      "sha256": "c15e3122ef081d7facd9dbd0830e416b6bbb2e26687f6fb40baa898826ecd74e"
+    },
+    {
+      "index": 100,
+      "id": "66f97d7fbb02136c067c56b2",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 50699,
+      "budget": 131072,
+      "sha256": "6e5b00964177fcc5326480941a3284d66e3726a53abcf041d6f5dbfed80a9dfa"
+    },
+    {
+      "index": 499,
+      "id": "66ebf9bf5a08c7b9b35e1f85",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 50400,
+      "budget": 131072,
+      "sha256": "d6ff031c78270ab211af69ec200a9b0945c48167653b2d03271a3ebc5d376ff7"
+    },
+    {
+      "index": 272,
+      "id": "66f2a98a821e116aacb2a8bf",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 49572,
+      "budget": 131072,
+      "sha256": "5ba760eaa594e647f47d6f4a77430cf6c79e7154a5d936cabb88847cff8f5eaa"
+    },
+    {
+      "index": 145,
+      "id": "66fba2bcbb02136c067c8112",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 48981,
+      "budget": 131072,
+      "sha256": "358c1701a5b1357362aa873d008f3f589d5159972db5e7de796c62f864342864"
+    },
+    {
+      "index": 249,
+      "id": "66ecf139821e116aacb1e0e1",
+      "domain": "Code Repository Understanding",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 48701,
+      "budget": 131072,
+      "sha256": "e13a7edb56958df870d4953c489cfd4e72233ec25fdf9fb7247782894900afc0"
+    },
+    {
+      "index": 25,
+      "id": "66f3c1ab821e116aacb2ead1",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 46258,
+      "budget": 131072,
+      "sha256": "e7c8b18182505e92ed864be73ab4cad69b09483d4b0a5db068d6263a4ef7d33d"
+    },
+    {
+      "index": 56,
+      "id": "67062a63bb02136c067cf5ac",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 45720,
+      "budget": 131072,
+      "sha256": "199d6aeb8d6ecb9146030f062ce9502d2bd2c2af62815340d3877a1e32028dd6"
+    },
+    {
+      "index": 225,
+      "id": "66f3e473821e116aacb2fa73",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "medium",
+      "tokens": 45273,
+      "budget": 131072,
+      "sha256": "619b990e5f008686f71f1dc25d603b956b477af458a921ca8a2d7573d219fefc"
+    },
+    {
+      "index": 88,
+      "id": "66fea153bb02136c067ca3e7",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 44011,
+      "budget": 131072,
+      "sha256": "5130fe2fdb12cdd8a892ee29ce281f24a4ec529eaaa47a6a774d5262efc64cb8"
+    },
+    {
+      "index": 48,
+      "id": "66ed3148821e116aacb1f2ce",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 43500,
+      "budget": 131072,
+      "sha256": "7c9e1528cdaef2935732eb246c902b570ef532798c9f278389e863bf5f15993c"
+    },
+    {
+      "index": 301,
+      "id": "66ed0cb0821e116aacb1e6c1",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 43345,
+      "budget": 131072,
+      "sha256": "5c7c43629c517f499235d84de225642755d3adc0e10bfeff2389d777596805b6"
+    },
+    {
+      "index": 232,
+      "id": "670493d4bb02136c067cdcd9",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "medium",
+      "tokens": 42024,
+      "budget": 131072,
+      "sha256": "5dd8ae52d4f11defeec3f5745f05ba53f0a39aec7e8267130f9d8b81b06e84c4"
+    },
+    {
+      "index": 422,
+      "id": "66ec18a7821e116aacb1a72e",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 41813,
+      "budget": 131072,
+      "sha256": "3c62ead413cccab86ec5ad3f3ffe5b172f4ade456bee998c0ca83255e1996eb7"
+    },
+    {
+      "index": 133,
+      "id": "66faac15bb02136c067c73f3",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 40348,
+      "budget": 131072,
+      "sha256": "02d4af7ccf250eb209b2aa15e0b2d14f5f76a2334009901e12e4bdbb7f4c257c"
+    },
+    {
+      "index": 275,
+      "id": "66f7aa19bb02136c067c327e",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 39879,
+      "budget": 131072,
+      "sha256": "13af8c522f6fb1020965c022b5f2547ae33c069348d4529da1c5961c55e2b760"
+    },
+    {
+      "index": 339,
+      "id": "66ec0f7f821e116aacb19dde",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 39429,
+      "budget": 131072,
+      "sha256": "72136a32c80fcee51b9ec60c64c5bf044d6cf787c433ba1686372f900fa4cc60"
+    },
+    {
+      "index": 171,
+      "id": "671b17d5bb02136c067d4f7d",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 38899,
+      "budget": 131072,
+      "sha256": "0afcb26cd0b28457b73c72f3763a42f86c058bb0af0ffe2137575e839a075457"
+    },
+    {
+      "index": 456,
+      "id": "671b2b57bb02136c067d508b",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 38822,
+      "budget": 131072,
+      "sha256": "5088d9f433acaf5e5d27c8bf5b94e165e2b4bb7ca502719d9f1aee8feaf3f0fc"
+    },
+    {
+      "index": 396,
+      "id": "66f67c1bbb02136c067c21b9",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 38185,
+      "budget": 131072,
+      "sha256": "b8bcf98b61ca0910e65065479f4f7017b99288d882589f4b17558e255b5bde1b"
+    },
+    {
+      "index": 117,
+      "id": "66ee4287821e116aacb21258",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 37850,
+      "budget": 131072,
+      "sha256": "8d6225a248b81e8e411e4805c6a3d02387869856a323099babb93a55169ebae1"
+    },
+    {
+      "index": 1,
+      "id": "66f36490821e116aacb2cc22",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 36174,
+      "budget": 131072,
+      "sha256": "2e55db4f8df4a0b1f8d106920cb4794deaf903fd8cb3c30e2a2ba9b64d8a0643"
+    },
+    {
+      "index": 425,
+      "id": "66ec052a5a08c7b9b35e29c7",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 34702,
+      "budget": 131072,
+      "sha256": "814d25aa5d2192f56940596693b0a6a6db4b5bd1f5a369c03de022cfcde43342"
+    },
+    {
+      "index": 211,
+      "id": "6719b96abb02136c067d4358",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 33841,
+      "budget": 131072,
+      "sha256": "b401ad3484a6d5279c3bed235db2f76b87ba796c486ca66606e8a2f0315e9ee2"
+    },
+    {
+      "index": 329,
+      "id": "66f52926821e116aacb32b5e",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 33544,
+      "budget": 131072,
+      "sha256": "e43f56318066000465277c3db68dcd2713d407243211ce609398fc7e985c3ea4"
+    },
+    {
+      "index": 152,
+      "id": "66f95c18bb02136c067c52e1",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 33084,
+      "budget": 131072,
+      "sha256": "f82f338e753b54ec1c779fcb5415c8295851d7f6a11bad5737ea4642b244b585"
+    },
+    {
+      "index": 463,
+      "id": "66ed3ae5821e116aacb1f729",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 32665,
+      "budget": 32768,
+      "sha256": "ab41d603cf1010723093f6be00f78444cdd076e208c51251e8b1c845453a9e49"
+    },
+    {
+      "index": 81,
+      "id": "6703933bbb02136c067ccd78",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 31696,
+      "budget": 32768,
+      "sha256": "5f2ceb1ef9017868263c7a58b36528c9536ef22a4c2c935993baeb86f47e3da4"
+    },
+    {
+      "index": 237,
+      "id": "66ee8bab821e116aacb21e44",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 30087,
+      "budget": 32768,
+      "sha256": "9adc8ed6d385812e495b63e1c7d6f781f1eb3072496f0ee5dc26d02fe50b8c6a"
+    },
+    {
+      "index": 97,
+      "id": "671b3fa1bb02136c067d5353",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 29824,
+      "budget": 32768,
+      "sha256": "f40a79f1dad402f3c3e25b81cf2437b795f6e242ac4f1c6516013a00a518232c"
+    },
+    {
+      "index": 305,
+      "id": "671b3e0cbb02136c067d52e5",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 29679,
+      "budget": 32768,
+      "sha256": "c7a0cd5630c380e4154f63e72224e9f8ef875f70db653da1ee3faa6c2a5de53f"
+    },
+    {
+      "index": 291,
+      "id": "671b3d9fbb02136c067d52b2",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 29623,
+      "budget": 32768,
+      "sha256": "de210df930e9780ae1218814ad13e092504a750b6408359c7a0f81fe6fc2ac12"
+    },
+    {
+      "index": 363,
+      "id": "66f68b33bb02136c067c2303",
+      "domain": "Long In-context Learning",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 29257,
+      "budget": 32768,
+      "sha256": "e797833f8017a6dc7432827b9d32743bf2b90a0c6ccee2513dc07822f777455c"
+    },
+    {
+      "index": 377,
+      "id": "66ec0d4b821e116aacb19af8",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 28729,
+      "budget": 32768,
+      "sha256": "ceeb2d213de954d5859c8eac8136df22f0b0c045de0294c5728a3477b58410c0"
+    },
+    {
+      "index": 282,
+      "id": "66ece358821e116aacb1dc08",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 28447,
+      "budget": 32768,
+      "sha256": "a21d3694173c533d658431ecc8e022a73c0d675395c66164c6257c8e1d5eb97c"
+    },
+    {
+      "index": 52,
+      "id": "66f95126bb02136c067c5070",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 27170,
+      "budget": 32768,
+      "sha256": "852a7c3abdaac103f023032f39c51d915fea6830f52ce022fc95f54d99792d00"
+    },
+    {
+      "index": 440,
+      "id": "66ebc7445a08c7b9b35df155",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 26849,
+      "budget": 32768,
+      "sha256": "b90e6299969240e278f743e5bbddc66eab4cda436f683f03802c60f4c7aa5074"
+    },
+    {
+      "index": 80,
+      "id": "66fb6d71bb02136c067c7c34",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 25932,
+      "budget": 32768,
+      "sha256": "bc93a41f1a15af5a6704e3552246995355fc71a01b4e6adbea820725ede7af39"
+    },
+    {
+      "index": 362,
+      "id": "66f578fa821e116aacb33c58",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 25349,
+      "budget": 32768,
+      "sha256": "301c61085f2666d21bf7bd7fe9d244264e2c1645ba1c8c29a58468c3c36197c2"
+    },
+    {
+      "index": 269,
+      "id": "66f8d84cbb02136c067c465f",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 25169,
+      "budget": 32768,
+      "sha256": "03dc3afcddf5ce802ca786848d09d6a8c107343f0aa3d9cb5b671e84425c7986"
+    },
+    {
+      "index": 333,
+      "id": "66ec0f3c821e116aacb19d70",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 25164,
+      "budget": 32768,
+      "sha256": "7c7dd89aa71d656d28513d9e7e6e536de5b03978db3345f96a9a092b16621f74"
+    },
+    {
+      "index": 86,
+      "id": "671b1335bb02136c067d4e88",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 25154,
+      "budget": 32768,
+      "sha256": "a2696087b5f2eaee016c0507b6f60970b1284ed2bc3a7eba0f585dfe3c2da140"
+    },
+    {
+      "index": 319,
+      "id": "66ec1db2821e116aacb1ad69",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 24842,
+      "budget": 32768,
+      "sha256": "479622f50ebf39511c27541cb96cc6219382909dce1d80e173620b96fb73fc58"
+    },
+    {
+      "index": 202,
+      "id": "66ebcc1e5a08c7b9b35df87d",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 24172,
+      "budget": 32768,
+      "sha256": "53c70ea1982f2d5f169c48d7411dcbb953debd3b1e3daddbfda9d02129b310d1"
+    },
+    {
+      "index": 285,
+      "id": "66eefa2f821e116aacb2284f",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 23974,
+      "budget": 32768,
+      "sha256": "b73989b5cf56a1939e2bdbf59b2b852eae880390038ca46e41074773cf550fed"
+    },
+    {
+      "index": 181,
+      "id": "66fa6867bb02136c067c6b3b",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 23833,
+      "budget": 32768,
+      "sha256": "66e59655fab9c2c4ef32753419e45d2d7981760b7926e9f89ba4339535b4b780"
+    },
+    {
+      "index": 448,
+      "id": "66ec0d51821e116aacb19b0f",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 23434,
+      "budget": 32768,
+      "sha256": "448206993d5f7c53219fb12c18323cb6b53cf0482b46fe21a41eda127b07159e"
+    },
+    {
+      "index": 250,
+      "id": "6719b9f1bb02136c067d4389",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 23203,
+      "budget": 32768,
+      "sha256": "648550a6dfe6f567e4bc37d81f56bb5227f177ec8edbf75333ccff777b35860b"
+    },
+    {
+      "index": 47,
+      "id": "6719bc01bb02136c067d43fa",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 23123,
+      "budget": 32768,
+      "sha256": "f9411b547e44c587c6b0eb240f3e05d4c376e7a83804188fb4885e5ed1cc7969"
+    },
+    {
+      "index": 221,
+      "id": "6719bce5bb02136c067d4447",
+      "domain": "Long-dialogue History Understanding",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 23110,
+      "budget": 32768,
+      "sha256": "f58576468c27c7813b0dce8bfabbb6a44bee45df5b4d91c5a0886c6664a602ab"
+    },
+    {
+      "index": 92,
+      "id": "66ed1556821e116aacb1ea14",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 22853,
+      "budget": 32768,
+      "sha256": "777352729c30c0d5e74caa2f97e3b091894502bc7fb20fd6e5736372281adc67"
+    },
+    {
+      "index": 308,
+      "id": "66ebd0825a08c7b9b35dfe9d",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 22659,
+      "budget": 32768,
+      "sha256": "df01ff06584fd5d14199214fe8190f170de25abcf4464f09e065d96cdd4ea28b"
+    },
+    {
+      "index": 338,
+      "id": "66ebce825a08c7b9b35dfc75",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 22510,
+      "budget": 32768,
+      "sha256": "72536097db9f489ae4eca23967ad2fda8cd7246d3289ca16f7373ef991fa9d11"
+    },
+    {
+      "index": 416,
+      "id": "66f96115bb02136c067c541c",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 21844,
+      "budget": 32768,
+      "sha256": "9871a3563f3fa0e66d7e0a2dd5f7ec7136f1d10a148a52795538ccee4b866f4d"
+    },
+    {
+      "index": 483,
+      "id": "66fb5f73bb02136c067c7ae7",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 21166,
+      "budget": 32768,
+      "sha256": "05080d706f9a73a4a7d1f13512dcd484021ef856871959636c63ea4886bd3375"
+    },
+    {
+      "index": 433,
+      "id": "66ebd5675a08c7b9b35e06bf",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 20399,
+      "budget": 32768,
+      "sha256": "2f08572c287cab5486d27ca8438a8827e4684030668404a403ec0b63f11a3414"
+    },
+    {
+      "index": 400,
+      "id": "67062fbfbb02136c067cf66a",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 20158,
+      "budget": 32768,
+      "sha256": "affbf3440d8d445927379f74b3286bb7fd5a242211e916997163e60ee981e0ff"
+    },
+    {
+      "index": 51,
+      "id": "66ebd5125a08c7b9b35e0616",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 19723,
+      "budget": 32768,
+      "sha256": "5a6a5927791dbfe55aa086cf67b87048fb6bcf4d3224810fa3b7720a510ff98c"
+    },
+    {
+      "index": 256,
+      "id": "66ebb0e55a08c7b9b35ddd6a",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 19288,
+      "budget": 32768,
+      "sha256": "c44c5c3fd655d39688a8296189143b464d5db0836237af6ac9164dc941884e05"
+    },
+    {
+      "index": 347,
+      "id": "6709d44abb02136c067d1d5d",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 19087,
+      "budget": 32768,
+      "sha256": "eeb514ccc00393561ef9728dc0766ff25eed9bef70ce3429cbedf1225ce1d92f"
+    },
+    {
+      "index": 408,
+      "id": "66f284ff821e116aacb29763",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 18852,
+      "budget": 32768,
+      "sha256": "aa17b6287f1a19efc5ce911ae548316fc4971b97806cf1ee6a2ef860652b0885"
+    },
+    {
+      "index": 327,
+      "id": "66f55729821e116aacb3358b",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 18573,
+      "budget": 32768,
+      "sha256": "71a5da0d31f139519302acf22dc4f3fd30ec6660df5aae9405cd9662b59eaa60"
+    },
+    {
+      "index": 320,
+      "id": "66ebbe4f5a08c7b9b35de533",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 17962,
+      "budget": 32768,
+      "sha256": "8a5ad67fde12bb79e0985872410e0df148aba523459f66774891986e8165e170"
+    },
+    {
+      "index": 292,
+      "id": "66ebd22e5a08c7b9b35e0126",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 17636,
+      "budget": 32768,
+      "sha256": "46fa4f83e94c14106b20e4efe3af4026d915dede0a00614913b2d91cb3fe7897"
+    },
+    {
+      "index": 472,
+      "id": "66ebd92d5a08c7b9b35e0bf0",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 17544,
+      "budget": 32768,
+      "sha256": "84c823039870b8668cb1ddabe038010af00c54743affcfdbaf1f6629b2af2010"
+    },
+    {
+      "index": 479,
+      "id": "66f58d6c821e116aacb33e76",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 17283,
+      "budget": 32768,
+      "sha256": "ba9db582ee07d632e557f0b57ebeaad4b6b59a3be14553a5203476c61f214bf1"
+    },
+    {
+      "index": 122,
+      "id": "66f3918f821e116aacb2d8b7",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 16927,
+      "budget": 32768,
+      "sha256": "834165fc89c485ccc623b382a4e9599d31eb8e04adb266a1adabadb86a35eb18"
+    },
+    {
+      "index": 163,
+      "id": "66ec1e3f821e116aacb1ae7d",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 16862,
+      "budget": 32768,
+      "sha256": "d3e1eaca3376193e14f205e60bd0c62aee682436c2e63b352b1bc242326dd722"
+    },
+    {
+      "index": 352,
+      "id": "66f52c6d821e116aacb32cb0",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 16722,
+      "budget": 32768,
+      "sha256": "3f60e98a8a2eb62e777a0122d3efd3ceecdb8838e27609c44228564d346d92da"
+    },
+    {
+      "index": 166,
+      "id": "66ed2c87821e116aacb1f149",
+      "domain": "Long Structured Data Understanding",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 16585,
+      "budget": 32768,
+      "sha256": "ef27e3b0902e4d7798727a8f469bc0cc76a1ad0247d4c6d5e17c8a728a0ec552"
+    },
+    {
+      "index": 318,
+      "id": "6704a442bb02136c067cdd91",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 16401,
+      "budget": 32768,
+      "sha256": "6745d3216881fc5e17d2f134a6d6b1f510ed1984b7cfe5fc3f033c0dc873825e"
+    },
+    {
+      "index": 220,
+      "id": "66fab4bfbb02136c067c754c",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 16084,
+      "budget": 32768,
+      "sha256": "5036a8804e980c0df4c606ae4f4300e47ef884340ede9fc99e2d1ed3d4a007b8"
+    },
+    {
+      "index": 464,
+      "id": "66f2aac2821e116aacb2a9de",
+      "domain": "Long In-context Learning",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 15618,
+      "budget": 32768,
+      "sha256": "23a32301c3364a7bff079665d3073ff064a925baa9cfe4f2d43a8737172ccc0d"
+    },
+    {
+      "index": 487,
+      "id": "66ebda775a08c7b9b35e0dcb",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 15481,
+      "budget": 32768,
+      "sha256": "5eab73c7d459a35f5920e1cdaf4d66d7bb841809c1bf3a0c511b0f33d2d3fe1f"
+    },
+    {
+      "index": 66,
+      "id": "66fa7f1dbb02136c067c6e6b",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 15294,
+      "budget": 32768,
+      "sha256": "0bc70bbcf5dc3dffce2c3829776b44db88ed38eb21a024651496dd97379b769b"
+    },
+    {
+      "index": 77,
+      "id": "66fe8eb3bb02136c067ca35f",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 14912,
+      "budget": 32768,
+      "sha256": "34dd7fba6ace411dafbf46de639c09bd016660bb8f68f5beb65fac470b230b4c"
+    },
+    {
+      "index": 40,
+      "id": "66f78ecfbb02136c067c2f12",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 14804,
+      "budget": 32768,
+      "sha256": "914e9573fa8ae6f35bedaa84b58885cf87497e14126199ea3cf76cb7553e350a"
+    },
+    {
+      "index": 289,
+      "id": "66ec1de5821e116aacb1adca",
+      "domain": "Single-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 14644,
+      "budget": 32768,
+      "sha256": "d4f0fc4da9442337ab3d4160804bab2d7c9379c2bc0432b854e44ca5df158682"
+    },
+    {
+      "index": 79,
+      "id": "67040276bb02136c067cd8ae",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 13742,
+      "budget": 32768,
+      "sha256": "3e0be9cf237335f1a853287c7bb990d137dfcd934c8b598dc5e5dca63e1f0951"
+    },
+    {
+      "index": 457,
+      "id": "66f8c6b4bb02136c067c4480",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 12968,
+      "budget": 32768,
+      "sha256": "85511533278b546a2697075a45a27dbe4d3b930feb01f1e2bc6d18a0a1d8eda7"
+    },
+    {
+      "index": 176,
+      "id": "66f91f2cbb02136c067c4b1e",
+      "domain": "Single-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 12652,
+      "budget": 32768,
+      "sha256": "ef98795999cef8bae036ed3ba13ac8557f55294614407e6f0375fae357365b8e"
+    },
+    {
+      "index": 379,
+      "id": "66f41348821e116aacb30c89",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 11800,
+      "budget": 32768,
+      "sha256": "ba5a7cc6811890133ad942e6e0ff1510b0428bcc253e754dfed40c0ab4422b3b"
+    },
+    {
+      "index": 334,
+      "id": "66f3abe6821e116aacb2e1d2",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 11028,
+      "budget": 32768,
+      "sha256": "e80b5430823e066383a1aa8e4bdb39793e7b24e2f5ad834618e264b152d90c3e"
+    },
+    {
+      "index": 401,
+      "id": "66f2e0bc821e116aacb2bf37",
+      "domain": "Multi-Document QA",
+      "difficulty": "hard",
+      "length_label": "short",
+      "tokens": 10697,
+      "budget": 32768,
+      "sha256": "e8f681d878fccb9040af0d5219dea0deb20dcdf86ad9e6c3a115192e0a3e2962"
+    },
+    {
+      "index": 238,
+      "id": "66f37eb9821e116aacb2d295",
+      "domain": "Multi-Document QA",
+      "difficulty": "easy",
+      "length_label": "short",
+      "tokens": 10152,
+      "budget": 32768,
+      "sha256": "5c1c56a5d5dca290081b620dd1d7423265b5ad91f42622b384088bb9332b527b"
+    }
+  ],
+  "count": 251
+}

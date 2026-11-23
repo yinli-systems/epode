@@ -1,0 +1,50 @@
+{
+ "model": "v2_long10_s128_code_fastlocal",
+ "kind": "kf",
+ "load_s": 11.8,
+ "samples": {
+  "code": {
+   "humaneval": [
+    {
+     "task": "HumanEval/0",
+     "ok": false,
+     "out": "    # A threshold of 0 or negative means any two numbers are trivially close.\n    if threshold <= 0:\n        return len(numbers) >= 2\n\n    # Sort the numbers to enable the two‑pointer technique.\n    sorted_nums = sorted(numbers)\n\n    left, right = 0, len(sorted_nums) - 1\n    while left < right:\n    "
+    },
+    {
+     "task": "HumanEval/1",
+     "ok": false,
+     "out": "    result: List[str] = []\n    depth = 0                     # current nesting level of parentheses\n    start = None                  # index of the first character of the current top‑level group\n\n    for i, ch in enumerate(paren_string):\n        if ch == '(':\n            if depth == 0:        # ent"
+    },
+    {
+     "task": "HumanEval/2",
+     "ok": true,
+     "out": "    # Truncate the number to its integer part.\n    integer_part = int(number)\n    # The decimal part is the remainder when the number is divided by 1.\n    decimal_part = number - integer_part\n    return decimal_part\n"
+    }
+   ],
+   "mbpp": [
+    {
+     "task": 11,
+     "ok": true,
+     "out": "import re\ndef remove_Occ(str, char):\n  return re.sub(char, \"\", str)\n"
+    },
+    {
+     "task": 12,
+     "ok": false,
+     "out": "import numpy as np\ndef sort_matrix(matrix):\n  return np.sort(matrix, axis=0)\n"
+    },
+    {
+     "task": 13,
+     "ok": false,
+     "out": "import collections\ndef count_common(d):\n  return collections.Counter(d).most_common(1)\n"
+    }
+   ]
+  }
+ },
+ "code": {
+  "humaneval": 27.44,
+  "humaneval_n": 164,
+  "mbpp": 18.0,
+  "mbpp_n": 500
+ },
+ "code_s": 351.6
+}
