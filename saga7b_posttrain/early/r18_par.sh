@@ -1,0 +1,18 @@
+#!/bin/bash
+# R18: voice/cosplay/tone/over-refusal/system-rule/persona/stop data + hard (olympiad/AMC/AoPS) math distillation; after R17 data
+set -u; source /opt/saga_loop/code/env.sh; cd $CHAT
+waitmark R17_DATA
+while pgrep -f "r1[4-7]_[a-z]*\.py" >/dev/null; do sleep 30; done
+logmd "R18_GEN_START (cosplay/tone/over-refusal/system-rule persistence/persona/stop + hard math)"
+[ -s $L/data/big/r18_style.jsonl ] || UTIL=0.40 retry $PY_VLLM $L/code/r18_style.py $L/data/big/r18_style.jsonl > $L/logs/r18_style.log 2>&1
+logmd "R18_DATA $(grep R18_DATA $L/logs/r18_style.log | tail -1 | cut -c1-300)"
+python3 -c "
+import json
+S={'nm_olympiads','nm_synthetic_amc','nm_aops_forum','nm_amc_aime','nm_math'}
+with open('$L/data/big/math_hard.jsonl','w') as f:
+    for l in open('$L/data/big/math_big.jsonl'):
+        if json.loads(l)['src'] in S: f.write(l)"
+sed "s#/opt/saga_loop/data/big/math_big.jsonl#/opt/saga_loop/data/big/math_hard.jsonl#; s#R15_REASON#R18_MATHHARD#g" $L/code/r15_reason.py > $L/code/r18_mathhard.py
+[ -s $L/data/big/r18_mathhard.jsonl ] || retry $PY_VLLM $L/code/r18_mathhard.py $L/data/big/r18_mathhard.jsonl 16000 > $L/logs/r18_mathhard.log 2>&1
+logmd "R18_MATHHARD $(grep R18_MATHHARD $L/logs/r18_mathhard.log | tail -1 | cut -c1-300)"
+logmd "R18_GEN_DONE"
