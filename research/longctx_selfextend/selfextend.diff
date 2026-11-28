@@ -1,0 +1,224 @@
+--- orig/modeling_epode.py	2026-11-28 23:24:21
++++ modeling_epode.py	2026-11-28 23:26:55
+@@ -1,4 +1,13 @@
+ """Epode MoE language model for Hugging Face transformers (AutoModelForCausalLM with trust_remote_code).
++
++longctx_selfextend version (2026-11-28): adds an opt-in, training-free long-context mode (Self-Extend, Jin et al. 2024)
++on the GLOBAL layers only (the local layers see 1024 tokens and are length-agnostic). Contract:
++  * total length <= threshold (default config.seq = the trained 4096): the original code runs, output bit-identical;
++  * longer: in the global layers, query/key pairs closer than W (default 2048) use their exact positions, farther pairs
++    use grouped positions (q: p // G + W - W // G, k: p // G) with the smallest G that keeps every distance inside the
++    trained range; with self-extend on, global layers cache keys before RoPE in fp32 and rotate at attention time.
++Switches: config.self_extend / EPODE_SELF_EXTEND=1, EPODE_SE_WINDOW, EPODE_SE_THRESHOLD, EPODE_SE_CHUNK (query block).
++Everything below this paragraph is the released modeling_epode.py (md5 f9001f70...) except the marked SE blocks.
+ One file for the whole family (Note 0.5B, Verse 1B, Canto 3.3B, Saga 7B); the config selects the size.
+ Attention is PyTorch SDPA (no FlashAttention needed); the optional Triton kernels are used on CUDA when Triton is
+ installed and the hidden size is a power of two, otherwise the plain torch paths (same math and dtypes).
+@@ -64,6 +73,63 @@
+     return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], -1)
+ 
+ 
++# ---- SE: Self-Extend settings and attention ------------------------------------------------------------------------
++def se_settings(c):
++    on = os.environ.get('EPODE_SELF_EXTEND', '1' if getattr(c, 'self_extend', False) else '0') != '0'
++    L = int(getattr(c, 'self_extend_trained_len', 0) or c.seq)
++    W = int(os.environ.get('EPODE_SE_WINDOW', getattr(c, 'self_extend_window', 0) or min(2048, L // 2)))
++    thr = int(os.environ.get('EPODE_SE_THRESHOLD', getattr(c, 'self_extend_threshold', 0) or L))
++    if not 0 < W < L:
++        raise ValueError(f'self-extend window {W} must be in (0, trained length {L})')
++    return dict(on=on, W=W, thr=thr, L=L, chunk=int(os.environ.get('EPODE_SE_CHUNK', '512')))
++
++
++def cache_keys(cache, layer):
++    """Key tensor of one layer of a transformers DynamicCache (4.46: key_cache list; 4.57: layers[i].keys)."""
++    return cache.layers[layer].keys if hasattr(cache, 'layers') else cache.key_cache[layer]
++
++
++def set_cache_keys(cache, layer, k):
++    if hasattr(cache, 'layers'):
++        cache.layers[layer].keys = k
++    else:
++        cache.key_cache[layer] = k
++
++
++def se_group(S, W, L):
++    """Smallest group size G >= 2 whose largest grouped distance (S-1)//G + W - W//G stays below the trained length L."""
++    G = 2
++    while (S - 1) // G + W - W // G >= L:
++        G += 1
++    return G
++
++
++def se_attention(qr, kr, v, pos, kpos, inv, mask, W, G, dt, chunk):
++    """Self-Extend attention. qr (B,T,H,D) / kr (B,HK,S,D): q and k after their RMSNorm, before RoPE (fp32); v (B,HK,S,D);
++    pos (B,T) / kpos (B,S) positions; mask (B,1,T,S) bool. Pairs with q_pos - k_pos < W use exact RoPE positions, the
++    others grouped ones. q and k are rounded to the weight dtype after RoPE (as the cache and SDPA would hold them),
++    scores / softmax / weighted sum in fp32. Returns (B,T,H,D) in dt."""
++    B, T, H, D = qr.shape
++    HK = kr.size(1); Gq = H // HK; scale = D ** -0.5
++    krt = kr.transpose(1, 2)
++    ke = apply_rope(krt, kpos, inv).to(dt).float().transpose(1, 2)
++    kg = apply_rope(krt, torch.div(kpos, G, rounding_mode='floor'), inv).to(dt).float().transpose(1, 2)
++    vf = v.float()
++    out = torch.empty(B, T, H, D, device=qr.device, dtype=torch.float32)
++    for a in range(0, T, chunk):
++        b_ = min(T, a + chunk); t = b_ - a; qp = pos[:, a:b_]
++        qe = apply_rope(qr[:, a:b_], qp, inv).to(dt).float().view(B, t, HK, Gq, D).permute(0, 2, 3, 1, 4)
++        qg = apply_rope(qr[:, a:b_], torch.div(qp, G, rounding_mode='floor') + (W - W // G), inv)
++        qg = qg.to(dt).float().view(B, t, HK, Gq, D).permute(0, 2, 3, 1, 4)
++        near = (qp[:, :, None] - kpos[:, None, :]) < W                                   # (B, t, S)
++        sc = torch.where(near[:, None, None], torch.einsum('bhgtd,bhsd->bhgts', qe, ke), torch.einsum('bhgtd,bhsd->bhgts', qg, kg)) * scale
++        sc = sc.masked_fill(~mask[:, :, a:b_][:, :, None], float('-inf'))
++        y = torch.einsum('bhgts,bhsd->bhgtd', sc.softmax(-1), vf)
++        out[:, a:b_] = y.permute(0, 3, 1, 2, 4).reshape(B, t, H, D)
++    return out.to(dt)
++# ---- end SE ---------------------------------------------------------------------------------------------------------
++
++
+ class Attn(nn.Module):
+     def __init__(s, c, layer):
+         super().__init__()
+@@ -77,6 +143,9 @@
+ 
+     def forward(s, x, pos, inv, mask, v1, cache):
+         c, B, T = s.c, x.size(0), x.size(1)
++        se = getattr(s, '_se', None)                                  # SE: set by EpodeForCausalLM.forward for one call
++        if se is not None and s.is_global:
++            return s._forward_se(x, pos, inv, mask, v1, cache, se)
+         if FUSED_PREFILL and x.is_cuda:
+             return s._forward_fused(x, pos, inv, mask, v1, cache)
+         q, g = lin(x, s.wqg.weight).split(c.n_head * c.head_dim, -1)
+@@ -103,6 +172,42 @@
+             with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]):   # cuDNN has no masked kernel on some GPUs (B300)
+                 y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, enable_gqa=True)
+         y = y.transpose(1, 2).reshape(B, T, -1) * torch.sigmoid(g)
++        return lin(y, s.wo.weight).float(), v1
++
++    def _forward_se(s, x, pos, inv, mask, v1, cache, se):
++        """SE: global-layer forward() that caches k before RoPE (fp32). Up to se['thr'] keys it rotates and attends exactly
++        as forward() does (same ops and rounding, so the output is bit-identical); beyond, se_attention()."""
++        c, B, T = s.c, x.size(0), x.size(1)
++        q, g = lin(x, s.wqg.weight).split(c.n_head * c.head_dim, -1)
++        k, v = lin(x, s.wkv.weight).split(c.n_kv * c.head_dim, -1)
++        qr = s.qn(q.view(B, T, c.n_head, -1))
++        kr = s.kn(k.view(B, T, c.n_kv, -1)).float().transpose(1, 2).contiguous()
++        v = v.view(B, T, c.n_kv, -1)
++        if v1 is None:
++            v1 = v
++        else:
++            v = torch.lerp(v.float(), v1.float(), s.lam.float())
++        dt = s.wo.weight.dtype
++        v = v.transpose(1, 2).to(dt)
++        if cache is not None:
++            kr, v = cache.update(kr, v, s.layer)
++        S = kr.size(2); kpos = se['kpos'][:, -S:]
++        if S <= se['thr']:
++            q = apply_rope(qr, pos, inv).transpose(1, 2).to(dt)
++            k = apply_rope(kr.transpose(1, 2), kpos, inv).transpose(1, 2).to(dt)
++            G = c.n_head // c.n_kv
++            if GQA_FOLD and G > 1:
++                qf = q.reshape(B, c.n_kv, G * T, c.head_dim)
++                mf = mask.repeat(1, 1, G, 1) if mask is not None and mask.size(-2) == T else mask
++                with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]):
++                    y = F.scaled_dot_product_attention(qf, k, v, attn_mask=mf).reshape(B, c.n_head, T, c.head_dim)
++            else:
++                with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]):
++                    y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, enable_gqa=True)
++            y = y.transpose(1, 2)
++        else:
++            y = se_attention(qr, kr, v, pos, kpos, inv, mask, se['W'], se['G'], dt, se['chunk'])
++        y = y.reshape(B, T, -1) * torch.sigmoid(g)
+         return lin(y, s.wo.weight).float(), v1
+ 
+     def _forward_fused(s, x, pos, inv, mask, v1, cache):
+@@ -1068,16 +1173,72 @@
+ 
+     def forward(s, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None, use_cache=None,
+                 labels=None, cache_position=None, logits_to_keep=0, **kw):
++        """SE wrapper: decides whether this call needs self-extend; if not, the original forward (_forward_orig) runs."""
+         c = s.config
++        se = se_settings(c)
++        if not se['on']:
++            return s._forward_orig(input_ids, attention_mask, position_ids, past_key_values, use_cache, labels, cache_position, logits_to_keep, **kw)
+         B, T = input_ids.shape
+         if use_cache and past_key_values is None:
+             past_key_values = DynamicCache()
+         past = past_key_values.get_seq_length() if past_key_values is not None else 0
++        S = past + T
++        cache = past_key_values if use_cache else None
++        raw = cache is not None and getattr(cache, '_epode_se_raw', False)
++        if cache is not None and past == 0 and (S > se['thr'] or getattr(s, '_se_expect_len', 0) > se['thr']):
++            cache._epode_se_raw = raw = True                       # this cache keeps pre-RoPE fp32 keys in the global layers
++        if not raw and S <= se['thr']:                             # short: exactly the original forward
++            return s._forward_orig(input_ids, attention_mask, position_ids, past_key_values, use_cache, labels, cache_position, logits_to_keep, **kw)
++        if cache is not None and not raw and past > 0:
++            s._se_unrotate(cache, attention_mask, past)              # a cache filled in the normal mode: convert once
++            raw = True
+         if position_ids is None:
+             if attention_mask is not None:
+                 position_ids = (attention_mask.long().cumsum(-1) - 1).clamp(min=0)[:, past:past + T]
+             else:
+                 position_ids = torch.arange(past, past + T, device=input_ids.device)[None].expand(B, T)
++        kp = getattr(cache, '_epode_kpos', None) if cache is not None and past > 0 else None
++        kpos = position_ids if kp is None else torch.cat([kp, position_ids], 1)
++        if cache is not None:
++            cache._epode_kpos = kpos
++        ctx = dict(kpos=kpos, thr=se['thr'], W=se['W'], G=se_group(S, se['W'], se['L']) if S > se['thr'] else 1, chunk=se['chunk'])
++        g = globals(); saved = (g['FUSED_PREFILL'], g.get('FUSED_ATTN'))
++        g['FUSED_PREFILL'] = False                                 # SE calls run the torch paths (all layers)
++        for b in s.blocks:
++            b.attn._se = ctx if b.is_global else None
++        try:
++            return s._forward_orig(input_ids, attention_mask, position_ids, past_key_values, use_cache, labels, cache_position, logits_to_keep, **kw)
++        finally:
++            g['FUSED_PREFILL'] = saved[0]
++            for b in s.blocks:
++                b.attn._se = None
++
++    def _se_unrotate(s, cache, attention_mask, past):
++        """SE: turn the global layers' cached keys (RoPE applied, weight dtype) back into pre-RoPE fp32 keys. Used only when
++        a cache filled in the normal mode grows past the threshold (generate() avoids it by announcing the length)."""
++        c = s.config
++        B = cache_keys(cache, 0).size(0); dev = cache_keys(cache, 0).device
++        kpos = ((attention_mask.long().cumsum(-1) - 1).clamp(min=0)[:, :past] if attention_mask is not None
++                else torch.arange(past, device=dev)[None].expand(B, past))
++        inv_g = _rope(c, c.rope_theta_global or c.rope_theta, dev)
++        for b in s.blocks:
++            if b.is_global:
++                k = cache_keys(cache, b.attn.layer).float().transpose(1, 2)            # (B, S, HK, D)
++                set_cache_keys(cache, b.attn.layer, apply_rope(k, -kpos, inv_g).transpose(1, 2).contiguous())
++        cache._epode_kpos = kpos; cache._epode_se_raw = True
++
++    def _forward_orig(s, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None, use_cache=None,
++                      labels=None, cache_position=None, logits_to_keep=0, **kw):
++        c = s.config
++        B, T = input_ids.shape
++        if use_cache and past_key_values is None:
++            past_key_values = DynamicCache()
++        past = past_key_values.get_seq_length() if past_key_values is not None else 0
++        if position_ids is None:
++            if attention_mask is not None:
++                position_ids = (attention_mask.long().cumsum(-1) - 1).clamp(min=0)[:, past:past + T]
++            else:
++                position_ids = torch.arange(past, past + T, device=input_ids.device)[None].expand(B, T)
+         if FUSED_PREFILL and FUSED_ATTN and input_ids.is_cuda:              # band-limited flash attention, no dense masks
+             mg = ml = _FlashMask(attention_mask, past + T)
+         else:
+@@ -1254,6 +1415,17 @@
+     def generate(s, input_ids=None, attention_mask=None, max_length=None, max_new_tokens=None, stopping_criteria=None,
+                  do_sample=False, **kw):
+         B = input_ids.size(0) if input_ids is not None else 0
++        se = se_settings(s.config)                                   # SE: a call that may grow past the threshold runs
++        if se['on'] and input_ids is not None:                       # transformers' loop on the torch paths, raw-key cache
++            T0_ = input_ids.size(1)
++            total = T0_ + (max_new_tokens if max_new_tokens is not None else ((max_length - T0_) if max_length else 20))
++            if total > se['thr']:
++                s._se_expect_len = total
++                try:
++                    return super().generate(input_ids=input_ids, attention_mask=attention_mask, max_length=max_length,
++                                            max_new_tokens=max_new_tokens, stopping_criteria=stopping_criteria, do_sample=do_sample, **kw)
++                finally:
++                    s._se_expect_len = 0
+         am = attention_mask if attention_mask is not None else (torch.ones_like(input_ids) if input_ids is not None else None)
+         left = am is not None and bool((am.cummax(1).values == am).all())           # zeros only before the first one
+         fused = FUSED_STEP and B <= FUSED_MAX_B
