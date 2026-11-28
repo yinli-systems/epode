@@ -1,0 +1,9 @@
+{
+ "tokenizer_class": "PreTrainedTokenizerFast",
+ "bos_token": "<|eot|>",
+ "eos_token": "<|eot|>",
+ "pad_token": "<|eot|>",
+ "model_max_length": 16384,
+ "clean_up_tokenization_spaces": false,
+ "chat_template": "{{ bos_token }}{% for m in messages %}{{ '<|' + m['role'] + '|>\n' + (m['content'] | trim) + '<|reserved_0|>\n' }}{% endfor %}{% if add_generation_prompt %}{{ '<|assistant|>\n' }}{% endif %}"
+}

@@ -1,0 +1,6 @@
+# CPU-only checks; tested 2026-11-28 with Python 3.9 on macOS
+numpy==2.0.2
+tokenizers==0.22.2
+jinja2
+pyarrow==21.0.0        # only for code/build_reels_next.py (parquet inputs) in the self-test
+transformers==4.46.3   # optional: check_tokenizer_hf.py loads the HF dir exactly as users do

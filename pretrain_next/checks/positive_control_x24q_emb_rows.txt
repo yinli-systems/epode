@@ -1,0 +1,4 @@
+# check_emb_rows.py on /opt/saga_import/x24q/x24q.f16.pt (Epode pod CPU, script via stdin, read-only), 2026-11-28
+{"ckpt": "/opt/saga_import/x24q/x24q.f16.pt", "key": "emb.base.weight", "reserved_median_norm": 2.6103, "eot": {"id": 0, "norm": 5.2003, "norm_over_reserved": 1.992, "cos_with_eot": 1.0}, "id": 4, "norm": 3.3758, "norm_over_reserved": 1.293, "cos_with_eot": -0.2306}, "assistant": {"id": 5, "norm": 3.5051, "norm_over_reserved": 1.343, "cos_with_eot": -0.2116}, "system": {"id": 6, "norm": 4.3097, "norm_over_reserved": 1.651, "cos_with_eot": -0.0383}, "end": {"id": 9, "norm": 2.6217, "norm_over_reserved": 1.004, "cos_with_eot": -0.359}, "cos_user_assistant": 0.7853}
+PROBLEM end (id 9) norm 2.622 ~ reserved init norm 2.610: never trained
+CHECK_EMB_ROWS FAIL 1

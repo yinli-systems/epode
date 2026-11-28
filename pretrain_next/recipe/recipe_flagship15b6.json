@@ -1,0 +1,353 @@
+{
+ "model": "flagship15b6",
+ "tokenizer": "tok17/bpe65536_r1.json",
+ "chat_kind": "flagship15b6",
+ "note": "Shares are fractions of the phase tokens. Groups follow mid41 (runs17/mid41/mix_mid41.py) with the changes listed in README_zh.md section 3. Domains marked new_domains must be built first (code/build_chat_reel.py, synth_ifcons.py, long_docs_reel.py). tokens_b are defaults to be decided by the user.",
+ "bans": {
+  "source_substrings": [
+   "kodcode",
+   "kod_",
+   "code_kod",
+   "n1code",
+   "v7_n1code_pass",
+   "v5_distill_code_kod",
+   "math_worked",
+   "n1_math",
+   "n4_math"
+  ],
+  "reason": "KodCode chat-style explained code cut Saga HumanEval ~36->28; long-LaTeX maths distills cut chat GSM8K 3-5 points"
+ },
+ "chat_reply_caps_chars": {
+  "note": 700,
+  "verse": 1200,
+  "canto": 1600,
+  "saga7b": 2000,
+  "flagship15b6": 2400
+ },
+ "new_domains": {
+  "chat_tulu_flagship": "tulu_sft_v7 source re-rendered with the chat template (was plain text) - build_chat_reel.py",
+  "chat_gen_flagship": "single-turn general chat, concise verified teacher replies (Qwen3.8-Flash-Next), shortest valid candidate kept",
+  "chat_mt_flagship": "multi-turn (3-8 turns) incl. follow-ups / corrections, no verbatim copying of earlier turns",
+  "chat_zh_flagship": "Chinese instructions: COIG-CQIA (sft_source/coig_cqia), zh teacher replies; >= 30% of the chat slice is Chinese",
+  "chat_math_concise_flagship": "N5 style: one calculation per line, no LaTeX, \"The answer is \\boxed{N}\", answer-verified",
+  "kqa_chat_flagship": "knowledge QA (wiki_rcqa / synth_qa / MMLU-auxiliary-train style) asked and answered in chat format: knowledge reaches the chat format before SFT",
+  "ifsyn_flagship": "synth_ifcons.py: case conversion, word/letter/sentence counting, paragraph / bullet counts, no-comma, end phrase, JSON, repeat-request (EN+ZH), verified by code",
+  "long8k_flagship": "long_docs_reel.py --min-tokens 4096 over pg19_28, pes2o16_v7, sci_pdf_v7, wiki13_v7, code repos, zh books",
+  "long16k_flagship": "long_docs_reel.py --min-tokens 8192 over the same sources"
+ },
+ "phases": {
+  "s1_stable": {
+   "cfg": "configs/cfg_flagship15b6_s1_stable_4k.json",
+   "seq": 4096,
+   "tokens_b": 400,
+   "lr_phase": "warmup + stable",
+   "mix": "v12 stable mix (runs17/stable3/mix7b65_v12.env) on reels rebuilt with build_reels_next.py (EOT-closed parts, control strings stripped, repetition filter, MinHash near-dup); tulu_sft_v7 replaced by chat_tulu_flagship at the same weight, so chat ids train from step 0",
+   "replace": {
+    "tulu_sft_v7": "chat_tulu_flagship"
+   }
+  },
+  "s2_mid": {
+   "cfg": "configs/cfg_flagship15b6_s2_mid_8k.json",
+   "seq": 8192,
+   "tokens_b": 40,
+   "cap": 4.0,
+   "lr_phase": "stable LR, then the WSD decay starts",
+   "groups": {
+    "web_hq": [
+     0.31,
+     {
+      "dclm16f_v7": 4,
+      "dclm13_v7": 3,
+      "nemohq40": 3,
+      "cc_top_v7": 0.5,
+      "life29": 0.4,
+      "cs15_howto": 0.3
+     }
+    ],
+    "edu": [
+     0.12,
+     {
+      "fwedu4_27": 1,
+      "fwedu4b_28": 1,
+      "fwedu13_v7": 1
+     }
+    ],
+    "ref": [
+     0.09,
+     {
+      "wiki13_v7": 4,
+      "pes2o16_v7": 2.5,
+      "sci_pdf_v7": 1.5,
+      "se16_v8": 1,
+      "pg19_28": 0.5,
+      "wikilead19": 0.5
+     }
+    ],
+    "book": [
+     0.04,
+     {
+      "cosmo41": 3.5,
+      "textbook19": 0.3,
+      "medtext19": 0.2
+     }
+    ],
+    "math": [
+     0.16,
+     {
+      "tgsm41": 3.5,
+      "tulum41": 1,
+      "metam41": 0.3,
+      "gsmmeta19": 0.6,
+      "omr_m39j": 0.1,
+      "omr_m39j2": 0.1,
+      "mc2m41": 2.5,
+      "finemath13_v8": 2,
+      "crane_math_v7": 2,
+      "swallow_math_qa_v8": 1.5,
+      "msol16_r1_v8": 1,
+      "infimath13_v7": 0.8,
+      "math_m39c": 0.1,
+      "gsm8k_m39": 0.1,
+      "mathshort19_plain": 0.3
+     }
+    ],
+    "code": [
+     0.09,
+     {
+      "crane_code": 3,
+      "swallow_code_v8": 2,
+      "stack_edu_top_v8": 2,
+      "code_v7": 1.5,
+      "code_he": 0.6,
+      "swe16_traj": 0.1
+     }
+    ],
+    "qa": [
+     0.05,
+     {
+      "flan_v7": 1,
+      "wiki_rcqa_v7": 1.5,
+      "rc_orca27": 0.3,
+      "synth_qa_v7": 1,
+      "b17_race_p1_v8": 0.1,
+      "b17_race_p2_v8": 0.1
+     }
+    ],
+    "fmt": [
+     0.035,
+     {
+      "dqa_nvagr_m39": 3,
+      "mcq_en_m39": 1,
+      "mcq_pro_m39": 1,
+      "tpl_hellaswag_m39": 1,
+      "tpl_piqa_m39": 1,
+      "tpl_winogrande_m39": 1,
+      "tpl_arc_challenge_m39": 1,
+      "tpl_arc_easy_m39": 1,
+      "tpl_boolq_m39": 1,
+      "tpl_openbookqa_m39": 1,
+      "tpl_sciq_m39": 1,
+      "tpl_commonsense_qa_m39b": 1,
+      "tpl_social_iqa_m39": 1,
+      "race_m39b": 1,
+      "squad_m39b": 1,
+      "drop_m39c": 1,
+      "cbqa_m39": 1,
+      "boolq_m39b": 1,
+      "law29_f36": 1,
+      "rev30_f36": 1,
+      "spec_unconditionalalgorithmic_m39c": 1,
+      "fc_mmlu_bal": 1,
+      "sci_mmlu_bal": 1,
+      "mmlux23_v8": 1
+     }
+    ],
+    "zh": [
+     0.05,
+     {
+      "zh_edu": 2,
+      "edu_zh": 1,
+      "zhwiki20": 0.5,
+      "zhexam20": 0.2,
+      "zhclue20": 0.2
+     }
+    ],
+    "chat": [
+     0.03,
+     {
+      "chat_gen_flagship": 3,
+      "chat_mt_flagship": 2,
+      "chat_zh_flagship": 4.5,
+      "chat_math_concise_flagship": 1.5,
+      "kqa_chat_flagship": 1.5,
+      "ifsyn_flagship": 1.5
+     }
+    ],
+    "long": [
+     0.025,
+     {
+      "long8k_flagship": 1
+     }
+    ]
+   }
+  },
+  "s3_anneal": {
+   "cfg": "configs/cfg_flagship15b6_s3_anneal_16k.json",
+   "seq": 16384,
+   "tokens_b": 10,
+   "cap": 4.0,
+   "lr_phase": "WSD decay to the end",
+   "groups": {
+    "web_hq": [
+     0.2,
+     {
+      "dclm16f_v7": 4,
+      "dclm13_v7": 3,
+      "nemohq40": 3,
+      "cc_top_v7": 0.5,
+      "life29": 0.4,
+      "cs15_howto": 0.3
+     }
+    ],
+    "edu": [
+     0.1,
+     {
+      "fwedu4_27": 1,
+      "fwedu4b_28": 1,
+      "fwedu13_v7": 1
+     }
+    ],
+    "ref": [
+     0.08,
+     {
+      "wiki13_v7": 4,
+      "pes2o16_v7": 2.5,
+      "sci_pdf_v7": 1.5,
+      "se16_v8": 1,
+      "pg19_28": 0.5,
+      "wikilead19": 0.5
+     }
+    ],
+    "book": [
+     0.04,
+     {
+      "cosmo41": 3.5,
+      "textbook19": 0.3,
+      "medtext19": 0.2
+     }
+    ],
+    "math": [
+     0.16,
+     {
+      "tgsm41": 3.5,
+      "tulum41": 1,
+      "metam41": 0.3,
+      "gsmmeta19": 0.6,
+      "omr_m39j": 0.1,
+      "omr_m39j2": 0.1,
+      "mc2m41": 2.5,
+      "finemath13_v8": 2,
+      "crane_math_v7": 2,
+      "swallow_math_qa_v8": 1.5,
+      "msol16_r1_v8": 1,
+      "infimath13_v7": 0.8,
+      "math_m39c": 0.1,
+      "gsm8k_m39": 0.1,
+      "mathshort19_plain": 0.3
+     }
+    ],
+    "code": [
+     0.1,
+     {
+      "crane_code": 3,
+      "swallow_code_v8": 2,
+      "stack_edu_top_v8": 2,
+      "code_v7": 1.5,
+      "code_he": 0.6,
+      "swe16_traj": 0.1
+     }
+    ],
+    "qa": [
+     0.06,
+     {
+      "flan_v7": 1,
+      "wiki_rcqa_v7": 1.5,
+      "rc_orca27": 0.3,
+      "synth_qa_v7": 1,
+      "b17_race_p1_v8": 0.1,
+      "b17_race_p2_v8": 0.1
+     }
+    ],
+    "fmt": [
+     0.03,
+     {
+      "dqa_nvagr_m39": 3,
+      "mcq_en_m39": 1,
+      "mcq_pro_m39": 1,
+      "tpl_hellaswag_m39": 1,
+      "tpl_piqa_m39": 1,
+      "tpl_winogrande_m39": 1,
+      "tpl_arc_challenge_m39": 1,
+      "tpl_arc_easy_m39": 1,
+      "tpl_boolq_m39": 1,
+      "tpl_openbookqa_m39": 1,
+      "tpl_sciq_m39": 1,
+      "tpl_commonsense_qa_m39b": 1,
+      "tpl_social_iqa_m39": 1,
+      "race_m39b": 1,
+      "squad_m39b": 1,
+      "drop_m39c": 1,
+      "cbqa_m39": 1,
+      "boolq_m39b": 1,
+      "law29_f36": 1,
+      "rev30_f36": 1,
+      "spec_unconditionalalgorithmic_m39c": 1,
+      "fc_mmlu_bal": 1,
+      "sci_mmlu_bal": 1,
+      "mmlux23_v8": 1
+     }
+    ],
+    "zh": [
+     0.05,
+     {
+      "zh_edu": 2,
+      "edu_zh": 1,
+      "zhwiki20": 0.5,
+      "zhexam20": 0.2,
+      "zhclue20": 0.2
+     }
+    ],
+    "chat": [
+     0.05,
+     {
+      "chat_gen_flagship": 3,
+      "chat_mt_flagship": 2,
+      "chat_zh_flagship": 4.5,
+      "chat_math_concise_flagship": 1.5,
+      "kqa_chat_flagship": 1.5,
+      "ifsyn_flagship": 1.5
+     }
+    ],
+    "long": [
+     0.13,
+     {
+      "long16k_flagship": 2,
+      "long8k_flagship": 1
+     }
+    ]
+   }
+  }
+ },
+ "targets": {
+  "chat_share": [
+   0.01,
+   0.05
+  ],
+  "zh_share_min": 0.05,
+  "long_share_anneal_min": 0.1,
+  "math_share_min": 0.15,
+  "code_share_min": 0.09,
+  "chat_zh_share_min": 0.3,
+  "end_occurrences_min": 1000000
+ }
+}

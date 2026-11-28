@@ -1,0 +1,272 @@
+[
+ {
+  "check": "quality_next selftest",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "quality_next selftest OK: top_2gram dup_line_frac cjk_dup_10gram"
+ },
+ {
+  "check": "neardup selftest",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "neardup selftest OK: dropped [2, 3]"
+ },
+ {
+  "check": "synth_ifcons selftest",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "synth_ifcons selftest OK: 17 task types produced and verified"
+ },
+ {
+  "check": "neardup on plain text",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "{\"docs\": 902, \"near_duplicates\": 0, \"share\": 0.0, \"out\": \"<TMP>"
+ },
+ {
+  "check": "build_reels_next (real builder)",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "COMPLETE 1 new 0 skipped {\"wiki13_v7\": {\"tokens\": 645514, \"bytes\": 2789698, \"docs\": 800, \"empty\": 0, \"review_flag\": 0, \"eval_13gram\": 0, \"duplicate_lo"
+ },
+ {
+  "check": "builder stripped control strings / dropped repetitive doc",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "{\"docs\": 800, \"tokens\": 645514, \"control_strings\": 6, \"repetition\": 102, \"near_duplicate\": 0}"
+ },
+ {
+  "check": "build_chat_reel",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHAT_REEL {\"domain\": \"chat_gen_flagship\", \"kind\": \"flagship15b6\", \"conversations\": 296, \"tokens\": 95101, \"parts\": 1, \"multi_turn_share\": 0.5034, \"repl"
+ },
+ {
+  "check": "chat builder filtered banned/long/repetitive",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "{\"rows\": 303, \"repetitive\": 5, \"banned_source\": 1, \"too_long\": 1}"
+ },
+ {
+  "check": "synth_ifcons on real text",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "IFSYN 401"
+ },
+ {
+  "check": "build_chat_reel ifsyn",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHAT_REEL {\"domain\": \"ifsyn_flagship\", \"kind\": \"flagship15b6\", \"conversations\": 380, \"tokens\": 63206, \"parts\": 1, \"multi_turn_share\": 0.0, \"reply_char"
+ },
+ {
+  "check": "long_docs_reel",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "LONG long8k_flagship {\"sources\": {\"wiki13_v7\": {\"docs\": 93, \"tokens\": 273053}}, \"docs\": 93, \"tokens\": 273053}"
+ },
+ {
+  "check": "check_reels_eot good",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHECK_REELS_EOT OK 4"
+ },
+ {
+  "check": "check_reels_eot v12-style (no closing EOT) -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_REELS_EOT FAIL 1"
+ },
+ {
+  "check": "check_chat_tokens good",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHECK_CHAT_TOKENS OK 0"
+ },
+ {
+  "check": "check_chat_tokens no chat domain -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_CHAT_TOKENS FAIL 5"
+ },
+ {
+  "check": "check_chat_tokens control ids in plain text -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_CHAT_TOKENS FAIL 1"
+ },
+ {
+  "check": "check_chat_tokens broken grammar -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_CHAT_TOKENS FAIL 1"
+ },
+ {
+  "check": "check_chat_tokens too few END in phase -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_CHAT_TOKENS FAIL 4"
+ },
+ {
+  "check": "audit_domain_quality good",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "chat_gen_flagship                PASS"
+ },
+ {
+  "check": "audit_domain_quality v12-style -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "legacy_v12                       FAIL: near_dup, parts_not_closed_by_eot (rebuild with build_reels_next.py)"
+ },
+ {
+  "check": "check_tokenizer_hf flagship template",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHECK_TOKENIZER_HF OK 0"
+ },
+ {
+  "check": "check_tokenizer_hf released Saga dir (finding) -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_TOKENIZER_HF FAIL 1"
+ },
+ {
+  "check": "check_tokenizer_hf drifted pre-tokenizer regex -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_TOKENIZER_HF FAIL 2"
+ },
+ {
+  "check": "check_hf_export flagship template",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHECK_HF_EXPORT OK 0 warnings 0"
+ },
+ {
+  "check": "check_hf_export Saga release vs its own cfg",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHECK_HF_EXPORT OK 0 warnings 1"
+ },
+ {
+  "check": "check_hf_export Saga dir vs flagship cfg -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_HF_EXPORT FAIL 8 warnings 3"
+ },
+ {
+  "check": "check_hf_export generation_config without END -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_HF_EXPORT FAIL 1 warnings 0"
+ },
+ {
+  "check": "check_emb_rows trained",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHECK_EMB_ROWS OK 0"
+ },
+ {
+  "check": "check_emb_rows END at init norm (x24q fault) -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_EMB_ROWS FAIL 1"
+ },
+ {
+  "check": "check_emb_rows END copied from EOT -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_EMB_ROWS FAIL 1"
+ },
+ {
+  "check": "check_recipe flagship",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHECK_RECIPE OK 0"
+ },
+ {
+  "check": "check_recipe KodCode + chat 8% + RoPE change -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_RECIPE FAIL 4"
+ },
+ {
+  "check": "  (same run also flags chat share and RoPE change)",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": ""
+ },
+ {
+  "check": "check_he_bare_pass good",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "CHECK_HE_BARE_PASS OK"
+ },
+ {
+  "check": "check_he_bare_pass K1-style bare pass -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "CHECK_HE_BARE_PASS FAIL"
+ },
+ {
+  "check": "ckpt_registry add",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "REGISTRY OK added flagship15b6_s3_anneal_final 1eddf5c8ded6c091"
+ },
+ {
+  "check": "ckpt_registry verify",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "REGISTRY OK flagship15b6_s3_anneal_final 1eddf5c8ded6c091 registered 1eddf5c8ded6c091"
+ },
+ {
+  "check": "ckpt_registry mislabel (anneal state named as SFT) -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "REGISTRY FAIL trainer recorded stage 'flagship15b6_s3_anneal' for <TMP>"
+ },
+ {
+  "check": "ckpt_registry reuse name for other bytes -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "REGISTRY FAIL flagship15b6_s3_anneal_final already registered with another sha256 - choose a new name"
+ },
+ {
+  "check": "nonreg_next good vs ref",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "NONREG OK 7"
+ },
+ {
+  "check": "nonreg_next MMLU -0.6 / bare pass / NIAH -> FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "NONREG REGRESS 3: mmlu(54.80 vs 55.40) he_bare_pass(3.00 vs 0.00) niah_16k(80.00 vs 100.00)"
+ },
+ {
+  "check": "mix_next s3_anneal (recipe -> env)",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "  long    0.1300"
+ },
+ {
+  "check": "run_preflight.sh s3_anneal on built mix",
+  "expected": "PASS",
+  "as_expected": "yes",
+  "detail": "== preflight s3_anneal OK"
+ },
+ {
+  "check": "mix_next missing domain -> MIX_FAIL",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "MIX_FAIL"
+ },
+ {
+  "check": "mix13_next strict: missing domain -> exit 3",
+  "expected": "FAIL",
+  "as_expected": "yes",
+  "detail": "dropped ['long16k_flagship=0.086667', 'not_there=0.1']"
+ }
+]

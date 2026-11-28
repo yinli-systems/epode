@@ -1,0 +1,2 @@
+A_next_m8_ck6 next /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 real 20 KF_CKPT_LAYERS=6
+A_next_m8_ck13 next /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 real 20 KF_CKPT_LAYERS=13

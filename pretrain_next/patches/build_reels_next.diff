@@ -1,0 +1,120 @@
+--- ../orig/build_reels_v12.py	2026-11-28 21:04:09
++++ build_reels_next.py	2026-11-28 21:21:54
+@@ -8,6 +8,14 @@
+ Per document: drop upstream review flags, drop any 13-gram hit against the evaluation sets, drop exact duplicates
+ (the kf1b_mix_v4 pass checks against the hashes of the candidate pass), tokenize, append.
+ Not done here: semantic checks and near-duplicate removal.
++
++pretrain_next changes (see ../patches/build_reels_next.diff):
++  * control strings: a literal "<|eot|>", "<|user|>", "<|reserved_0|>" ... inside web/code text is matched by the
++    tokenizer as the special token even with add_special_tokens=False (checked: "<|eot|>" -> id 0, which also cuts the
++    document in the attention mask). They are removed before encoding (stats 'control_strings').
++  * every part file now ENDS with EOT as well, so the last document of each part is closed (was: led by EOT only).
++  * repetition filter (quality_next.repetition_reject, Gopher rules + a Chinese 10-char rule) on non-code domains.
++  * --drop-hashes: sorted uint64 .npy of doc_hash values to drop (near-duplicates from neardup_minhash.py).
+ """
+ import argparse
+ import fnmatch
+@@ -95,15 +103,31 @@
+ 
+ 
+ class Job:
+-    table = tok = seen = spool = None
++    table = tok = seen = spool = drop = None
++    controls = ()
+ 
+ 
+-def setup(tokenizer, table, seen, spool):
++NO_REPETITION_FILTER = ('code', 'swe', 'stack', 'crane_code', 'opc')   # duplicated lines are normal in source code
++
++
++def setup(tokenizer, table, seen, spool, drop=''):
+     Job.spool = spool
+     from tokenizers import Tokenizer
+     Job.tok = Tokenizer.from_file(tokenizer)
++    Job.controls = tuple(sorted((t.content for t in Job.tok.get_added_tokens_decoder().values()), key=len, reverse=True))
+     Job.table = np.load(table, mmap_mode='r')
+     Job.seen = np.load(seen, mmap_mode='r') if seen else None
++    Job.drop = np.load(drop, mmap_mode='r') if drop else None
++
++
++def strip_controls(text, stats):
++    if '<|' not in text:
++        return text
++    for c in Job.controls:
++        if c in text:
++            stats['control_strings'] = stats.get('control_strings', 0) + text.count(c)
++            text = text.replace(c, '')
++    return text
+ 
+ 
+ def contaminated(text):
+@@ -134,10 +158,21 @@
+     texts.clear()
+ 
+ 
+-def accept(text, stats, seen_local):
++def in_sorted(table, h):
++    at = int(np.searchsorted(table, np.uint64(h)))
++    return at < len(table) and int(table[at]) == h
++
++
++def accept(text, stats, seen_local, domain=''):
+     if not text or not text.strip():
+         stats['empty'] += 1
+         return False
++    if not domain.startswith(NO_REPETITION_FILTER) and 'code' not in domain:
++        import quality_next
++        why = quality_next.repetition_reject(text, 'math' if 'math' in domain else 'prose')
++        if why:
++            stats['repetition'] = stats.get('repetition', 0) + 1
++            return False
+     if contaminated(text):
+         stats['eval_13gram'] += 1
+         return False
+@@ -150,6 +185,9 @@
+         if at < len(Job.seen) and int(Job.seen[at]) == h:
+             stats['duplicate_global'] += 1
+             return False
++    if Job.drop is not None and in_sorted(Job.drop, h):
++        stats['near_duplicate'] = stats.get('near_duplicate', 0) + 1
++        return False
+     seen_local.add(h)
+     return True
+ 
+@@ -244,7 +282,8 @@
+     if domain in GATE_DOMAIN:
+         rows = gated(rows, domain, stats)
+     for text in rows:
+-        if not accept(text, stats, seen_local):
++        text = strip_controls(text, stats) if text else text
++        if not accept(text, stats, seen_local, domain):
+             continue
+         name = domain if kind != 'legacy' else (domain + ('_zh' if is_chinese(text) else '_en'))
+         pending[name].append(text)
+@@ -252,6 +291,8 @@
+             flush(pending[name], names[name], hashes, stats)
+     for name, stream in names.items():
+         flush(pending[name], stream, hashes, stats)
++        np.asarray([EOT], dtype=np.uint16).tofile(stream)      # close the last document of the part
++        stats['tokens'] += 1
+         stream.close()
+         os.replace(temporary[name], f'{out_root}/{name}/{stem}.u16')
+     np.save(f'{out_root}/_hashes/{domain}-{stem}.npy', np.asarray(hashes, dtype=np.uint64))
+@@ -281,6 +322,7 @@
+     ap.add_argument('--limit', default='', help='domain=N caps candidate files per domain, counting those already done')
+     ap.add_argument('--legacy-name', default='legacy')
+     ap.add_argument('--legacy', default='', help='glob of kf1b_mix_v4 reels; requires a completed candidate pass')
++    ap.add_argument('--drop-hashes', default='', help='sorted uint64 .npy of doc hashes to drop (neardup_minhash.py output)')
+     a = ap.parse_args()
+     if a.out.startswith('/workspace'):
+         raise SystemExit('Build on local disk; /workspace is object storage. Copy the finished reels afterwards.')
+@@ -318,7 +360,7 @@
+         kept.append(job)
+     jobs = kept
+     print('JOBS', len(jobs), flush=True)
+-    with mp.Pool(a.workers, initializer=setup, initargs=(a.tokenizer, table, seen, f'{a.out}/_spool')) as pool:
++    with mp.Pool(a.workers, initializer=setup, initargs=(a.tokenizer, table, seen, f'{a.out}/_spool', a.drop_hashes)) as pool:
+         done = list(pool.imap_unordered(process, jobs))
+     totals = {}
+     for f in glob.glob(f'{a.out}/_reports/*.json'):

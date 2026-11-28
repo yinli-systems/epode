@@ -1,0 +1,148 @@
+--- orig/train_text13.py	2026-11-28 21:04:09
++++ code/train_text13_next.py	2026-11-28 21:24:06
+@@ -4,12 +4,50 @@
+ Uses the proven pieces: FA4 attention, fused CE, Muon on trunk matrices, bf16 shadow weights, router-bias balancing.
+ Stages: run `--stop-step` for the stable phase, then `--resume` with a higher-quality --mix for the decay phase.
+ Refuses to start beside another CUDA client unless --share-gpu is given; never overwrites a run without --resume.
++
++pretrain_next changes (everything else is train_text13.py unchanged; see ../patches/train_text13_next.diff):
++  1. cfg key `rope_theta_global`: RoPE base of the global layers, fixed from step 0 (K.ROPE), so long context needs no
++     RoPE change after pretraining (the x24q ABF/YaRN tests cost MMLU ~3 / GSM8K ~9). Local layers keep `rope_theta`.
++  2. log `special_norm`: L2 norm of the chat rows (EOT 0, user 4, assistant 5, system 6, END 9) next to the median of
++     never-used reserved rows, so an untrained END row (the x24q fault: END norm 2.62 = reserved norm) is visible in the log.
++  3. held-out BPB runs at the training sequence length instead of switching itself off when seq != 4096.
++  4. every checkpoint gets a `.meta.json` sidecar (stage, step, cfg, mix, code md5) and a line in <out>/ckpt_index.jsonl;
++     checks/ckpt_registry.py adds the sha256 and the registry entry.
++  6. KF_CKPT_LAYERS=N: activation recompute of the first N blocks (already in K.Model.forward, unused by train_text13);
++     the 23B study (reports/moe23b) found full-depth 14B+ does not fit at micro 16 without selective recompute.
++  5. preflight (KF_REQUIRE_CHAT, default on when the mix has a chat domain): the chat domains must contain the role and
++     END ids, plain-text domains must not (a literal "<|eot|>" in web text encodes to id 0 and cuts the document).
+ """
+-import argparse, math, glob, json, os, subprocess, sys, time
++import argparse, math, glob, hashlib, json, os, subprocess, sys, time
+ import numpy as np, torch
+ import keyframe_train_take5_v4 as K
+ import kf12_model as KF
+-from kf12_reels import MixedReels
++from kf12_reels_next import MixedReels
++
++CHAT_IDS = (0, 4, 5, 6, 9)                     # eot, user, assistant, system, end (chat_format.py, kind saga7b)
++CHAT_PREFIXES = ('chat', 'ifsyn', 'kqa_chat')  # domains rendered with the chat template (recipe/recipe_next.json)
++
++
++def preflight_chat(reels, mix, emit, sample_bytes=64 << 20):
++    """Chat domains must carry 4/5/6/9; plain-text domains must not carry 4/5/6/9 at all (they never should)."""
++    names = [x.split('=')[0] for x in mix.split(',') if x]
++    chat = [n for n in names if n.startswith(CHAT_PREFIXES)]
++    if not chat:
++        return
++    bad = []
++    for n in names:
++        files = sorted(glob.glob(f'{reels}/{n}/*.u16'))[:4]
++        cnt = np.zeros(16, dtype=np.int64)
++        for f in files:
++            a = np.memmap(f, dtype=np.uint16, mode='r')[: sample_bytes // 2]
++            cnt += np.bincount(a[a < 16], minlength=16)[:16]
++        if n in chat and min(cnt[4], cnt[5], cnt[9]) == 0:
++            bad.append(f'{n}: chat domain without user/assistant/END ids {cnt[[4, 5, 6, 9]].tolist()}')
++        if n not in chat and cnt[[4, 5, 6, 9]].sum() > 0:
++            bad.append(f'{n}: plain-text domain contains chat control ids {cnt[[4, 5, 6, 9]].tolist()}')
++    emit(dict(event='preflight_chat', chat_domains=chat, problems=bad))
++    if bad:
++        raise SystemExit('preflight_chat failed: ' + '; '.join(bad[:6]))
+ from kf13_opt import NorMuon
+ from outer_sync import OuterSync
+ from omni_lr_schedule import lr_factor
+@@ -62,8 +100,12 @@
+     backend.configure_performance(True); backend.enable_fa4()
+     KF.compile_muon()
+     c = K.Cfg()
+-    for k, v in json.load(open(a.cfg)).items():
+-        setattr(c, k, v)
++    cfg_raw = json.load(open(a.cfg))
++    for k, v in cfg_raw.items():
++        if k != 'rope_theta_global':
++            setattr(c, k, v)
++    # (1) global-layer RoPE base, set before the model builds its non-persistent rope buffers; local layers keep rope_theta
++    K.ROPE['theta_global'] = float(cfg_raw.get('rope_theta_global', 0) or 0)
+     if os.environ.get('KF_MTP'):                # multi-token prediction, depth 1, loss weight KF_MTP (mtp17.py)
+         from mtp17 import MTPModel
+         model = MTPModel(c, lam=float(os.environ['KF_MTP']))
+@@ -149,7 +191,20 @@
+     log = open(f'{a.out}/log.jsonl', 'a')
+     def emit(d):
+         d = dict(time=round(time.time(), 1), **d); log.write(json.dumps(d) + '\n'); log.flush(); print(json.dumps(d), flush=True)
+-    emit(dict(event='start', step=step, args=vars(a), params=sum(p.numel() for p in model.parameters()), report=KF.parameter_report(c, 0, 0), pool=reels.tokens))
++    emit(dict(event='start', step=step, args=vars(a), params=sum(p.numel() for p in model.parameters()), report=KF.parameter_report(c, 0, 0), pool=reels.tokens,
++              seq=c.seq, rope_theta=c.rope_theta, rope_theta_global=K.ROPE['theta_global'] or c.rope_theta, stage=os.environ.get('KF_STAGE', '')))
++    if os.environ.get('KF_REQUIRE_CHAT', '1') != '0':                        # (5)
++        preflight_chat(a.reels, a.mix, emit)
++    TRACK = [int(x) for x in os.environ.get('KF_TRACK_IDS', ','.join(map(str, CHAT_IDS))).split(',') if x]
++    RESERVED = torch.arange(10, 32)            # <|reserved_1..22|> (tok17): never used by any template or corpus -> init-norm reference
++    def special_norms():                       # (2)
++        with torch.no_grad():
++            w = model.emb.base.weight
++            n = w[TRACK].float().norm(dim=1).tolist(); r = w[RESERVED.to(w.device)].float().norm(dim=1).median().item()
++        return dict(zip(map(str, TRACK), [round(x, 3) for x in n]), reserved_median=round(r, 3))
++    code_md5 = {os.path.basename(f): hashlib.md5(open(f, 'rb').read()).hexdigest()
++                for f in (__file__, KF.__file__, K.__file__, sys.modules[MixedReels.__module__].__file__)}
++    mix_sha = hashlib.sha256(a.mix.encode()).hexdigest()[:16]
+     o17 = bool(a.outer_every and a.outer_overlap)
+     sync18 = o17 and bool(os.environ.get('KF_SYNC18'))        # outer_sync18: local exchange dir + relay, detach / attach without a restart
+     if sync18:
+@@ -172,6 +227,7 @@
+     P0 = int(os.environ.get('KF_PROFILE_AT', '0') or 0)          # profile steps P0..P0+3 and print the top kernels
+     TIMING = int(os.environ.get('KF_TIMING_AT', '0') or 0)       # from this step on, synchronize and log data/fwd/bwd/optimizer seconds
+     GUARD = float(os.environ.get('KF_GUARD', '0') or 0); ema_g, skipped = None, 0
++    CKL = int(os.environ.get('KF_CKPT_LAYERS', '0') or 0)       # (6) recompute the first N blocks (K.Model.forward ckpt_layers)
+     VAL = int(os.environ.get('KF_VAL_EVERY', '0') or 0)          # every VAL steps: held-out bits per byte per domain, forward only
+     if VAL:                                                       # (eval_kf12's decision metric, on this worker's live weights)
+         import eval_kf12 as E
+@@ -180,8 +236,10 @@
+             texts = [json.loads(l)[:6000] for _, l in zip(range(int(os.environ.get('KF_VAL_DOCS', '150'))), open(f))]
+             vsegs[os.path.basename(f)[:-6]] = ([(i, [K.EOT] + vtok.encode(t, add_special_tokens=False).ids[:E.SEQ - 2], 1) for i, t in enumerate(texts)],
+                                                sum(len(t.encode()) for t in texts))
+-        if not vsegs or E.SEQ != c.seq:
+-            emit(dict(event='val_off', reason='no held-out files or sequence length mismatch')); VAL = 0
++        E.SEQ = c.seq                          # (3) pack rows at the training length (was: switch val off); the segments above
++                                               # are still cut at 4094 tokens, so BPB stays comparable with the 4k runs
++        if not vsegs:
++            emit(dict(event='val_off', reason='no held-out files')); VAL = 0
+     while step < (a.stop_step or a.steps):
+         if P0 and step == P0:
+             prof = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA])
+@@ -211,7 +269,7 @@
+                 if tm:
+                     torch.cuda.synchronize(); tb = time.perf_counter(); tp['data'] += tb - ta
+                 with torch.autocast('cuda', dtype=torch.bfloat16):
+-                    loss, aux = model(x, y, mk)
++                    loss, aux = model(x, y, mk, ckpt_layers=CKL) if CKL else model(x, y, mk)   # (6)
+                 if tm:
+                     torch.cuda.synchronize(); tc = time.perf_counter(); tp['fwd'] += tc - tb
+                 (loss / a.accum + aux / a.accum).backward()
+@@ -277,7 +335,7 @@
+                 bal['mtp'] = round(model.last_mtp.item(), 4); bal['main'] = round(total.item() - model.lam * model.last_mtp.item(), 4)
+             emit(dict(step=step, loss=round(lossf, 4), gnorm=round(gnf, 3), gnorm_ema=round(ema_g or 0., 3), lr=round(groups[0]['lr'], 7), tok_s=round(seen / dt), **bal,
+                       peak_gib=round(torch.cuda.max_memory_reserved() / 2**30, 1), alloc_retries=torch.cuda.memory_stats().get('num_alloc_retries', 0),
+-                      epochs=reels.epochs()))
++                      epochs=reels.epochs(), **({'special_norm': special_norms()} if step % 100 == 0 or step == 1 else {})))
+             t0, seen = time.time(), 0
+         if VAL and step % VAL == 0:
+             try:                                                  # any failure turns the check off; it must never stop training
+@@ -290,8 +348,15 @@
+             except Exception as e:
+                 emit(dict(event='val_error', step=step, error=f'{type(e).__name__}: {e}'[:300])); VAL = 0
+         if not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps) or attach):
+-            torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None), f'{a.out}/step_{step:07d}.pt.tmp')
++            torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None,
++                            rope=dict(theta=c.rope_theta, theta_global=K.ROPE['theta_global'] or c.rope_theta)), f'{a.out}/step_{step:07d}.pt.tmp')
+             os.replace(f'{a.out}/step_{step:07d}.pt.tmp', f'{a.out}/step_{step:07d}.pt')
++            meta = dict(path=os.path.abspath(f'{a.out}/step_{step:07d}.pt'), step=step, stage=os.environ.get('KF_STAGE', ''), kind='train_state',
++                        cfg=cfg_raw, seq=c.seq, rope_theta_global=K.ROPE['theta_global'] or c.rope_theta, mix_sha=mix_sha, mix=a.mix,
++                        init=a.init, code_md5=code_md5, special_norm=special_norms(), time=round(time.time(), 1))   # (4)
++            json.dump(meta, open(f'{a.out}/step_{step:07d}.pt.meta.json', 'w'), indent=1)
++            with open(f'{a.out}/ckpt_index.jsonl', 'a') as idx:
++                idx.write(json.dumps({k: meta[k] for k in ('path', 'step', 'stage', 'seq', 'rope_theta_global', 'mix_sha', 'time')}) + '\n')
+             if attach:
+                 outer.reattach(step, attach, f'step_{step:07d}.pt')
+             if o17 and not sync18 and outer.pending is not None and outer.pending['step'] == step:

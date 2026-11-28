@@ -1,0 +1,31 @@
+--- ../orig/kf12_reels.py	2026-11-28 21:04:09
++++ kf12_reels_next.py	2026-11-28 21:04:58
+@@ -1,6 +1,9 @@
+-"""Domain-weighted uint16 token reels. Writer side lives in build_reels_v12.py; this is the trainer's reader.
++"""Domain-weighted uint16 token reels. Writer side lives in build_reels_next.py; this is the trainer's reader.
++pretrain_next copy of kf12_reels.py: the only change is that the saved state records the row length and load_state
++rescales positions when a later phase trains at another sequence length.
+ 
+-Layout: ROOT/<domain>/<part>.u16, documents each led by EOT, documents never split across parts.
++Layout: ROOT/<domain>/<part>.u16, documents each led by EOT (and, from build_reels_next, the part ends with EOT, so
++the last document of every part is closed too), documents never split across parts.
+ Rows are seq+1 contiguous tokens; the attention mask isolates documents at every EOT.
+ """
+ import glob
+@@ -81,11 +84,14 @@
+         return {d.name: round(self.position[d.name] / d.rows, 4) for d in self.domains}
+ 
+     def state(self):
+-        return dict(position=dict(self.position), rng=self.rng.bit_generator.state)
++        return dict(position=dict(self.position), rng=self.rng.bit_generator.state, row=self.row)
+ 
+     def load_state(self, state):
++        # pretrain_next: a phase may change the sequence length (8k stable/mid -> 16k anneal). Positions count rows, so
++        # rescale them by the old/new row length; otherwise a longer row re-reads (or skips) part of every domain.
++        old_row = (state or {}).get('row') or self.row
+         for name, value in (state or {}).get('position', {}).items():
+             if name in self.position:              # a later stage may add or drop domains
+-                self.position[name] = value
++                self.position[name] = int(value) * int(old_row) // self.row
+         if (state or {}).get('rng'):
+             self.rng.bit_generator.state = state['rng']
