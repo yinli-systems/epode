@@ -1,0 +1,249 @@
+--- orig/train_text13_experiment_final24_v3.py	2026-11-28 23:51:16
++++ code/train_text13_pair.py	2026-11-29 01:36:36
+@@ -4,6 +4,16 @@
+ Uses the proven pieces: FA4 attention, fused CE, Muon on trunk matrices, bf16 shadow weights, router-bias balancing.
+ Stages: run `--stop-step` for the stable phase, then `--resume` with a higher-quality --mix for the decay phase.
+ Refuses to start beside another CUDA client unless --share-gpu is given; never overwrites a run without --resume.
++
++pretrain_next/code/train_text13_pair.py = b300-deepopt release final24_v3 train_text13_experiment.py plus
++  * PAIR mode (torchrun --nproc_per_node=W): exact data parallelism over the GPUs of one pod with the fp32 masters and
++    NorMuon state of the block matrices sharded by owner (pair_shard.py). Micro i of the single-GPU stream goes to GPU
++    i % W; gradients are summed once per step; owners update and broadcast bf16 working copies. Saves ~47 GB per GPU
++    on the 15.6B flagship, which is what makes micro 8 fit. Checkpoints are per-rank shards (merge_pair_ckpt.py).
++  * cfg key rope_theta_global (as train_text13_next.py): RoPE base of the global layers, fixed from step 0.
++  * KF_TE=1 (te-venv only): selected dense projections run as Transformer Engine MXFP8 / NVFP4 linears (te_hook.py).
++  * KF_DG_WGRAD=1 (te-venv + DeepGEMM): expert weight gradients accumulated in fp32 in place (moe_dg_wgrad.py).
++World size 1 runs the original code paths unchanged. See ../patches/train_text13_pair.diff.
+ """
+ import argparse, math, glob, json, os, subprocess, sys, time, hashlib, re
+ import numpy as np, torch
+@@ -14,6 +24,8 @@
+ from outer_sync import OuterSync
+ from omni_lr_schedule import lr_factor
+ import keyframe_extreme_backend as backend
++import torch.distributed as dist
++import pair_shard as PS
+ 
+ 
+ def parse_micro_schedule(raw, micro, accum):
+@@ -66,6 +78,10 @@
+     ap.add_argument('--init', default='', help='start from these weights (and MoE balancing biases) with fresh optimizers, data order and step 0')
+     ap.add_argument('--fp8', default='', help='dense, moe or dense,moe: forward and input-gradient GEMMs in FP8; weight gradients stay BF16')
+     a = ap.parse_args()
++    RANK, WORLD = PS.init()                                     # PAIR: (0, 1) without torchrun
++    PAIR = WORLD > 1
++    if PAIR and (a.outer_every or os.environ.get('KF_ASYNC_CHECKPOINT') == '1' or os.environ.get('KF_MTP') or os.environ.get('KF_ARCH')):
++        raise SystemExit('pair mode: no DiLoCo outer sync, async checkpoint, MTP or KF_ARCH (not validated)')
+     use_async_checkpoint = os.environ.get('KF_ASYNC_CHECKPOINT') == '1'
+     if use_async_checkpoint and a.outer_every != 0:
+         raise NotImplementedError('KF_ASYNC_CHECKPOINT does not support outer/DiLoCo synchronization or sidecars')
+@@ -76,11 +92,16 @@
+     micro_schedule = parse_micro_schedule(os.environ.get('KF_MICRO_SCHEDULE'), a.micro, a.accum)
+     effective_micros = micro_schedule if micro_schedule is not None else (a.micro,) * a.accum
+     global_rows = sum(effective_micros)
++    if PAIR and len(effective_micros) % WORLD:
++        raise SystemExit(f'pair mode: {len(effective_micros)} micro-batches per step do not split over {WORLD} GPUs')
+     for part in filter(None, a.fp8.split(',')):
+         if part not in K.FP8:
+             raise SystemExit(f'unknown --fp8 part {part}')
+         K.FP8[part] = True
+     ck = sorted(glob.glob(f'{a.out}/step_*.pt'))
++    if PAIR:
++        ck = sorted(set(p.split('.rank')[0] for p in glob.glob(f'{a.out}/step_*.rank*.pt') if not p.endswith('.tmp')))
++        ck = [p for p in ck if all(os.path.exists(f'{p}.rank{r}.pt') for r in range(WORLD))]
+     o17_state = lambda st: f"{os.environ.get('KF_OUTER_STATE', '') or a.outer_dir}/state17_w{a.worker_id}_s{st:08d}/meta.json"
+     if ck and a.outer_every and a.outer_overlap and not os.environ.get('KF_SYNC18'):      # v6 keeps no outer state: every checkpoint is usable
+         # a checkpoint taken where an outer round started (marked by a .outer17 sidecar) is usable only once that round's
+@@ -91,7 +112,7 @@
+         ck = good or ck
+     if ck and not a.resume:
+         raise SystemExit('Output has checkpoints; pass --resume or choose a new directory')
+-    if not a.share_gpu and clients():
++    if not a.share_gpu and not PAIR and clients():
+         print(json.dumps(dict(event='gpu_busy'))); raise SystemExit(75)
+     torch.manual_seed(a.seed); np.random.seed(a.seed)
+     torch.backends.cuda.matmul.allow_tf32 = True; torch._dynamo.config.recompile_limit = 64
+@@ -109,8 +130,11 @@
+             tile=int(os.environ.get('KF_CE_TILE', '2048')), num_warps=4)
+     KF.compile_muon()
+     c = K.Cfg()
+-    for k, v in json.load(open(a.cfg)).items():
+-        setattr(c, k, v)
++    cfg_raw = json.load(open(a.cfg))
++    for k, v in cfg_raw.items():
++        if k != 'rope_theta_global':
++            setattr(c, k, v)
++    K.ROPE['theta_global'] = float(cfg_raw.get('rope_theta_global', 0) or 0)   # global-layer RoPE base from step 0
+     fa4_warmup_report, fa4_last_counts = None, None
+     if os.environ.get('KF_FA4_KEY_WARMUP') == '1':
+         import fa4_key_warmup as fa4_warm
+@@ -207,6 +231,13 @@
+             continue
+         (router if n.endswith('router') else muon if p.dim() >= 2 and not getattr(p, 'adamw', False) else flat).append(p)
+     OPT17 = os.environ.get('KF_OPT17', '')      # 1: fused NorMuon update (kf17_opt, same math); 2: also Newton-Schulz with the
++    if os.environ.get('KF_DG_WGRAD') == '1':                  # the Shadow hook must tolerate None grads (moe_dg_wgrad.py)
++        import moe_dg_wgrad
++        moe_dg_wgrad.patch_shadow_hook(K)
++    shadow = PS.PairShadow(model, muon, RANK, WORLD) if PAIR else None
++    muon_all = muon
++    if PAIR:
++        muon = [p for p in muon if shadow.owns(p)]
+     if OPT17:                                   # scalings folded into the GEMMs (half the NS time, closer to the fp32 iteration)
+         from kf17_opt import NorMuon17, newton_schulz17
+         om = NorMuon17(muon, lr=a.lr, orthogonalize=newton_schulz17 if OPT17 == '2' else K.newton_schulz)
+@@ -225,8 +256,15 @@
+         end = a.steps - a.decay_steps
+         frac = min(1., max(0., (step - a.anneal_start) / max(1, end - a.anneal_start)))
+         return 1. - (1. - a.anneal_to / a.lr) * frac
+-    shadow = K.Shadow(model)
+-    reels = MixedReels(a.reels, a.mix, c.seq, a.seed + 100003 * a.worker_id)
++    if not PAIR:
++        shadow = K.Shadow(model)
++    if os.environ.get('KF_DG_WGRAD') == '1':                  # expert wgrad accumulated in fp32 by DeepGEMM (moe_dg_wgrad.py)
++        moe_dg_wgrad.install(shadow, emit=lambda d: print(json.dumps(d), flush=True))
++    TE = os.environ.get('KF_TE') == '1'                        # per-layer Transformer Engine linears (te_hook.py, te-venv only)
++    if TE:
++        import te_hook
++        te_hook.install(model, shadow, emit=lambda d: print(json.dumps(d), flush=True))
++    reels = MixedReels(a.reels, a.mix, c.seq, a.seed + 100003 * a.worker_id)   # PAIR: same stream on every GPU
+     step = 0
+     if a.init and not ck:
+         sd = torch.load(a.init, map_location='cpu', weights_only=False, mmap=True)
+@@ -235,7 +273,19 @@
+             raise SystemExit(f'--init does not match the model: missing {missing[:4]} unexpected {unexpected[:4]}')
+         print(json.dumps(dict(event='init', path=a.init, step_of_source=sd.get('step'))), flush=True)
+         del sd
+-    if ck:
++    if ck and PAIR:
++        own = torch.load(f'{ck[-1]}.rank{RANK}.pt', map_location='cpu', weights_only=False, mmap=True)
++        r0 = own if RANK == 0 else torch.load(f'{ck[-1]}.rank0.pt', map_location='cpu', weights_only=False, mmap=True)
++        msd = dict(r0['model']); msd.update(own['model'])
++        missing, unexpected = model.load_state_dict(msd, strict=False)
++        foreign = {n for n, p in model.named_parameters() if not shadow.owns(p)}
++        if unexpected or set(missing) - foreign:
++            raise SystemExit(f'pair resume: shard mismatch missing {sorted(set(missing) - foreign)[:4]} unexpected {unexpected[:4]}')
++        om.load_state_dict(own['om']); oa.load_state_dict(r0['oa']); reels.load_state(r0['reels']); step = r0['step']
++        del own, r0, msd
++        groups = om.param_groups + oa.param_groups
++        oa.param_groups[2]['weight_decay'] = a.flat_wd
++    elif ck:
+         sd = torch.load(ck[-1], map_location='cpu', weights_only=False, mmap=True)
+         model.load_state_dict(sd['model']); om.load_state_dict(sd['om']); oa.load_state_dict(sd['oa']); reels.load_state(sd['reels']); step = sd['step']
+         if os.environ.get('KF_REELS_RESEED'):   # rejoining from the other worker's checkpoint: keep its positions (skips that
+@@ -243,10 +293,15 @@
+             print(json.dumps(dict(event='reels_reseeded', seed=reels.seed, step=step)), flush=True)
+         groups = om.param_groups + oa.param_groups
+         oa.param_groups[2]['weight_decay'] = a.flat_wd   # the loaded optimizer state carries the old weight decay
++    if PAIR:
++        freed = shadow.release_foreign_masters()
++        print(json.dumps(dict(event='pair_shard', rank=RANK, world=WORLD, owned_elems=shadow.load, freed_gib=round(freed / 2**30, 1))), flush=True)
+     print(json.dumps(dict(event='opt_groups', base_lr=base, annealed=annealed, weight_decay=[g.get('weight_decay') for g in groups], anneal_to=a.anneal_to, anneal_start=a.anneal_start)), flush=True)
+     os.makedirs(a.out, exist_ok=True)
+-    log = open(f'{a.out}/log.jsonl', 'a')
++    log = open(f'{a.out}/log.jsonl', 'a') if RANK == 0 else None
+     def emit(d):
++        if RANK:
++            return
+         d = dict(time=round(time.time(), 1), **d); log.write(json.dumps(d) + '\n'); log.flush(); print(json.dumps(d), flush=True)
+     def observe_fa4(phase):
+         nonlocal fa4_last_counts
+@@ -313,7 +368,7 @@
+                 ka = prof.key_averages()
+                 print(ka.table(sort_by='self_cuda_time_total', row_limit=70), flush=True)
+                 print(ka.table(sort_by='cuda_time_total', row_limit=40), flush=True)
+-                prof.export_chrome_trace(f'{a.out}/profile_trace.json'); prof = None
++                prof.export_chrome_trace(f'{a.out}/profile_trace.rank{RANK}.json'); prof = None   # PAIR: one file per rank
+             f = lr_factor(step, a.steps, a.warmup, 'wsd', 0, a.decay_steps); fa = anneal(step)
+             for g, b, an in zip(groups, base, annealed):
+                 g['lr'] = b * f * (fa if an else 1.)
+@@ -325,10 +380,14 @@
+             if tm:
+                 torch.cuda.synchronize(); tp = dict(data=0., fwd=0., bwd=0.); t1 = time.perf_counter()
+             with shadow.on(train=True):
+-                for micro_rows in effective_micros:
++                for mi, micro_rows in enumerate(effective_micros):
+                     if tm:
+                         torch.cuda.synchronize(); ta = time.perf_counter()
+                     rr = reels.next(micro_rows)
++                    if PAIR and mi % WORLD != RANK:                # PAIR: micro i belongs to GPU i % WORLD
++                        continue
++                    if TE:                                          # TE: quantise weights on the first local micro only
++                        te_hook.FIRST_MICRO[0] = mi < WORLD
+                     if data_digest is not None:
+                         data_digest.update(rr.numpy().tobytes())
+                     x, y = rr[:, :-1].cuda(non_blocking=True), rr[:, 1:].cuda(non_blocking=True)
+@@ -339,7 +398,7 @@
+                         loss, aux = model(x, y, mk)
+                     if tm:
+                         torch.cuda.synchronize(); tc = time.perf_counter(); tp['fwd'] += tc - tb
+-                    if micro_schedule is None:
++                    if micro_schedule is None and not PAIR:
+                         # Preserve the original arithmetic and rounding when unset.
+                         (loss / a.accum + aux / a.accum).backward()
+                         total += loss.detach() / a.accum
+@@ -353,7 +412,13 @@
+                         torch.cuda.synchronize(); tp['bwd'] += time.perf_counter() - tc
+             if tm:
+                 torch.cuda.synchronize(); tp['shadow_total'] = time.perf_counter() - t1; td = time.perf_counter()
+-            if OPT17:                               # same norm and coefficient as clip_grad_norm_, without its x1.0 pass over
++            if PAIR:                                # sum gradients over the GPUs (owners), then the same norm / coefficient
++                shadow.reduce_grads(); dist.all_reduce(total, op=dist.ReduceOp.SUM)
++                gn = shadow.grad_norm()
++                gnf = float(gn); clipc = min(1.0, 1.0 / (gnf + 1e-6)) if math.isfinite(gnf) else 1.0
++                if not OPT17 and clipc < 1.0:
++                    torch._foreach_mul_([p.grad for p in model.parameters() if p.grad is not None and shadow.owns(p)], clipc)
++            elif OPT17:                               # same norm and coefficient as clip_grad_norm_, without its x1.0 pass over
+                 grads = [p.grad for p in model.parameters() if p.grad is not None]          # every gradient when nothing is clipped
+                 gn = torch.linalg.vector_norm(torch.stack(torch._foreach_norm(grads)))
+                 gnf = float(gn); clipc = min(1.0, 1.0 / (gnf + 1e-6)) if math.isfinite(gnf) else 1.0
+@@ -383,14 +448,20 @@
+                 oa.step(); backend.clear_head_cache()
+                 om.zero_grad(set_to_none=True); oa.zero_grad(set_to_none=True)
+                 ema_g = gnf if ema_g is None else 0.98 * ema_g + 0.02 * gnf
++                if PAIR:
++                    shadow.stepped()
+             if tm:
+                 torch.cuda.synchronize(); tp['opt'] = time.perf_counter() - td
+                 emit(dict(event='timing', step=step, **{k: round(v, 4) for k, v in tp.items()}))
+             with torch.no_grad():
+                 loads = torch.stack([m.load for m in moes])
++                if PAIR:                                # every GPU applies the same balancing update from the global load
++                    dist.all_reduce(loads, op=dist.ReduceOp.SUM)
++                    for m, l in zip(moes, loads):
++                        m.load.copy_(l)
+                 for m in moes:
+                     m.bias.add_(a.router_bias_lr * torch.sign(m.load.mean() - m.load)); m.bias.sub_(m.bias.mean()); m.load.zero_()
+-            step += 1; seen += global_rows * c.seq
++            step += 1; seen += global_rows * c.seq              # PAIR: tokens of the whole pod (tok_s / WORLD = per GPU)
+             observe_fa4('train_update')
+             if os.environ.get('KF_STEP_AUDIT'):
+                 emit(dict(event='step_audit', step=step, loss_full=lossf, gnorm_full=gnf, skipped=skip,
+@@ -425,7 +496,18 @@
+                     t0 += time.time() - tv                            # keep tok_s a training-only rate
+                 except Exception as e:
+                     emit(dict(event='val_error', step=step, error=f'{type(e).__name__}: {e}'[:300])); VAL = 0
+-            if not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps) or attach):
++            if PAIR and not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps)):
++                base_p = f'{a.out}/step_{step:07d}.pt'
++                shard = dict(model=shadow.owned_state(model), om=om.state_dict(), step=step, rank=RANK, world=WORLD,
++                             owner={n: shadow.owner.get(id(p), WORLD) for n, p in model.named_parameters()},
++                             cfg=vars(c) if hasattr(c, '__dict__') else None, rope=dict(theta=c.rope_theta, theta_global=K.ROPE['theta_global'] or c.rope_theta))
++                if RANK == 0:
++                    shard.update(oa=oa.state_dict(), reels=reels.state())
++                torch.save(shard, f'{base_p}.rank{RANK}.pt.tmp'); os.replace(f'{base_p}.rank{RANK}.pt.tmp', f'{base_p}.rank{RANK}.pt')
++                del shard
++                dist.barrier()
++                emit(dict(event='checkpoint_shards', step=step, path=base_p, world=WORLD))
++            elif not a.no_save and (step % a.save_every == 0 or step == (a.stop_step or a.steps) or attach):
+                 if checkpoint_writer is None:
+                     torch.save(dict(model=model.state_dict(), om=om.state_dict(), oa=oa.state_dict(), reels=reels.state(), step=step, cfg=vars(c) if hasattr(c, '__dict__') else None), f'{a.out}/step_{step:07d}.pt.tmp')
+                     os.replace(f'{a.out}/step_{step:07d}.pt.tmp', f'{a.out}/step_{step:07d}.pt')
+@@ -463,6 +545,8 @@
+     if checkpoint_writer is not None:
+         report_completed_checkpoint()
+     emit(dict(event='done', step=step))
++    if PAIR:
++        dist.barrier(); dist.destroy_process_group()
+ 
+ 
+ if __name__ == '__main__':
