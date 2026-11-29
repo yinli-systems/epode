@@ -1,0 +1,82 @@
+2c2,7
+< """[saga_expand20b copy of train_text13.py; diff in train_text13_expand.diff]
+---
+> """[expert_transplant copy of saga_expand20b/code/train_text13_expand.py (itself a copy of train_text13.py); diff in
+> train_text13_transplant.diff]
+> --transplant ARM.pt: x24q with every tensor frozen and one MoE layer wrapped by transplant_train.TransplantFFN (extra
+> branch alpha * W_out . E(W_in x), alpha = 0 at step 0); only the branch's adapters / gate rows / alpha train; blocks below the
+> transplant layer run under no_grad (nothing there trains). The row log carries the branch report (alpha, branch RMS, gate use).
+> [saga_expand20b notes:]
+47a53
+>     ap.add_argument('--transplant', default='', help='arm file of build_arms.py: x24q frozen + transplant branch at one MoE layer')
+82,83c88,127
+<     news = []
+<     if a.expand:                                # x24q -> expanded: load, swap MoE layers, freeze inherited tensors (CPU), then GPU
+---
+>     news = []; tpm = None
+>     if a.transplant:                            # x24q frozen + transplant branch at one MoE layer (transplant_train.py)
+>         import transplant_train as TT, expand_x24q as X, types; import torch.utils.checkpoint as tuc
+>         arm = torch.load(a.transplant, map_location='cpu', weights_only=False)
+>         model.emb = KF.ScaledEmbedding(model.emb, c.d ** .5)
+>         sd0 = torch.load(X.X24Q, map_location='cpu', weights_only=False)['model']
+>         missing, unexpected = model.load_state_dict(sd0, strict=False); del sd0
+>         if unexpected or [m for m in missing if not m.endswith('.load')]:
+>             raise SystemExit(f'x24q does not match: missing {missing[:4]} unexpected {unexpected[:4]}')
+>         for p in model.parameters():
+>             p.requires_grad_(False)
+>         tpm = TT.install(model, arm); TL = arm['layer']
+>         print(json.dumps(dict(event='transplant', kind=arm['kind'], layer=TL, mode=tpm.mode, n=getattr(tpm, 'n', 0), note=arm.get('note', ''))), flush=True)
+>         def fwd_frozen_below(s_, idx, targets, masks, ckpt_layers=0):
+>             """Model.forward with the blocks below the transplant layer under no_grad (identical math, no saved activations)."""
+>             blocks = s_.blocks
+>             x = s_.emb(idx); v1, aux = None, 0.0
+>             with torch.no_grad():
+>                 for i in range(TL):
+>                     b = blocks[i]
+>                     x, v1, a_ = b(x, *s_._rope(b), masks[1] if b.is_global else masks[0], v1)
+>                     aux = aux + a_
+>             x = x.detach(); v1 = v1.detach() if v1 is not None else None
+>             for i in range(TL, len(blocks)):
+>                 b = blocks[i]
+>                 m = masks[1] if b.is_global else masks[0]
+>                 if i < ckpt_layers:
+>                     x, v1, a_ = tuc.checkpoint(b, x, *s_._rope(b), m, v1, use_reentrant=False)
+>                 else:
+>                     x, v1, a_ = b(x, *s_._rope(b), m, v1)
+>                 aux = aux + a_
+>             x = s_.norm(x).reshape(-1, s_.c.d)
+>             t = targets.reshape(-1)
+>             if K.PERF["ce_backend"] in ("pregrad", "pregrad_triton") and torch.is_grad_enabled():
+>                 from video_model_perf import linear_ce
+>                 return linear_ce(x, s_.head.weight, t, s_.c.softcap, K.PERF["ce_chunk"], K.PERF["ce_backend"] == "pregrad_triton") / x.size(0), aux
+>             raise SystemExit('transplant forward expects the pregrad CE backend')
+>         model.forward = types.MethodType(fwd_frozen_below, model)
+>         model = model.cuda()
+>     elif a.expand:                                # x24q -> expanded: load, swap MoE layers, freeze inherited tensors (CPU), then GPU
+151c195
+<     if a.init and not ck and not a.expand:
+---
+>     if a.init and not ck and not a.expand and not a.transplant:
+234c278
+<                 bpb = {d: round(float(-lp[d].sum() / math.log(2) / vsegs[d][1]), 4) for d in vsegs}
+---
+>                 bpb = {d: round(float(-lp[d].sum() / math.log(2) / vsegs[d][1]), 5) for d in vsegs}
+239c283
+<                         clean[d] = round(float(-lp[d][keep].sum() / math.log(2) / sum(vbytes[d][i] for i in keep)), 4)
+---
+>                         clean[d] = round(float(-lp[d][keep].sum() / math.log(2) / sum(vbytes[d][i] for i in keep)), 5)
+244,245c288,289
+<             emit(dict(event='val', step=step, bpb=bpb, mean=round(sum(bpb.values()) / len(bpb), 4), seconds=round(time.time() - tv, 1),
+<                       **(dict(clean_bpb=clean, clean_mean=round(sum(clean.values()) / len(clean), 4)) if clean else {}),
+---
+>             emit(dict(event="val", step=step, bpb=bpb, mean=round(sum(bpb.values()) / len(bpb), 5), seconds=round(time.time() - tv, 1),
+>                       **(dict(clean_bpb=clean, clean_mean=round(sum(clean.values()) / len(clean), 5)) if clean else {}),
+349a394,395
+>             if tpm is not None:
+>                 bal['tp'] = tpm.report()
+366c412,414
+<         if news:
+---
+>         if tpm is not None:
+>             out = dict(trainable=TT.trainable_state(tpm), arm=a.transplant, layer=TL, step=step)
+>         elif news:

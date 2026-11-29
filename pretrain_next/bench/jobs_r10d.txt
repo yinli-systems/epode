@@ -1,0 +1,3 @@
+# round 10d: sustained speed (180 steps, thermal / clock steady state) with async pair checkpoints every 60 steps; one synchronous save for comparison
+SUS_async180 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 180 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1 KF_PAIR_ASYNC_SAVE=1 SAVE=1 SAVE_EVERY=60 TMO=2700
+SAVE_sync30 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1 SAVE=1 SAVE_EVERY=1000

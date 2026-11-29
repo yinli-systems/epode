@@ -1,0 +1,172 @@
+--- ../../code/train_text13_next.py	2026-11-28 21:24:06
++++ train_text13_arch.py	2026-11-29 03:05:06
+@@ -1,5 +1,14 @@
+ #!/usr/bin/env python3
+-"""Text-only 500M MoE for v13: knowledge-first data, NorMuon with cautious decay, two DiLoCo workers, even expert load.
++"""[arch copy: pretrain_next/arch/code/train_text13_arch.py, diff in arch/patches/train_text13_arch.diff]
++  A1 KF_MON_EVERY=N: stability monitors every N steps (event "mon"): weight RMS per parameter class and layer, embedding row
++     norms (incl. special / reserved rows), norm-gain abs-max, router row norms and bias range per MoE layer, value-residual lambda,
++     and on a held-out batch: residual-stream RMS per block, max |pre-softcap logit|, mean logsumexp (z), max attention logit per layer.
++  A2 norm control (all off by default; each one is a decoupled decay applied after the optimizer step):
++     KF_EMB_WD (tied embedding, AdamW decoupled), KF_ROUTER_WD (router, AdamW decoupled), KF_GAIN_WD (RMSNorm gains decay toward
++     their init value, not toward 0), KF_LAM_CLAMP=1 (value-residual lambda clamped to [0, 1]), KF_MUON_WD (NorMuon wd, default 0.1).
++  A4 KF_DECAY_FLOOR=f, KF_DECAY_SHAPE=linear|sqrt: WSD decay to f x peak (default 0.1) with a linear or 1-sqrt shape.
++  A3 KF_BIAS_LR_FIRST=x: router-bias step multiplier for the first MoE layer (the layer whose load CV rose 0.15 -> 0.34 in the 7B).
++Text-only 500M MoE for v13: knowledge-first data, NorMuon with cautious decay, two DiLoCo workers, even expert load.
+ 
+ Uses the proven pieces: FA4 attention, fused CE, Muon on trunk matrices, bf16 shadow weights, router-bias balancing.
+ Stages: run `--stop-step` for the stable phase, then `--resume` with a higher-quality --mix for the decay phase.
+@@ -157,6 +166,21 @@
+         om = NorMuon(muon, lr=a.lr, orthogonalize=K.newton_schulz)
+     oa = torch.optim.AdamW([dict(params=[model.emb.base.weight], lr=a.emb_lr, weight_decay=0.), dict(params=router, lr=a.lr * .1, weight_decay=0.),
+                             dict(params=flat, lr=a.flat_lr or a.lr, weight_decay=a.flat_wd)], betas=(.9, .95), eps=1e-10, fused=True)
++    MUON_WD = os.environ.get('KF_MUON_WD')
++    if MUON_WD is not None:
++        for g in om.param_groups:
++            g['wd'] = float(MUON_WD)
++    EMB_WD, ROUTER_WD = float(os.environ.get('KF_EMB_WD', '0') or 0), float(os.environ.get('KF_ROUTER_WD', '0') or 0)
++    oa.param_groups[0]['weight_decay'] = EMB_WD; oa.param_groups[1]['weight_decay'] = ROUTER_WD      # (A2) AdamW decoupled: p -= lr*wd*p
++    GAIN_WD = float(os.environ.get('KF_GAIN_WD', '0') or 0)
++    gains = [(n, p) for n, p in model.named_parameters() if p.dim() == 1 and n.endswith('.weight') and not n.startswith(('emb', 'head'))]
++    gain0 = {n: p.detach().clone() for n, p in gains}           # decay target = init value (1, 1/sqrt(l) for n1/n2, 0.1 final norm)
++    LAM_CLAMP = os.environ.get('KF_LAM_CLAMP', '') == '1'
++    lams = [p for n, p in model.named_parameters() if n.endswith('attn.lam')]
++    BIAS_FIRST = float(os.environ.get('KF_BIAS_LR_FIRST', '1') or 1)
++    MON = int(os.environ.get('KF_MON_EVERY', '0') or 0)
++    DECAY_FLOOR = float(os.environ['KF_DECAY_FLOOR']) if os.environ.get('KF_DECAY_FLOOR') else None   # (A4) default 0.1 (lr_factor)
++    DECAY_SHAPE = os.environ.get('KF_DECAY_SHAPE', 'linear')                                         # linear | sqrt (1 - sqrt(progress))
+     groups = om.param_groups + oa.param_groups
+     base = [g['lr'] for g in groups]
+     annealed = [True, False, True, not a.flat_lr]          # muon, embedding, router, flat
+@@ -186,6 +210,10 @@
+             print(json.dumps(dict(event='reels_reseeded', seed=reels.seed, step=step)), flush=True)
+         groups = om.param_groups + oa.param_groups
+         oa.param_groups[2]['weight_decay'] = a.flat_wd   # the loaded optimizer state carries the old weight decay
++        oa.param_groups[0]['weight_decay'] = EMB_WD; oa.param_groups[1]['weight_decay'] = ROUTER_WD
++        if MUON_WD is not None:
++            for g in om.param_groups:
++                g['wd'] = float(MUON_WD)
+     print(json.dumps(dict(event='opt_groups', base_lr=base, annealed=annealed, weight_decay=[g.get('weight_decay') for g in groups], anneal_to=a.anneal_to, anneal_start=a.anneal_start)), flush=True)
+     os.makedirs(a.out, exist_ok=True)
+     log = open(f'{a.out}/log.jsonl', 'a')
+@@ -202,6 +230,50 @@
+             w = model.emb.base.weight
+             n = w[TRACK].float().norm(dim=1).tolist(); r = w[RESERVED.to(w.device)].float().norm(dim=1).median().item()
+         return dict(zip(map(str, TRACK), [round(x, 3) for x in n]), reserved_median=round(r, 3))
++    def monitors(step):                        # (A1) everything here is forward-only on live (shadow) weights
++        out = dict(event='mon', step=step)
++        with torch.no_grad():
++            cls = {}
++            for n, p in model.named_parameters():
++                if p.dim() < 2 or n.startswith(('emb', 'head')):
++                    continue
++                key = n.split('.', 2)[-1]                                  # e.g. attn.wqg.weight, ffn.w13, ffn.router
++                cls.setdefault(key, []).append(float(p.float().pow(2).mean().sqrt()))
++            out['w_rms'] = {k: [round(min(v), 5), round(sum(v) / len(v), 5), round(max(v), 5)] for k, v in cls.items()}   # min / mean / max over layers
++            out['wo_rms_layers'] = [round(float(b.attn.wo.weight.float().pow(2).mean().sqrt()), 4) for b in model.blocks]
++            E_ = model.emb.base.weight.float(); rn = E_.norm(dim=1)
++            out['emb'] = dict(p50=round(float(rn.median()), 3), p99=round(float(torch.quantile(rn[::7], .99)), 3), max=round(float(rn.max()), 3),
++                              reserved=round(float(rn[10:32].median()), 3), eot=round(float(rn[0]), 3))
++            gm = {}
++            for n, p in gains:
++                key = n.split('.', 2)[-1] if n.startswith('blocks') else n
++                gm[key] = max(gm.get(key, 0.), float(p.abs().max()))
++            out['gain_absmax'] = {k: round(v, 3) for k, v in gm.items()}
++            out['router_norm'] = [round(float(m.router.float().norm(dim=1).mean()), 3) for m in moes]
++            out['bias_range'] = [round(float(m.bias.max() - m.bias.min()), 4) for m in moes]
++            if lams:
++                out['lam'] = [round(float(p), 3) for p in lams]
++            if vsegs_mon is not None:
++                import torch.nn.functional as F_
++                acts, amax = [], []
++                with shadow.on(), torch.autocast('cuda', dtype=torch.bfloat16):
++                    x0 = vsegs_mon.cuda(); mk = backend.masks_from_cpu(vsegs_mon.numpy(), c)
++                    xx = model.emb(x0); v1 = None
++                    for b in model.blocks:                        # eager b.forward: no compiled-graph hooks, no recompiles
++                        xin = b.n1(xx)[:, :512]
++                        B_, T_ = xin.shape[:2]; nh, nkv, hd = c.n_head, c.n_kv, c.head_dim
++                        q = F_.linear(xin, b.attn.wqg.weight)[..., :nh * hd].reshape(B_, T_, nh, hd)
++                        k = F_.linear(xin, b.attn.wkv.weight)[..., :nkv * hd].reshape(B_, T_, nkv, hd)
++                        q, k = b.attn.qn(q).float(), b.attn.kn(k).float().repeat_interleave(nh // nkv, dim=2)
++                        amax.append(round(float((torch.einsum('bqhd,bkhd->bhqk', q, k) / math.sqrt(hd)).abs().max()), 2))
++                        xx, v1, _ = b.forward(xx, *model._rope(b), mk[1] if b.is_global else mk[0], v1)
++                        acts.append(round(float(xx.float().pow(2).mean().sqrt()), 3))
++                    hh = model.norm(xx).reshape(-1, c.d)[:8192].float()
++                lg = hh @ model.head.weight.float().T
++                out['logit_absmax'] = round(float(lg.abs().max()), 2)
++                out['logit_lse_mean'] = round(float(torch.logsumexp(lg, -1).mean()), 3)
++                out['act_rms'] = acts; out['attn_logit_absmax'] = amax
++        return out
+     code_md5 = {os.path.basename(f): hashlib.md5(open(f, 'rb').read()).hexdigest()
+                 for f in (__file__, KF.__file__, K.__file__, sys.modules[MixedReels.__module__].__file__)}
+     mix_sha = hashlib.sha256(a.mix.encode()).hexdigest()[:16]
+@@ -240,6 +312,17 @@
+                                                # are still cut at 4094 tokens, so BPB stays comparable with the 4k runs
+         if not vsegs:
+             emit(dict(event='val_off', reason='no held-out files')); VAL = 0
++    vsegs_mon = None
++    if MON:                                                       # (A1) one fixed held-out batch: 4 rows x seq from the val files
++        try:
++            vt_ = KF.load_tokenizer(os.environ.get('KF_VAL_TOK', 'tok17/bpe65536_r1.json')); ids_ = []
++            for f in sorted(glob.glob(os.environ.get('KF_VAL_DIR', 'tok/heldout') + '/*.jsonl')):
++                for _, l in zip(range(40), open(f)):
++                    ids_ += [K.EOT] + vt_.encode(json.loads(l)[:6000], add_special_tokens=False).ids
++            n_ = 4 * c.seq
++            vsegs_mon = torch.tensor(np.asarray(ids_[:n_], dtype=np.int64)).view(4, c.seq)
++        except Exception as e:
++            print(json.dumps(dict(event='mon_batch_error', error=str(e)[:200])), flush=True)
+     while step < (a.stop_step or a.steps):
+         if P0 and step == P0:
+             prof = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA])
+@@ -251,6 +334,12 @@
+             print(ka.table(sort_by='cuda_time_total', row_limit=40), flush=True)
+             prof.export_chrome_trace(f'{a.out}/profile_trace.json'); prof = None
+         f = lr_factor(step, a.steps, a.warmup, 'wsd', 0, a.decay_steps); fa = anneal(step)
++        if DECAY_FLOOR is not None or DECAY_SHAPE != 'linear':      # (A4) decay to another floor and/or 1-sqrt shape (same start step)
++            fl = 0.1 if DECAY_FLOOR is None else DECAY_FLOOR
++            warm = min(1., (step + 1) / max(1, a.warmup))
++            u = min(1., max(0., (a.steps - step) / a.decay_steps)) if a.decay_steps else 1.       # 1 at decay start -> 0 at the end
++            shape = u if DECAY_SHAPE == 'linear' else 1. - math.sqrt(1. - u)
++            f = warm * (fl + (1. - fl) * shape)
+         for g, b, an in zip(groups, base, annealed):
+             g['lr'] = b * f * (fa if an else 1.)
+         if os.environ.get('KF_LR_DEBUG') and step % 10 == 0:
+@@ -306,6 +395,15 @@
+             else:
+                 om.step()
+             oa.step(); backend.clear_head_cache()
++            if GAIN_WD or LAM_CLAMP:
++                with torch.no_grad():
++                    lr_flat = oa.param_groups[2]['lr']
++                    if GAIN_WD:
++                        for n, p in gains:
++                            p.sub_(p - gain0[n], alpha=lr_flat * GAIN_WD)
++                    if LAM_CLAMP:
++                        for p in lams:
++                            p.clamp_(0., 1.)
+             om.zero_grad(set_to_none=True); oa.zero_grad(set_to_none=True)
+             ema_g = gnf if ema_g is None else 0.98 * ema_g + 0.02 * gnf
+         if tm:
+@@ -313,8 +411,8 @@
+             emit(dict(event='timing', step=step, **{k: round(v, 4) for k, v in tp.items()}))
+         with torch.no_grad():
+             loads = torch.stack([m.load for m in moes]) if moes else None     # all-dense configs (proxy ablation) have no router
+-            for m in moes:
+-                m.bias.add_(a.router_bias_lr * torch.sign(m.load.mean() - m.load)); m.bias.sub_(m.bias.mean()); m.load.zero_()
++            for mi, m in enumerate(moes):
++                m.bias.add_(a.router_bias_lr * (BIAS_FIRST if mi == 0 else 1.) * torch.sign(m.load.mean() - m.load)); m.bias.sub_(m.bias.mean()); m.load.zero_()
+         step += 1; seen += a.accum * a.micro * c.seq
+         attach = outer.poll(step) if sync18 and not a.no_save else ''     # the peer (re)started and asks for a fresh outer loop
+         if attach:
+@@ -337,6 +435,11 @@
+                       peak_gib=round(torch.cuda.max_memory_reserved() / 2**30, 1), alloc_retries=torch.cuda.memory_stats().get('num_alloc_retries', 0),
+                       epochs=reels.epochs(), **({'special_norm': special_norms()} if step % 100 == 0 or step == 1 else {})))
+             t0, seen = time.time(), 0
++        if MON and (step % MON == 0 or step == 1):
++            try:
++                tmon = time.time(); emit(monitors(step)); t0 += time.time() - tmon
++            except Exception as e:
++                emit(dict(event='mon_error', step=step, error=f'{type(e).__name__}: {e}'[:300])); MON = 0
+         if VAL and step % VAL == 0:
+             try:                                                  # any failure turns the check off; it must never stop training
+                 tv = time.time()

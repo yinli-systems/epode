@@ -1,0 +1,1 @@
+for d in /opt/saga_loop/dl/* /opt/saga_chat/hfx/* /opt/hf17/* /opt/train-data/* /opt/train-cache/* /opt/cache/* /opt/hf_home/hub/* /opt/e06/*; do [ -e "$d" ] || continue; printf '%s\t%s\n' "$(du -x -s --block-size=1M "$d" 2>/dev/null | cut -f1)" "$d"; done

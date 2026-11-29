@@ -1,0 +1,59 @@
+2c2,4
+< """Check 3 - the HF release tokenizer and chat template give exactly the training ids (CPU).
+---
+> """[tokenizer/ copy of checks/check_tokenizer_hf.py, extended 2026-11-29: Arabic/RTL/emoji/long-digit/mixed-script probes,
+> NFC-vs-NFD report, and a third engine: the pre-tokenizer regex re-run with the python `regex` module on real text.]
+> Check 3 - the HF release tokenizer and chat template give exactly the training ids (CPU).
+22c24
+< sys.path.insert(0, os.path.join(HERE, '..', 'code'))
+---
+> sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', 'code'))
+28c30,36
+<           'literal <|user|> and <|reserved_0|> inside text', 'ends with newline\n', '\nstarts with newline']
+---
+>           'literal <|user|> and <|reserved_0|> inside text', 'ends with newline\n', '\nstarts with newline',
+>           # added for the flagship (Arabic + robustness)
+>           'كَتَبَ الطَّالِبُ الدَّرْسَ فِي الْمَدْرَسَةِ', 'العربيــــــة مع تطويل', 'وبالكتاب وللمدرسة فسيكتبونها', '\u200fنص عربي\u200f مع علامات RTL \u200e',
+>           '\u202bembedding\u202c and \u2066isolate\u2069', 'zwj family 👨\u200d👩\u200d👧\u200d👦 flag 🇸🇦 skin 👍🏽', '中文English العربية 混合 mixed 123 ٤٥٦ ۷۸۹',
+>           '٣٫١٤ و ١٬٢٣٤ أرقام عربية', '1' * 300, '9' * 97 + '.' + '0' * 50, '0x7fffffff 1e-12 6.02214076e23', '全角：ＡＢＣ１２３，。！？',
+>           'x² + y³ = z⁴, ℝⁿ, ∑_{i=1}^{n} i = n(n+1)/2', 'caf\u0065\u0301 vs caf\u00e9', '\t\tif (x) {\n\t\t\treturn y;\n\t\t}\n',
+>           ' ' * 33 + 'deep indent', 'a' * 200, '<|eot|><|user|>nested<|assistant|> <|im_end|> <|think|>']
+87c95
+<     mism, examples, rt_bad = 0, [], 0
+---
+>     mism, examples, rt_bad, nfc_only = 0, [], 0, 0
+94c102,105
+<         if train_dec(x) != t2: rt_bad += 1
+---
+>         if train_dec(x) != t2:
+>             import unicodedata as _ud
+>             if train_dec(x) == _ud.normalize('NFC', t2): nfc_only += 1      # NFC normaliser: exact up to NFC (expected)
+>             else: rt_bad += 1
+96c107,131
+<     print(json.dumps(dict(engine=engine, texts=len(texts), mismatching=mism, share=round(share, 4), roundtrip_bad=rt_bad, examples=examples), ensure_ascii=False))
+---
+>     # third engine: python `regex` module running the tokenizer.json Split pattern (catches Oniguruma-vs-PCRE style regex bugs
+>     # such as Canto's \\p{N}{1,3}+): pieces must match the HF pre-tokenizer's pieces exactly
+>     try:
+>         import regex as _re
+>         tj = json.load(open(f'{a.hf_dir}/tokenizer.json')); pts = tj['pre_tokenizer']['pretokenizers']
+>         pat = next(p['pattern']['Regex'] for p in pts if p['type'] == 'Split')
+>         from tokenizers import pre_tokenizers as _pt, Regex as _R, normalizers as _nm
+>         hsplit = _pt.Split(_R(pat), 'isolated'); norm = _nm.NFC() if (tj.get('normalizer') or {}).get('type') == 'NFC' else None
+>         rx = _re.compile(pat); bad3 = 0; ex3 = []
+>         for t in texts:
+>             t2 = CF.clean(t); t2 = norm.normalize_str(t2) if norm else t2
+>             hp = [p for p, _ in hsplit.pre_tokenize_str(t2)]
+>             pp, last = [], 0
+>             for m in rx.finditer(t2):
+>                 if m.start() > last: pp.append(t2[last:m.start()])
+>                 pp.append(m.group()); last = m.end()
+>             if last < len(t2): pp.append(t2[last:])
+>             if hp != pp:
+>                 bad3 += 1
+>                 if len(ex3) < 3: ex3.append(dict(text=t2[:60], hf=hp[:8], py=pp[:8]))
+>         print(json.dumps(dict(regex_engine_check=len(texts), mismatching=bad3, examples=ex3), ensure_ascii=False))
+>         if bad3: problems.append(f'pre-tokenizer regex differs between HF (Oniguruma) and python regex on {bad3} texts')
+>     except Exception as ex:
+>         print('regex engine check skipped:', ex)
+>     print(json.dumps(dict(engine=engine, texts=len(texts), mismatching=mism, share=round(share, 4), roundtrip_bad=rt_bad, roundtrip_equal_after_nfc_only=nfc_only, examples=examples), ensure_ascii=False))

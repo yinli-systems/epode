@@ -1,0 +1,10 @@
+# epic15a19 jobs_px4. Same settings as jobs_px1 (LR 1.5e-3, H2000, WSD warmup 200 / last 400 to 10%).
+# seed noise: base + C with seed 18; C-k3 = 120 experts x 256 top-3 (same total and active routed FFN as C); C with code 18.8% -> 28.0% of tokens.
+1 pxbase_seed18 /opt/pretrain_next/epic15a19_20261129/configs/proxy_base_d1536_L9_e44x704k3.json 1.5e-3 2000 400 1000 KF_SEED=18
+1 pxC_seed18 /opt/pretrain_next/epic15a19_20261129/configs/proxy_C_d1536_L9_e80x384k2.json 1.5e-3 2000 400 1000 KF_SEED=18
+1 pxCk3 /opt/pretrain_next/epic15a19_20261129/configs/proxy_Ck3_d1536_L9_e120x256k3.json 1.5e-3 2000 400 1000
+1 pxC_code28 /opt/pretrain_next/epic15a19_20261129/configs/proxy_C_d1536_L9_e80x384k2.json 1.5e-3 2000 400 1000 MIX=fwedu13=.09,dclm16f=.12,cosmo13=.008,cc_top=.015,stem_crawl=.01,swallow_code=.0673,code=.0505,infimath13=.03,zh_edu=.02,edu_zh=.01
+2 pxbase_seed18 /opt/pretrain_next/epic15a19_20261129/configs/proxy_base_d1536_L9_e44x704k3.json 1.5e-3 2000 400 2000 KF_SEED=18
+2 pxC_seed18 /opt/pretrain_next/epic15a19_20261129/configs/proxy_C_d1536_L9_e80x384k2.json 1.5e-3 2000 400 2000 KF_SEED=18
+2 pxCk3 /opt/pretrain_next/epic15a19_20261129/configs/proxy_Ck3_d1536_L9_e120x256k3.json 1.5e-3 2000 400 2000
+2 pxC_code28 /opt/pretrain_next/epic15a19_20261129/configs/proxy_C_d1536_L9_e80x384k2.json 1.5e-3 2000 400 2000 MIX=fwedu13=.09,dclm16f=.12,cosmo13=.008,cc_top=.015,stem_crawl=.01,swallow_code=.0673,code=.0505,infimath13=.03,zh_edu=.02,edu_zh=.01

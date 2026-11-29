@@ -1,0 +1,11 @@
+# round 10c: CPU affinity (trainer launch thread on its GPU's NUMA node) + repeats
+R10_fusewg /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1 KF_TE_FUSE_WGRAD=1
+R10_pin_gc_aff /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1
+R10_base4 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 TRAINER=/opt/pretrain_next/code/train_text13_pair.py
+R10_pin_gc_aff_r2 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1
+R10_pin_gc_r2 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+R10h_base /opt/pretrain_next/bench/cfgs/cfg_shapeA_half13_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1
+R10h_cudagraph /opt/pretrain_next/bench/cfgs/cfg_shapeA_half13_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1 KF_COMPILE_MODE=reduce-overhead
+R10_te_o_bf16 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1 KF_TE_SPEC=qg=mxfp8,kv=bf16,o=bf16,sw13=mxfp8,sw2=mxfp8_fwd,dw13=mxfp8,dw2=mxfp8
+R10_te_sw2_bf16 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_CPU_AFFINITY=1 KF_TE_SPEC=qg=mxfp8,kv=bf16,o=mxfp8_fwd,sw13=mxfp8,sw2=bf16,dw13=mxfp8,dw2=mxfp8
+R10_base2b /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 TRAINER=/opt/pretrain_next/code/train_text13_pair.py

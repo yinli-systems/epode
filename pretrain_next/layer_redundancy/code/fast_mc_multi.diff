@@ -1,0 +1,226 @@
+2c2,7
+< """Full-set lm-eval multiple-choice scoring on our fused inference engine (2026-11-22).
+---
+> """[layer_redundancy copy of fast_mc.py; diff in fast_mc_multi.diff]
+> Requests are built once, the model is loaded once, then every variant of --variants (JSON list of {"name", "spec"}; spec = an
+> lr_common / lr_merge variant: drop, zero_attn, zero_ffn, zero_shared, zero_routed, merge) is applied in place, scored exactly as
+> fast_mc scores a model (same requests, batches, metrics), measured on held-out BPB (--bpb-docs per domain, trainer KF_VAL text
+> protocol) and undone. One JSON line per variant in --out; variants already there are skipped, so a list can be run in <= 20 min
+> pieces (--max-seconds: no new variant after that many seconds).
+3a9,10
+> Full-set lm-eval multiple-choice scoring on our fused inference engine (2026-11-22).
+> 
+16c23
+< import argparse, collections, json, os, sys, time
+---
+> import argparse, collections, json, math, os, sys, time
+41c48,50
+<     ap.add_argument('--ckpt', required=True); ap.add_argument('--out', required=True)
+---
+>     ap.add_argument('--ckpt', default='/opt/saga_import/x24q/x24q.f16.pt'); ap.add_argument('--out', required=True)
+>     ap.add_argument('--variants', required=True); ap.add_argument('--bpb-docs', type=int, default=64)
+>     ap.add_argument('--max-seconds', type=float, default=1e9)
+162,163c171,172
+<         from lm_eval17 import build_direct
+<         t0 = time.time(); model = build_direct(a.ckpt, R + '/kf7b65_cfg.json').eval()
+---
+>         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import lr_common as LC
+>         t0 = time.time(); model = LC.build_x24q() if a.ckpt == LC.X24Q else LC.build_any(a.ckpt)
+183,223c192,234
+<     ll = np.zeros(len(keys)); greedy = np.zeros(len(keys), dtype=bool)
+<     order = sorted(range(len(seqs)), key=lambda i: -len(seqs[i][0]))
+<     batches, cur = [], []
+<     for i in order:                                         # longest first: padded size = B x first length
+<         if cur and (len(cur) + 1) * len(seqs[cur[0]][0]) > a.budget:
+<             batches.append(cur); cur = []
+<         cur.append(i)
+<     batches.append(cur)
+<     t1 = time.time(); done = 0
+<     with torch.inference_mode():
+<         for bi, bt in enumerate(batches):
+<             T = len(seqs[bt[0]][0]); B = len(bt)
+<             arr = np.full((B, T), EOT, dtype=np.int64); am = np.zeros((B, T), dtype=np.int64)
+<             pos, tgt, own = [], [], []
+<             for b, i in enumerate(bt):
+<                 ids, items = seqs[i]; arr[b, :len(ids)] = ids; am[b, :len(ids)] = 1
+<                 for j, st in items:
+<                     if st is None:
+<                         pos.append([b * T + len(ids) - 1]); tgt.append([tp[j][1][0]])
+<                     else:
+<                         pos.append(list(range(b * T + st - 1, b * T + len(ids) - 1))); tgt.append(ids[st:])
+<                     own.append([j] * len(tgt[-1]))
+<             h = hidden(torch.from_numpy(arr).cuda(), torch.from_numpy(am).cuda()).reshape(B * T, cfg.d)
+<             P = torch.tensor([p for q in pos for p in q], device='cuda'); Tg = torch.tensor([t for q in tgt for t in q], device='cuda')
+<             O = np.array([o for q in own for o in q])
+<             lp = torch.empty(len(P), device='cuda', dtype=torch.float64); ok = torch.empty(len(P), device='cuda', dtype=torch.bool)
+<             for q in range(0, len(P), 8192):
+<                 z = M.lin(h[P[q:q + 8192]].to(W.dtype), W).float()
+<                 z = cfg.softcap * torch.tanh(z / cfg.softcap)
+<                 t = Tg[q:q + 8192]
+<                 lp[q:q + 8192] = -F.cross_entropy(z, t, reduction='none').double(); ok[q:q + 8192] = z.argmax(-1) == t
+<             lp = lp.cpu().numpy(); ok = ok.cpu().numpy()
+<             np.add.at(ll, O, lp)
+<             bad = np.zeros(len(keys), dtype=bool); np.logical_or.at(bad, O, ~ok)
+<             js = np.unique(O); greedy[js] = ~bad[js]
+<             done += sum(len(seqs[i][0]) for i in bt)
+<             if bi % 50 == 0:
+<                 print(f'FASTMC batch {bi}/{len(batches)} B={B} T={T} {done / (time.time() - t1):,.0f} tok/s', flush=True)
+<     dt = time.time() - t1
+<     print(f'FASTMC scored {ntok:,} tokens in {dt:.1f} s = {ntok / dt:,.0f} tokens/s ({len(batches)} batches)', flush=True)
+<     LL = {k: (float(ll[j]), bool(greedy[j])) for j, k in enumerate(keys)}
+---
+>     def score_variant(var, spec):
+>         """the original scoring + metrics of fast_mc.py on the current (edited) model; returns its result dict."""
+>         ll = np.zeros(len(keys)); greedy = np.zeros(len(keys), dtype=bool)
+>         order = sorted(range(len(seqs)), key=lambda i: -len(seqs[i][0]))
+>         batches, cur = [], []
+>         for i in order:                                         # longest first: padded size = B x first length
+>             if cur and (len(cur) + 1) * len(seqs[cur[0]][0]) > a.budget:
+>                 batches.append(cur); cur = []
+>             cur.append(i)
+>         batches.append(cur)
+>         t1 = time.time(); done = 0
+>         with torch.inference_mode():
+>             for bi, bt in enumerate(batches):
+>                 T = len(seqs[bt[0]][0]); B = len(bt)
+>                 arr = np.full((B, T), EOT, dtype=np.int64); am = np.zeros((B, T), dtype=np.int64)
+>                 pos, tgt, own = [], [], []
+>                 for b, i in enumerate(bt):
+>                     ids, items = seqs[i]; arr[b, :len(ids)] = ids; am[b, :len(ids)] = 1
+>                     for j, st in items:
+>                         if st is None:
+>                             pos.append([b * T + len(ids) - 1]); tgt.append([tp[j][1][0]])
+>                         else:
+>                             pos.append(list(range(b * T + st - 1, b * T + len(ids) - 1))); tgt.append(ids[st:])
+>                         own.append([j] * len(tgt[-1]))
+>                 h = hidden(torch.from_numpy(arr).cuda(), torch.from_numpy(am).cuda()).reshape(B * T, cfg.d)
+>                 P = torch.tensor([p for q in pos for p in q], device='cuda'); Tg = torch.tensor([t for q in tgt for t in q], device='cuda')
+>                 O = np.array([o for q in own for o in q])
+>                 lp = torch.empty(len(P), device='cuda', dtype=torch.float64); ok = torch.empty(len(P), device='cuda', dtype=torch.bool)
+>                 for q in range(0, len(P), 8192):
+>                     z = M.lin(h[P[q:q + 8192]].to(W.dtype), W).float()
+>                     z = cfg.softcap * torch.tanh(z / cfg.softcap)
+>                     t = Tg[q:q + 8192]
+>                     lp[q:q + 8192] = -F.cross_entropy(z, t, reduction='none').double(); ok[q:q + 8192] = z.argmax(-1) == t
+>                 lp = lp.cpu().numpy(); ok = ok.cpu().numpy()
+>                 np.add.at(ll, O, lp)
+>                 bad = np.zeros(len(keys), dtype=bool); np.logical_or.at(bad, O, ~ok)
+>                 js = np.unique(O); greedy[js] = ~bad[js]
+>                 done += sum(len(seqs[i][0]) for i in bt)
+>                 if bi % 50 == 0:
+>                     print(f'FASTMC batch {bi}/{len(batches)} B={B} T={T} {done / (time.time() - t1):,.0f} tok/s', flush=True)
+>         dt = time.time() - t1
+>         print(f'FASTMC scored {ntok:,} tokens in {dt:.1f} s = {ntok / dt:,.0f} tokens/s ({len(batches)} batches)', flush=True)
+>         LL = {k: (float(ll[j]), bool(greedy[j])) for j, k in enumerate(keys)}
+225,259c236,268
+<     # ---- metrics: lm-eval process_results; groups (mmlu) = mean over all their documents (lm-eval weight_by_size) ----
+<     out = {'ckpt': a.ckpt, 'pairs': len(keys), 'sequences': len(seqs), 'tokens': ntok, 'tokens_per_pair_way': naive,
+<            'score_seconds': round(dt, 1), 'limit': a.limit, 'skipped': skipped}
+<     docs_f = open(a.docs_out, 'w') if a.docs_out else None
+<     for name, lv in groups.items():
+<         tot = collections.defaultdict(float); n_all = 0; per = {}
+<         for ln, (task, by_doc) in lv.items():
+<             sums = collections.defaultdict(float); n = 0
+<             for d, insts in sorted(by_doc.items()):
+<                 insts = sorted(insts, key=lambda i: i.idx)
+<                 res = task.process_results(insts[0].doc, [LL[tuple(i.arguments)] for i in insts])
+<                 for k, v in res.items():
+<                     if isinstance(v, (int, float, bool, np.floating)):
+<                         sums[k] += float(v)
+<                 if docs_f is not None:
+<                     docs_f.write(json.dumps({'task': ln, 'doc_id': d, 'doc': {k: v for k, v in insts[0].doc.items() if isinstance(v, (str, int, float, list))},
+<                                              'metrics': {k: float(v) for k, v in res.items() if isinstance(v, (int, float, bool, np.floating))}}, default=str) + '\n')
+<                 n += 1
+<             per[ln] = {k: round(100 * v / n, 2) for k, v in sums.items()} | {'n': n}
+<             for k, v in sums.items():
+<                 tot[k] += v
+<             n_all += n
+<         r = {k: round(100 * v / n_all, 2) for k, v in tot.items()}; r['n'] = n_all
+<         if len(lv) > 1:
+<             r['subtasks'] = per
+<         out[name] = r
+<         print('FASTMC', name, json.dumps({k: v for k, v in r.items() if k != 'subtasks'}), flush=True)
+<     if all(t in out for t in A8):
+<         pick = lambda t: out[t].get('acc_norm', out[t]['acc']) if t not in ('winogrande', 'boolq') else out[t]['acc']
+<         out['avg8'] = round(sum(pick(t) for t in A8) / 8, 2)
+<     out['seconds'] = round(time.time() - t_start)
+<     if docs_f is not None: docs_f.close()
+<     json.dump(out, open(a.out, 'w'), indent=1)
+<     print('FASTMC_DONE', json.dumps({k: out[k] for k in ('avg8', 'seconds', 'score_seconds') if k in out} |
+<                                     {t: out[t]['acc'] for t in ('mmlu', 'leaderboard_mmlu_pro') if t in out}), flush=True)
+---
+>         # ---- metrics: lm-eval process_results; groups (mmlu) = mean over all their documents (lm-eval weight_by_size) ----
+>         out = {'name': var['name'], 'spec': var.get('spec', {}), 'ckpt': a.ckpt, 'pairs': len(keys), 'sequences': len(seqs), 'tokens': ntok, 'tokens_per_pair_way': naive,
+>                'score_seconds': round(dt, 1), 'limit': a.limit, 'skipped': skipped}
+>         docs_f = open(a.docs_out, 'w') if a.docs_out else None
+>         for name, lv in groups.items():
+>             tot = collections.defaultdict(float); n_all = 0; per = {}
+>             for ln, (task, by_doc) in lv.items():
+>                 sums = collections.defaultdict(float); n = 0
+>                 for d, insts in sorted(by_doc.items()):
+>                     insts = sorted(insts, key=lambda i: i.idx)
+>                     res = task.process_results(insts[0].doc, [LL[tuple(i.arguments)] for i in insts])
+>                     for k, v in res.items():
+>                         if isinstance(v, (int, float, bool, np.floating)):
+>                             sums[k] += float(v)
+>                     if docs_f is not None:
+>                         docs_f.write(json.dumps({'task': ln, 'doc_id': d, 'doc': {k: v for k, v in insts[0].doc.items() if isinstance(v, (str, int, float, list))},
+>                                                  'metrics': {k: float(v) for k, v in res.items() if isinstance(v, (int, float, bool, np.floating))}}, default=str) + '\n')
+>                     n += 1
+>                 per[ln] = {k: round(100 * v / n, 2) for k, v in sums.items()} | {'n': n}
+>                 for k, v in sums.items():
+>                     tot[k] += v
+>                 n_all += n
+>             r = {k: round(100 * v / n_all, 2) for k, v in tot.items()}; r['n'] = n_all
+>             if len(lv) > 1:
+>                 r['subtasks'] = per
+>             out[name] = r
+>             print('FASTMC', name, json.dumps({k: v for k, v in r.items() if k != 'subtasks'}), flush=True)
+>         if all(t in out for t in A8):
+>             pick = lambda t: out[t].get('acc_norm', out[t]['acc']) if t not in ('winogrande', 'boolq') else out[t]['acc']
+>             out['avg8'] = round(sum(pick(t) for t in A8) / 8, 2)
+>         out['seconds'] = round(time.time() - t_start)
+>         if docs_f is not None: docs_f.close()
+>         return out
+260a270,275
+>     import lr_merge
+>     variants = json.load(open(a.variants))
+>     done_names = set()
+>     if os.path.exists(a.out):
+>         done_names = {json.loads(l)['name'] for l in open(a.out) if l.strip()}
+>     bpb_data = LC.text_bytes(a.bpb_docs, LC.DOMAINS)
+261a277,310
+>     def bpb_eval():
+>         res = {}
+>         with torch.inference_mode():
+>             for d, rows in bpb_data.items():
+>                 nll = 0.; nb = 0
+>                 for ids, nbytes in rows:
+>                     x = torch.tensor([ids], device='cuda')
+>                     lg = model(input_ids=x).logits[0].float()
+>                     nll += float(F.cross_entropy(lg[:-1], x[0, 1:], reduction='sum')); nb += nbytes
+>                 res[d] = round(nll / math.log(2) / nb, 5)
+>         return res
+>     for var in variants:
+>         if var['name'] in done_names:
+>             continue
+>         if time.time() - t_start > a.max_seconds:
+>             print('FASTMC_MULTI stop: time budget', flush=True); break
+>         tv = time.time()
+>         spec = lr_merge.materialize(model, var.get('spec', {}))
+>         undo = LC.apply_variant(model, spec)
+>         try:
+>             out = score_variant(var, spec)
+>             out['bpb'] = bpb_eval(); out['bpb_mean7'] = round(float(np.mean([out['bpb'][d] for d in LC.DOMAINS if d != 'chat_plain'])), 5)
+>             out['params_total'], out['params_active'] = LC.param_count(model, spec)
+>             out['n_blocks'] = len(model.blocks); out['variant_seconds'] = round(time.time() - tv)
+>         finally:
+>             undo()
+>         out.pop('spec_obj', None)
+>         with open(a.out, 'a') as fo:
+>             fo.write(json.dumps(out, default=str) + '\n')
+>         print('FASTMC_MULTI', json.dumps({k: out.get(k) for k in ('name', 'avg8', 'bpb_mean7', 'params_total', 'variant_seconds')} | {'mmlu': out['mmlu']['acc']}), flush=True)
+>     print('FASTMC_MULTI_DONE', round(time.time() - t_start), 's', flush=True)
+> 
+> 
+> 

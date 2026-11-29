@@ -1,0 +1,86 @@
+[
+{
+"name": "x24q",
+"spec": {}
+},
+{
+"name": "drop_L00",
+"spec": {
+"drop": [
+0
+]
+}
+},
+{
+"name": "drop_L01",
+"spec": {
+"drop": [
+1
+]
+}
+},
+{
+"name": "drop_L02",
+"spec": {
+"drop": [
+2
+]
+}
+},
+{
+"name": "drop_L03",
+"spec": {
+"drop": [
+3
+]
+}
+},
+{
+"name": "drop_L04",
+"spec": {
+"drop": [
+4
+]
+}
+},
+{
+"name": "drop_L05",
+"spec": {
+"drop": [
+5
+]
+}
+},
+{
+"name": "drop_L06",
+"spec": {
+"drop": [
+6
+]
+}
+},
+{
+"name": "drop_L07",
+"spec": {
+"drop": [
+7
+]
+}
+},
+{
+"name": "drop_L08",
+"spec": {
+"drop": [
+8
+]
+}
+},
+{
+"name": "drop_L09",
+"spec": {
+"drop": [
+9
+]
+}
+}
+]

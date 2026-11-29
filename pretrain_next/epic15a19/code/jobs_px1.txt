@@ -1,0 +1,9 @@
+# round 1: 0..1000 ; round 2: 1000..2000 (WSD: warmup 200, last 400 steps linear to 10%). LR 1.5e-3 Muon for all (conservative: arch W1 at 3e-3 had last-layer resid RMS 35 > abort 32, see stability_history).
+1 px_base /opt/pretrain_next/epic15a19_20261129/configs/proxy_base_d1536_L9_e44x704k3.json 1.5e-3 2000 400 1000
+1 px_A /opt/pretrain_next/epic15a19_20261129/configs/proxy_A_d1024_L9_e64x704k4.json 1.5e-3 2000 400 1000
+1 px_B /opt/pretrain_next/epic15a19_20261129/configs/proxy_B_d1280_L9_e60x576k3.json 1.5e-3 2000 400 1000
+1 px_C /opt/pretrain_next/epic15a19_20261129/configs/proxy_C_d1536_L9_e80x384k2.json 1.5e-3 2000 400 1000
+2 px_base /opt/pretrain_next/epic15a19_20261129/configs/proxy_base_d1536_L9_e44x704k3.json 1.5e-3 2000 400 2000
+2 px_A /opt/pretrain_next/epic15a19_20261129/configs/proxy_A_d1024_L9_e64x704k4.json 1.5e-3 2000 400 2000
+2 px_B /opt/pretrain_next/epic15a19_20261129/configs/proxy_B_d1280_L9_e60x576k3.json 1.5e-3 2000 400 2000
+2 px_C /opt/pretrain_next/epic15a19_20261129/configs/proxy_C_d1536_L9_e80x384k2.json 1.5e-3 2000 400 2000

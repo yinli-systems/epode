@@ -1,0 +1,7 @@
+{
+ "name": "dup3_top12_sh6144_s0.5",
+ "copies": 3,
+ "shared_ff": 6144,
+ "sigma": 0.5,
+ "seed": 20261129
+}

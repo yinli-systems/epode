@@ -1,0 +1,21 @@
+{
+ "vocab": 65536,
+ "d": 1536,
+ "n_layer": 9,
+ "n_head": 12,
+ "n_kv": 2,
+ "head_dim": 128,
+ "n_dense": 1,
+ "dense_ff": 4608,
+ "n_exp": 80,
+ "top_k": 4,
+ "exp_ff": 384,
+ "shared_ff": 768,
+ "seq": 4096,
+ "window": 1024,
+ "global_every": 4,
+ "rope_theta": 100000.0,
+ "rope_theta_global": 1000000.0,
+ "softcap": 30.0,
+ "aux_alpha": 0.0001
+}

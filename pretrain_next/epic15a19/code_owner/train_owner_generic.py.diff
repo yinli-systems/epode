@@ -1,0 +1,25 @@
+--- orig/train_quack_owner_v1.py	2026-11-29 15:17:47
++++ train_owner_generic.py	2026-11-29 17:07:35
+@@ -33,7 +33,7 @@
+ import argparse, math, glob, json, os, subprocess, sys, time, hashlib, re, gc
+ import owner_integration_contract as OIC
+ OIC.verify_static_sources(__file__)
+-import owner_cache_backend as OCB
++import owner_cache_backend_generic as OCB   # epic15a19 generic: shape requires follow the model config (see .diff)
+ import exact_transpose_runtime as ETR
+ import quack_owner_runtime as QOR
+ OIC.assert_modules({'exact_transpose_runtime': ETR, 'quack_owner_runtime': QOR})
+@@ -295,7 +295,12 @@
+     if os.environ.get('KF_DG_WGRAD') == '1' or os.environ.get('KF_TE_FUSE_WGRAD') == '1':   # the Shadow hook must tolerate None grads (moe_dg_wgrad.py)
+         import moe_dg_wgrad
+         moe_dg_wgrad.patch_shadow_hook(K)
+-    shadow = OCB.OwnerCacheShadow(model, muon, RANK, WORLD, hook_factory=K.Shadow._hook, runtime=QOR.QuackOwnerRuntime())
++    if os.environ.get('EPIC15A19_C_TILEMAP'):   # epic15a19: measured C tile map (code_owner/quack_c_runtime.py)
++        import quack_c_runtime as QCR
++        _rt = QCR.QuackCRuntime()
++    else:
++        _rt = QOR.QuackOwnerRuntime()
++    shadow = OCB.OwnerCacheShadow(model, muon, RANK, WORLD, hook_factory=K.Shadow._hook, runtime=_rt)
+     muon_all = muon
+     if PAIR:
+         muon = [p for p in muon if shadow.owns(p)]

@@ -2,7 +2,7 @@
 +++ mix_next.py	2026-11-28 21:13:01
 @@ -1,86 +1,44 @@
  #!/usr/bin/env python3
--"""mid41: long Dolmino-style mid-training mix for Saga 7B (plan 2026-11-20, reports/improve_plan_1120.md).
+-"""mid41: long Dolmino-style mid-training mix for Saga 7B.
 +"""Mid-training / anneal mix of the flagship from recipe/recipe_flagship15b6.json (pretrain_next copy of mix_mid41.py).
  
 -Run: from the full stable3 state at step 8,000 (LR 3.70e-4), linear decay to a tenth over D steps (~20B tokens).
@@ -16,7 +16,7 @@
 -  math   16   tinyGSM-MIND, tulu_math, MetaMath GSM, OpenMathReasoning, MathCoder2 synth, FineMath, web maths, SwallowMath
 -  code    9   Crane / Swallow / Stack-Edu code, HumanEval-style functions
 -  qa      3   FLAN, wiki RC-QA, reading comprehension
--  fmt     3.5 mid39 exam / format / benchmark-template sets 
+-  fmt     3.5 mid39 exam / format / benchmark-template sets
 -  zh      1.5 Chinese edu / wiki (keeps the zh BPB from drifting further)
 -Each domain's passes over its available tokens are capped (CAP); the share a capped domain cannot use goes to the uncapped
 -domains of the same group. Fails on missing data or if any domain still exceeds CAP.

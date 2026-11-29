@@ -1,0 +1,90 @@
+[
+{
+"name": "zshared_L17",
+"spec": {
+"zero_shared": [
+17
+]
+}
+},
+{
+"name": "zshared_L18",
+"spec": {
+"zero_shared": [
+18
+]
+}
+},
+{
+"name": "zshared_L19",
+"spec": {
+"zero_shared": [
+19
+]
+}
+},
+{
+"name": "zshared_L20",
+"spec": {
+"zero_shared": [
+20
+]
+}
+},
+{
+"name": "zshared_L21",
+"spec": {
+"zero_shared": [
+21
+]
+}
+},
+{
+"name": "zshared_L22",
+"spec": {
+"zero_shared": [
+22
+]
+}
+},
+{
+"name": "zshared_L23",
+"spec": {
+"zero_shared": [
+23
+]
+}
+},
+{
+"name": "zrouted_L02",
+"spec": {
+"zero_routed": [
+2
+]
+}
+},
+{
+"name": "zrouted_L03",
+"spec": {
+"zero_routed": [
+3
+]
+}
+},
+{
+"name": "zrouted_L04",
+"spec": {
+"zero_routed": [
+4
+]
+}
+},
+{
+"name": "zrouted_L05",
+"spec": {
+"zero_routed": [
+5
+]
+}
+}
+]

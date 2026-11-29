@@ -1,0 +1,10 @@
+# round 10a: clean baseline x3 (best config of round 9, original trainer), CPU+GPU profile, uneven split, pinned data / gc
+R10_base1 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 TRAINER=/opt/pretrain_next/code/train_text13_pair.py
+R10_pin /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1
+R10_base2 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 TRAINER=/opt/pretrain_next/code/train_text13_pair.py
+R10_pin_gc /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+R10_base3 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 TRAINER=/opt/pretrain_next/code/train_text13_pair.py
+R10_pin_gc_pdl /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_PDL=1
+R10_prof_cpu /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 12 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_PROFILE_AT=10 KF_PROFILE_STEPS=1 KF_PROFILE_CPU=1
+R10_split17_15 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_PAIR_SHARE=17,15
+R10_split15_17 /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_PAIR_SHARE=15,17

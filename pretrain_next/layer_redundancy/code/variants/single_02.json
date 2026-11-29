@@ -1,0 +1,90 @@
+[
+{
+"name": "drop_L21",
+"spec": {
+"drop": [
+21
+]
+}
+},
+{
+"name": "drop_L22",
+"spec": {
+"drop": [
+22
+]
+}
+},
+{
+"name": "drop_L23",
+"spec": {
+"drop": [
+23
+]
+}
+},
+{
+"name": "zattn_L00",
+"spec": {
+"zero_attn": [
+0
+]
+}
+},
+{
+"name": "zattn_L01",
+"spec": {
+"zero_attn": [
+1
+]
+}
+},
+{
+"name": "zattn_L02",
+"spec": {
+"zero_attn": [
+2
+]
+}
+},
+{
+"name": "zattn_L03",
+"spec": {
+"zero_attn": [
+3
+]
+}
+},
+{
+"name": "zattn_L04",
+"spec": {
+"zero_attn": [
+4
+]
+}
+},
+{
+"name": "zattn_L05",
+"spec": {
+"zero_attn": [
+5
+]
+}
+},
+{
+"name": "zattn_L06",
+"spec": {
+"zero_attn": [
+6
+]
+}
+},
+{
+"name": "zattn_L07",
+"spec": {
+"zero_attn": [
+7
+]
+}
+}
+]

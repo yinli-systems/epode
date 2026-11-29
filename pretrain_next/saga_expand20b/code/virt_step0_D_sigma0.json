@@ -1,0 +1,11 @@
+{
+ "spec": {
+  "name": "dup3_top12_sh6144_sigma0",
+  "copies": 3,
+  "shared_ff": 6144,
+  "sigma": 0.0,
+  "seed": 20261129
+ },
+ "delta": null,
+ "src": "/opt/saga_import/x24q/x24q.f16.pt"
+}

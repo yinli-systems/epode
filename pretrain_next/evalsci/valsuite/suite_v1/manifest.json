@@ -1,0 +1,442 @@
+{
+ "built": "2026-11-28 23:04 UTC",
+ "seed": 20261129,
+ "bench_files": 62,
+ "bench_ngrams": 21483047,
+ "slices": {
+  "wiki_en": {
+   "path": "/opt/keyframe-v12-20261106/tok/heldout/wiki_en.jsonl",
+   "lang": "en",
+   "domain": "encyclopedic",
+   "contam": {
+    "v12_saga7b_lineage": "partly seen: 101/150 of the first 150 held-out docs were found in the 65K reels (decon_scan18, 2026-11-11); the reels are deleted, so per-doc status beyond that is unknown",
+    "note_verse_canto": "unknown (different data pipelines; same public sources)",
+    "flagship": "unseen by construction once valsuite_13gram.npy is merged into the builder table"
+   },
+   "read": 1078,
+   "short_or_junk": 104,
+   "bench_13gram": 1,
+   "dup": 0,
+   "kept": {
+    "b1k": 350,
+    "b4k": 23
+   },
+   "probe_pool": 600,
+   "bytes": {
+    "b1k": 616778,
+    "b4k": 357250
+   }
+  },
+  "wiki_zh": {
+   "path": "/opt/keyframe-v12-20261106/tok/heldout/wiki_zh.jsonl",
+   "lang": "zh",
+   "domain": "encyclopedic",
+   "contam": {
+    "v12_saga7b_lineage": "partly seen: 0/150 of the first 150 held-out docs were found in the 65K reels (decon_scan18, 2026-11-11); the reels are deleted, so per-doc status beyond that is unknown",
+    "note_verse_canto": "unknown (different data pipelines; same public sources)",
+    "flagship": "unseen by construction once valsuite_13gram.npy is merged into the builder table"
+   },
+   "read": 3818,
+   "short_or_junk": 1743,
+   "bench_13gram": 11,
+   "dup": 0,
+   "kept": {
+    "b1k": 500,
+    "b4k": 50
+   },
+   "probe_pool": 1514,
+   "bytes": {
+    "b1k": 609023,
+    "b4k": 786050
+   }
+  },
+  "edu_en": {
+   "path": "/opt/keyframe-v12-20261106/tok/heldout/edu_en.jsonl",
+   "lang": "en",
+   "domain": "web_edu",
+   "contam": {
+    "v12_saga7b_lineage": "partly seen: 34/150 of the first 150 held-out docs were found in the 65K reels (decon_scan18, 2026-11-11); the reels are deleted, so per-doc status beyond that is unknown",
+    "note_verse_canto": "unknown (different data pipelines; same public sources)",
+    "flagship": "unseen by construction once valsuite_13gram.npy is merged into the builder table"
+   },
+   "read": 2213,
+   "short_or_junk": 0,
+   "bench_13gram": 5,
+   "dup": 0,
+   "kept": {
+    "b1k": 500,
+    "b4k": 71
+   },
+   "probe_pool": 1200,
+   "bytes": {
+    "b1k": 1345797,
+    "b4k": 1110945
+   }
+  },
+  "math_en": {
+   "path": "/opt/keyframe-v12-20261106/tok/heldout/math.jsonl",
+   "lang": "en",
+   "domain": "math",
+   "contam": {
+    "v12_saga7b_lineage": "partly seen: 140/150 of the first 150 held-out docs were found in the 65K reels (decon_scan18, 2026-11-11); the reels are deleted, so per-doc status beyond that is unknown",
+    "note_verse_canto": "unknown (different data pipelines; same public sources)",
+    "flagship": "unseen by construction once valsuite_13gram.npy is merged into the builder table"
+   },
+   "read": 995,
+   "short_or_junk": 117,
+   "bench_13gram": 23,
+   "dup": 0,
+   "kept": {
+    "b1k": 350,
+    "b4k": 35
+   },
+   "probe_pool": 400,
+   "bytes": {
+    "b1k": 932577,
+    "b4k": 550527
+   }
+  },
+  "mathweb_en": {
+   "path": "/opt/keyframe-v12-20261106/tok/heldout/math_web.jsonl",
+   "lang": "en",
+   "domain": "math_web",
+   "contam": {
+    "v12_saga7b_lineage": "partly seen: 128/150 of the first 150 held-out docs were found in the 65K reels (decon_scan18, 2026-11-11); the reels are deleted, so per-doc status beyond that is unknown",
+    "note_verse_canto": "unknown (different data pipelines; same public sources)",
+    "flagship": "unseen by construction once valsuite_13gram.npy is merged into the builder table"
+   },
+   "read": 345,
+   "short_or_junk": 38,
+   "bench_13gram": 12,
+   "dup": 0,
+   "kept": {
+    "b1k": 200,
+    "b4k": 12
+   },
+   "probe_pool": 60,
+   "bytes": {
+    "b1k": 560814,
+    "b4k": 187073
+   }
+  },
+  "code_py": {
+   "path": "/opt/keyframe-v12-20261106/tok/heldout/code_py.jsonl",
+   "lang": "python",
+   "domain": "code",
+   "contam": {
+    "v12_saga7b_lineage": "partly seen: 24/150 of the first 150 held-out docs were found in the 65K reels (decon_scan18, 2026-11-11); the reels are deleted, so per-doc status beyond that is unknown",
+    "note_verse_canto": "unknown (different data pipelines; same public sources)",
+    "flagship": "unseen by construction once valsuite_13gram.npy is merged into the builder table"
+   },
+   "read": 1122,
+   "short_or_junk": 0,
+   "bench_13gram": 36,
+   "dup": 0,
+   "kept": {
+    "b1k": 350,
+    "b4k": 47
+   },
+   "probe_pool": 650,
+   "bytes": {
+    "b1k": 900703,
+    "b4k": 723230
+   }
+  },
+  "code_doc": {
+   "path": "/opt/keyframe-v12-20261106/tok/heldout/code_doc.jsonl",
+   "lang": "en",
+   "domain": "code_doc",
+   "contam": {
+    "v12_saga7b_lineage": "partly seen: 133/150 of the first 150 held-out docs were found in the 65K reels (decon_scan18, 2026-11-11); the reels are deleted, so per-doc status beyond that is unknown",
+    "note_verse_canto": "unknown (different data pipelines; same public sources)",
+    "flagship": "unseen by construction once valsuite_13gram.npy is merged into the builder table"
+   },
+   "read": 701,
+   "short_or_junk": 0,
+   "bench_13gram": 0,
+   "dup": 0,
+   "kept": {
+    "b1k": 300,
+    "b4k": 6
+   },
+   "probe_pool": 300,
+   "bytes": {
+    "b1k": 452598,
+    "b4k": 94665
+   }
+  },
+  "books_en": {
+   "path": "/workspace/saga_data_v2_20261125/raw/doab/doab-0000.json.gz",
+   "lang": "en",
+   "domain": "books",
+   "contam": {
+    "v12_saga7b_lineage": "DOAB (common-pile doab_filtered, downloaded 2026-11-25, DATA_READY training_started=false) is in no recorded Epode/Saga mix (mixes have pg19_28 / textbook19 only); web copies of some books are possible",
+    "note_verse_canto": "not in any recorded mix; web copies possible",
+    "flagship": "unseen by construction (blocklist)"
+   },
+   "read": 3125,
+   "short_or_junk": 8,
+   "bench_13gram": 5,
+   "dup": 0,
+   "kept": {
+    "b1k": 200,
+    "b4k": 150,
+    "b16k": 150
+   },
+   "probe_pool": 150,
+   "bytes": {
+    "b1k": 482058,
+    "b4k": 2327401,
+    "b16k": 9539875
+   }
+  },
+  "edubooks_en": {
+   "path": "/workspace/saga_data_v2_20261125/raw/pressbooks/pressbooks-0000.json.gz",
+   "lang": "en",
+   "domain": "edu_books",
+   "contam": {
+    "v12_saga7b_lineage": "Pressbooks OER pages are on the open web: some may be inside fineweb-edu (possible, not measured)",
+    "note_verse_canto": "possible via web crawl",
+    "flagship": "unseen by construction (blocklist)"
+   },
+   "read": 5698,
+   "short_or_junk": 21,
+   "bench_13gram": 6,
+   "dup": 0,
+   "kept": {
+    "b1k": 250,
+    "b4k": 120
+   },
+   "probe_pool": 200,
+   "bytes": {
+    "b1k": 487135,
+    "b4k": 1896638
+   }
+  },
+  "science_en": {
+   "path": "/workspace/saga_data_v2_20261125/raw/libretexts/libretexts-0000.json.gz",
+   "lang": "en",
+   "domain": "science_edu",
+   "contam": {
+    "v12_saga7b_lineage": "LibreTexts pages are on the open web: some may be inside fineweb-edu (possible, not measured)",
+    "note_verse_canto": "possible via web crawl",
+    "flagship": "unseen by construction (blocklist)"
+   },
+   "read": 704,
+   "short_or_junk": 1,
+   "bench_13gram": 32,
+   "dup": 0,
+   "kept": {
+    "b1k": 250,
+    "b4k": 120
+   },
+   "probe_pool": 200,
+   "bytes": {
+    "b1k": 823118,
+    "b4k": 1902870
+   }
+  },
+  "papers_en": {
+   "path": "/workspace/saga_data_v2_20261125/raw/dolmino_pes2o/data/pes2o/pes2o-0000.json.gz",
+   "lang": "en",
+   "domain": "science_papers",
+   "contam": {
+    "v12_saga7b_lineage": "LIKELY SEEN: pes2o16_v7 is in mix7b65_v12 and mid41 (same papers, other release); use for deltas only",
+    "note_verse_canto": "likely seen (pes2o is a standard source)",
+    "flagship": "unseen by construction (blocklist)"
+   },
+   "read": 401,
+   "short_or_junk": 0,
+   "bench_13gram": 0,
+   "dup": 0,
+   "kept": {
+    "b1k": 300
+   },
+   "probe_pool": 100,
+   "bytes": {
+    "b1k": 404876
+   }
+  }
+ },
+ "probes": {
+  "math_verified": {
+   "n": 3000,
+   "bench_13gram_dropped": 0,
+   "note": "procedural word problems (10 families, en 65% / zh 35%): step NLL, numeric-result NLL, answer NLL, contrastive (one step wrong / answer wrong), 4-way answer MC; contam={\"all_lineages\": \"unseen: generated procedurally on build day (seeded); answers verified by code\"}"
+  },
+  "chat_end": {
+   "n": 744,
+   "bench_13gram_dropped": 0,
+   "note": "chat stop probe on the maths items: log P(END) right after the answer line vs after the first step"
+  },
+  "code_pairs": {
+   "n": 800,
+   "bench_13gram_dropped": 0,
+   "note": "Python functions from 12 templates with fresh names: correct body vs a corrupted body that FAILS the tests (checked by execution at build time); also the bare-`pass` stub margin"
+  },
+  "code_functions": {
+   "n": 500,
+   "bench_13gram_dropped": 0,
+   "note": "held-out real Python functions (ast): body bits-per-byte, next-line exact match (greedy), `pass`-stub preference"
+  },
+  "cloze_mc": {
+   "n": 1974,
+   "bench_13gram_dropped": 0,
+   "note": "number (year) and entity cloze from held-out encyclopedic / book text, 4 options (gold + 3 same-type distractors): MC accuracy (sum and per-byte) and gold-span bits per byte"
+  },
+  "fact_pairs": {
+   "n": 1974,
+   "bench_13gram_dropped": 0,
+   "note": "contrastive facts: whole sentence remainder with the true year/entity vs a swapped one (pairwise accuracy, margin)"
+  },
+  "eot_doc": {
+   "n": 1116,
+   "bench_13gram_dropped": 0,
+   "note": "whole short documents: log P(EOT) at the true end vs at a mid-document line break; AUC"
+  },
+  "repetition": {
+   "n": 988,
+   "bench_13gram_dropped": 0,
+   "note": "repetition propensity: continuation = repeat the last sentence (loop) vs the true next sentence, after 0 / 1 / 2 repeats"
+  }
+ },
+ "missing_slices": {
+  "web_ar / wiki_ar / books_ar": "no Arabic text on any pod (2026-11-29). Builder accepts any jsonl/json.gz/parquet source: add a post-cutoff Arabic Wikipedia / news dump, then register it in SOURCES",
+  "web_zh / books_zh / news_zh": "only wiki_zh is available",
+  "web_en (generic, non-edu)": "only fineweb-edu style edu_en is available (DCLM raw is not on the pods)",
+  "code by language (c/cpp/java/js/ts/go/rust/sql/shell)": "only Python + code documentation; stack-edu raw is deleted",
+  "post-cutoff (time-split) text": "the strongest guarantee for OLD checkpoints; needs a fresh download"
+ },
+ "files": {
+  "lm/books_en.b16k.jsonl": {
+   "bytes": 9700463,
+   "sha256": "8224f87161edf17a4f5dec37497fed13a75981d1088a0e2d807c111b7e78609d"
+  },
+  "lm/books_en.b1k.jsonl": {
+   "bytes": 593644,
+   "sha256": "a279c1d4105015f25b183ccbeec7bb24bf3313cfe0296afde8060e729c3534f5"
+  },
+  "lm/books_en.b4k.jsonl": {
+   "bytes": 2430226,
+   "sha256": "1e6707ccf0871ede2a68f03577f7c23ee2dbc80eee4e152d625275a2ef625829"
+  },
+  "lm/code_doc.b1k.jsonl": {
+   "bytes": 626802,
+   "sha256": "615896cb4a6ef23cd77e2f622b1bbd3040498e11c921c0524d6fa120109584b2"
+  },
+  "lm/code_doc.b4k.jsonl": {
+   "bytes": 98735,
+   "sha256": "00700315386c1896967752093fc91a587924e6711dbb605cc00428ca2606a0ac"
+  },
+  "lm/code_py.b1k.jsonl": {
+   "bytes": 1137457,
+   "sha256": "dbd4de0688176a24cfa408c0021703c5d204f1b70411c0baaf754df25d678739"
+  },
+  "lm/code_py.b4k.jsonl": {
+   "bytes": 779531,
+   "sha256": "c47ff381895c9bc15b6c052afac06f822a19acee880d93c4a82c76ae628f3b82"
+  },
+  "lm/edu_en.b1k.jsonl": {
+   "bytes": 1632631,
+   "sha256": "7098d5fe0ff0000d9eb020d2ea4950c74cb9ef01783561df7f82c9df53893994"
+  },
+  "lm/edu_en.b4k.jsonl": {
+   "bytes": 1155294,
+   "sha256": "8e8095f6710797ca389e3f14049ad6963e4aaff21ae5979a4277dbdcbf6dbe92"
+  },
+  "lm/edubooks_en.b1k.jsonl": {
+   "bytes": 602610,
+   "sha256": "21edb4af55810841988ed644dfb704674034317fa5ffc708858e12cf819b7b6c"
+  },
+  "lm/edubooks_en.b4k.jsonl": {
+   "bytes": 1962310,
+   "sha256": "d673a17aba565e575460945f9d96477e0668862a464b7463d1b21ab011a616b9"
+  },
+  "lm/math_en.b1k.jsonl": {
+   "bytes": 1153577,
+   "sha256": "c6c3b574409bb41083cd363185a38fb5e4fb0db62b8dc50ea9d464135b869d0c"
+  },
+  "lm/math_en.b4k.jsonl": {
+   "bytes": 579963,
+   "sha256": "d6223558ef5db3a90229633e086a79badbb0ad6b2d9f066c9769e1fdb50dd3b9"
+  },
+  "lm/mathweb_en.b1k.jsonl": {
+   "bytes": 688387,
+   "sha256": "41b9fe426cc23ea60b0f74fabb2ae55a6850ec388c883941c1339b752a0f7df5"
+  },
+  "lm/mathweb_en.b4k.jsonl": {
+   "bytes": 197234,
+   "sha256": "d27da3b5bd27c10e4cb39cf3e8d63d1022ccb64e0410b689e69a2e81a4ae225c"
+  },
+  "lm/papers_en.b1k.jsonl": {
+   "bytes": 547475,
+   "sha256": "61e88f08bbae02cd7094795f070632a99561489a6ec87158438381a62f10fad0"
+  },
+  "lm/science_en.b1k.jsonl": {
+   "bytes": 949799,
+   "sha256": "5ed995f96340ed2cd8f0b504cabe208f7e54d3605d3632aea5711a08cc56d9e9"
+  },
+  "lm/science_en.b4k.jsonl": {
+   "bytes": 1982049,
+   "sha256": "a18b1cb96ffdda1c8af7b12c1228282aaa4f56a91dd394995457f12749c4d0b1"
+  },
+  "lm/wiki_en.b1k.jsonl": {
+   "bytes": 825671,
+   "sha256": "d585ce65aa802f6140322cc63d592f62a4a91e63b9ab287b67e680de1ea96c2c"
+  },
+  "lm/wiki_en.b4k.jsonl": {
+   "bytes": 372960,
+   "sha256": "e482b5041791046d0052be3c992b263bb48414778df8d3e9652395f222bb2505"
+  },
+  "lm/wiki_zh.b1k.jsonl": {
+   "bytes": 905781,
+   "sha256": "7d61f6991e94c4a281008d92aaaf89e5aa6b7ac6571e6f10ed74aa097531192a"
+  },
+  "lm/wiki_zh.b4k.jsonl": {
+   "bytes": 820567,
+   "sha256": "cca4afdd48ae2d16d9aab6d9d14034ea9516b63965e78793e3b604e8f23acd84"
+  },
+  "probes/chat_end.jsonl": {
+   "bytes": 220193,
+   "sha256": "89eff2cfa066722d18263a8085ea1b5f9e3b9856739abfad5c1f3e02e81558c1"
+  },
+  "probes/cloze_mc.jsonl": {
+   "bytes": 3137339,
+   "sha256": "65f1112e713da0104898835955c3a8837bae4a1aac129d0bf99fe288ff2faa93"
+  },
+  "probes/code_functions.jsonl": {
+   "bytes": 865225,
+   "sha256": "f30f47d8385afbe16b60bc223beb0c909d91cf5235be7c29e75c3008e3c0b658"
+  },
+  "probes/code_pairs.jsonl": {
+   "bytes": 489089,
+   "sha256": "cde0d361657ee9791085a1dc08f49a45d25087ce54da7f7dbfb1924dc639c68f"
+  },
+  "probes/eot_doc.jsonl": {
+   "bytes": 3412470,
+   "sha256": "c75c178e50a309681408e8b233fff348e08c3ffd7381e8fde8f6990886c2d07c"
+  },
+  "probes/fact_pairs.jsonl": {
+   "bytes": 3248283,
+   "sha256": "4f6d99f6c36649de286fd7e86fbc4cd1c869d8c84fc99238f7821f4e3081f11c"
+  },
+  "probes/math_verified.jsonl": {
+   "bytes": 1449253,
+   "sha256": "e9a346e58a907ab3736cee1cb247ca36a1d53f4556a5a04de35b13a266532eea"
+  },
+  "probes/repetition.jsonl": {
+   "bytes": 1229716,
+   "sha256": "fec80e39de941fa18d34f170a9d4e15571546d99bd1f84a0c57e02987cc28882"
+  },
+  "valsuite_13gram.npy": {
+   "bytes": 55511136,
+   "sha256": "3c9cc6c3fd68a310167af44c378710094c8620b5bf702246eedd3387bf55a6e3"
+  },
+  "valsuite_doc_hashes.npy": {
+   "bytes": 34800,
+   "sha256": "c3497365c8c387e6febfdf089c27687686ea85c7bc2083a1e44d47906e204a38"
+  }
+ },
+ "blocklist_ngrams": 6938876,
+ "total_bytes": 99340670
+}

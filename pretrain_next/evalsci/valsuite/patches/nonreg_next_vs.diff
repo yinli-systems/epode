@@ -1,0 +1,33 @@
+--- ../../code/nonreg_next.py	2026-11-28 21:13:11
++++ nonreg_next_vs.py	2026-11-29 03:18:38
+@@ -12,14 +12,29 @@
+ LONG = os.environ.get('NONREG_LONG') == '1'
+ LOWER = {'signoff', 'endq', 'abrupt', 'template', 'rep4', 'loop', 'trunc', 'copy_prev', 'opener', 'stress_loop', 'stress_loop_mt',
+          'stress_trunc', 'he_pass_only', 'he_bare_pass'}
+-SKIP = (() if LONG else ('niah', 'mdqa')) + ('judge_n', 'seconds', 'mc_err', 'gen_err')
++SKIP = (() if LONG else ('niah', 'mdqa', 'vs_pos_nll_8192', 'vs_pos_nll_16384', 'vs_bpb_books_en_b16k')) + ('judge_n', 'seconds', 'mc_err', 'gen_err')
+ 
+ 
++# evalsci/valsuite: vs_* metrics from score_valsuite.py (its <out>.summary.json can be merged into summary.json). Directions
++# and floors come from gate_valsuite.RULES (single source of truth). Without item-level files this gate uses the floors only;
++# gate_valsuite.py NEW.json REF.json is stricter (paired bootstrap: tol = max(floor, 2 x paired SE)).
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
++sys.path.insert(0, os.environ.get('VALSUITE_DIR', '/opt/pretrain_next/evalsci/valsuite'))
++try:
++    import gate_valsuite as _VS
++except Exception:                                              # valsuite not deployed: vs_* keys are skipped, nothing else changes
++    _VS = None
++
++
+ def lower(k):
++    if k.startswith('vs_') and _VS is not None:
++        return not _VS.rule(k)[0]
+     return k in LOWER or k.startswith('bpb')
+ 
+ 
+ def tol(k):
++    if k.startswith('vs_') and _VS is not None:
++        return _VS.rule(k)[1]                    # score_valsuite reports accuracies as fractions: floor 0.01 = 1 point
+     if k.startswith('bpb'): return 0.003
+     if k.startswith(('niah', 'mdqa')): return 3.0
+     if k.startswith('fr_'): return 3.5        # frontier sets are small (30-500 items): ~1 binomial stderr

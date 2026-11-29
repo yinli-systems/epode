@@ -1,0 +1,34 @@
+--- orig/test_cpu_owner.py	2026-11-29 15:17:47
++++ test_cpu_owner_generic.py	2026-11-29 15:23:45
+@@ -16,7 +16,7 @@
+     import transformer_engine.pytorch
+     import cloudpickle
+     import quack_owner_runtime as R
+-    import owner_cache_backend as OCB
++    import owner_cache_backend_generic as OCB   # epic15a19 generic
+     import owner_integration_contract as OIC
+     C = R.C
+     checks = []
+@@ -146,11 +146,19 @@
+                     and any(isinstance(t, ast.Name) and t.id == 'M' for t in x.targets)]
+         check('actual_owner_uses_runtime_two_GMMs_' + name,
+               len(calls) == 2 and len(assigned) == 1 and assigned[0].endswith('.runtime.M'))
+-    manifest = OIC.verify_static_sources(str(C.ROOT / 'train_quack_owner_v1.py'), verify_data=True)
+-    check('actual_trainer_byte_identical', C.sha(C.ROOT / 'train_quack_owner_v1.py') == C.sha(C.BASE / 'train_quack_owner_v1.py'))
++    # epic15a19 generic: shim OIC + generic trainer; trainer differs from the original by the one OCB import line only
++    GT = Path(OIC.__file__).resolve().parent / 'train_owner_generic.py'
++    check('shim_OIC_in_use', getattr(OIC, 'GENERIC', False) is True)
++    manifest = OIC.verify_static_sources(str(GT), verify_data=True)
++    check('original_trainer_still_byte_identical', C.sha(C.ROOT / 'train_quack_owner_v1.py') == C.sha(C.BASE / 'train_quack_owner_v1.py'))
++    import difflib
++    d = [l for l in difflib.unified_diff((C.ROOT / 'train_quack_owner_v1.py').read_text().splitlines(), GT.read_text().splitlines(), n=0, lineterm='')
++         if l[:1] in '+-' and not l.startswith(('+++', '---'))]
++    check('generic_trainer_only_backend_import_changed', len(d) == 2 and d[0] == '-import owner_cache_backend as OCB'
++          and d[1].startswith('+import owner_cache_backend_generic as OCB'))
+     check('actual_map_frozen_reverified', manifest['tilemap_owner_proof'] == C.verify())
+     check('CUDA_uninitialized_at_end', not torch.cuda.is_initialized())
+-    result = dict(schema='quack_tilemap_owner_CPU.v1', passed=True, GPU_executed=False, CUDA_initialized=False,
++    result = dict(schema='quack_tilemap_owner_CPU_generic.v1', passed=True, GPU_executed=False, CUDA_initialized=False,
+         test_count=len(checks), tests=checks, runtime_sha256=C.sha(R.__file__),
+         contract_sha256=C.sha(C.__file__), test_sha256=C.sha(__file__),
+         manifest_sha256=C.sha(C.ROOT / 'source_manifest_v1.json'), selected_map_sha256=C.sha(C.MAP_PATH),

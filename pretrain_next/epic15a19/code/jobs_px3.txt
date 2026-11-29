@@ -1,0 +1,3 @@
+# epic15a19 jobs_px3: lower-priority C-proxy ablations moved out of jobs_px2 at 13:05 UTC; run only if time allows before the 15:15 cutoff.
+1 pxC_aux0_h1000 /opt/pretrain_next/epic15a19_20261129/configs/proxy_C_d1536_L9_e80x384k2_aux0.json 1.5e-3 1000 200 1000
+1 pxC_seed18_h1000 /opt/pretrain_next/epic15a19_20261129/configs/proxy_C_d1536_L9_e80x384k2.json 1.5e-3 1000 200 1000 KF_SEED=18

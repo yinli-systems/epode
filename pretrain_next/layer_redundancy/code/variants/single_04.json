@@ -1,0 +1,90 @@
+[
+{
+"name": "zattn_L19",
+"spec": {
+"zero_attn": [
+19
+]
+}
+},
+{
+"name": "zattn_L20",
+"spec": {
+"zero_attn": [
+20
+]
+}
+},
+{
+"name": "zattn_L21",
+"spec": {
+"zero_attn": [
+21
+]
+}
+},
+{
+"name": "zattn_L22",
+"spec": {
+"zero_attn": [
+22
+]
+}
+},
+{
+"name": "zattn_L23",
+"spec": {
+"zero_attn": [
+23
+]
+}
+},
+{
+"name": "zffn_L00",
+"spec": {
+"zero_ffn": [
+0
+]
+}
+},
+{
+"name": "zffn_L01",
+"spec": {
+"zero_ffn": [
+1
+]
+}
+},
+{
+"name": "zffn_L02",
+"spec": {
+"zero_ffn": [
+2
+]
+}
+},
+{
+"name": "zffn_L03",
+"spec": {
+"zero_ffn": [
+3
+]
+}
+},
+{
+"name": "zffn_L04",
+"spec": {
+"zero_ffn": [
+4
+]
+}
+},
+{
+"name": "zffn_L05",
+"spec": {
+"zero_ffn": [
+5
+]
+}
+}
+]

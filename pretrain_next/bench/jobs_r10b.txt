@@ -1,0 +1,27 @@
+# round 10b: 8k / 16k sequences (full depth, 1.05M tokens/step), real docs and 20k-token docs
+R10_seq8k_real /opt/pretrain_next/bench/cfgs/cfg_req_R5_A3_8k.json 4 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+R10_seq16k_real /opt/pretrain_next/bench/cfgs/cfg_req_R5_A3_16k.json 2 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+R10_seq4k_long /opt/pretrain_next/configs/cfg_flagship15b6_s1_stable_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 DOM=long16k
+R10_seq8k_long /opt/pretrain_next/bench/cfgs/cfg_shapeA_8k.json 4 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 DOM=long16k
+R10_seq16k_long /opt/pretrain_next/bench/cfgs/cfg_shapeA_16k.json 2 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1 DOM=long16k
+# shape grid, half depth (13 layers), micro 8 x accum 32
+G_A_half /opt/pretrain_next/bench/cfgs/cfg_shapeA_half13_4k.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+G_d3584 /opt/pretrain_next/bench/cfgs/cfg_grid_half13_d3584.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+G_d4096 /opt/pretrain_next/bench/cfgs/cfg_grid_half13_d4096.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+G_e44x2048_top4 /opt/pretrain_next/bench/cfgs/cfg_grid_half13_e44x2048_top4.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+G_e44x1408_top6 /opt/pretrain_next/bench/cfgs/cfg_grid_half13_e44x1408_top6.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+G_e22x2816_top2 /opt/pretrain_next/bench/cfgs/cfg_shapeA_half13_e22x2816_top2.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+G_shared6144_dense12288 /opt/pretrain_next/bench/cfgs/cfg_grid_half13_shared6144_dense12288.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+G_vocab98304 /opt/pretrain_next/bench/cfgs/cfg_grid_half13_vocab98304.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+G_vocab131072 /opt/pretrain_next/bench/cfgs/cfg_grid_half13_vocab131072.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+# arch requests (arch/SHAPE_REQUESTS.md), half depth unless noted
+REQ_R1_ndense3_half /opt/pretrain_next/bench/cfgs/cfg_req_R1_A3_ndense3_half13.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+REQ_R2_d2560_half14 /opt/pretrain_next/bench/cfgs/cfg_req_R2_H_d2560_half14.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+REQ_R3_e64_half /opt/pretrain_next/bench/cfgs/cfg_req_R3_D_e64_half13.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+REQ_R3_e64_full_m4 /opt/pretrain_next/arch/configs/req_D_e64.json 4 64 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+REQ_R1_ndense3_full /opt/pretrain_next/arch/configs/req_A3_ndense3.json 8 32 30 KF_PIN_DATA=1 KF_GC_FREEZE=1
+# precision gate: TE MXFP8 vs BF16, half depth, fresh non-repeating data, micro 8 x accum 8, 400 steps, two seeds
+GATE_bf16_s1 /opt/pretrain_next/bench/cfgs/cfg_shapeA_half13_4k.json 8 8 400 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_TE=0 REELS=/opt/pretrain_next/bench/reels_gate DOM=gate SEED=1
+GATE_mx_s1 /opt/pretrain_next/bench/cfgs/cfg_shapeA_half13_4k.json 8 8 400 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_TE=1 REELS=/opt/pretrain_next/bench/reels_gate DOM=gate SEED=1
+GATE_bf16_s2 /opt/pretrain_next/bench/cfgs/cfg_shapeA_half13_4k.json 8 8 400 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_TE=0 REELS=/opt/pretrain_next/bench/reels_gate DOM=gate SEED=2
+GATE_mx_s2 /opt/pretrain_next/bench/cfgs/cfg_shapeA_half13_4k.json 8 8 400 KF_PIN_DATA=1 KF_GC_FREEZE=1 KF_TE=1 REELS=/opt/pretrain_next/bench/reels_gate DOM=gate SEED=2

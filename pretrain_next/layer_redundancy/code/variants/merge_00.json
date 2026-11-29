@@ -1,0 +1,94 @@
+[
+{
+"name": "merge_avg_route_20_21",
+"spec": {
+"merge": [
+{
+"layers": [
+20,
+21
+],
+"how": "avg",
+"match": "route"
+}
+]
+}
+},
+{
+"name": "merge_avg_align_20_21",
+"spec": {
+"merge": [
+{
+"layers": [
+20,
+21
+],
+"how": "avg",
+"match": "weight",
+"align_hidden": true
+}
+]
+}
+},
+{
+"name": "merge_laco_20_21",
+"spec": {
+"merge": [
+{
+"layers": [
+20,
+21
+],
+"how": "laco",
+"match": "route"
+}
+]
+}
+},
+{
+"name": "merge_avg_route_4_5",
+"spec": {
+"merge": [
+{
+"layers": [
+4,
+5
+],
+"how": "avg",
+"match": "route"
+}
+]
+}
+},
+{
+"name": "merge_avg_align_4_5",
+"spec": {
+"merge": [
+{
+"layers": [
+4,
+5
+],
+"how": "avg",
+"match": "weight",
+"align_hidden": true
+}
+]
+}
+},
+{
+"name": "merge_laco_4_5",
+"spec": {
+"merge": [
+{
+"layers": [
+4,
+5
+],
+"how": "laco",
+"match": "route"
+}
+]
+}
+}
+]

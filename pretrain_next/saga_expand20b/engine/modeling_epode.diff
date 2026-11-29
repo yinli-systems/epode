@@ -1,0 +1,27 @@
+328c328,329
+<     def _k_route(LOGIT, BIAS, IDX, WT, E: tl.constexpr, EP: tl.constexpr, K: tl.constexpr):
+---
+>     def _k_route(LOGIT, BIAS, IDX, WT, E: tl.constexpr, EP: tl.constexpr, K: tl.constexpr, KP: tl.constexpr):
+>         # saga_expand20b patch: KP = next power of two >= K (tl.arange needs a power of two); K=4 -> KP=4, unchanged
+337,339c338,340
+<         ok = tl.arange(0, K)
+<         ids = tl.zeros([K], dtype=tl.int32)
+<         ws = tl.zeros([K], dtype=tl.float32)
+---
+>         ok = tl.arange(0, KP)
+>         ids = tl.zeros([KP], dtype=tl.int32)
+>         ws = tl.zeros([KP], dtype=tl.float32)
+346,347c347,348
+<         tl.store(IDX + t * K + ok, ids)
+<         tl.store(WT + t * K + ok, ws / tl.sum(ws, 0))
+---
+>         tl.store(IDX + t * K + ok, ids, mask=ok < K)
+>         tl.store(WT + t * K + ok, ws / tl.sum(ws, 0), mask=ok < K)
+758c759
+<     _k_route[(T,)](logits, m.bias, idx, wt, E=E, EP=EP, K=K, num_warps=1)
+---
+>     _k_route[(T,)](logits, m.bias, idx, wt, E=E, EP=EP, K=K, KP=_np2(K), num_warps=1)
+797c798
+<     _k_route[(T,)](F.linear(h32, m.router), m.bias, idx, wt, E=E, EP=_np2(E + 1), K=K, num_warps=1)
+---
+>     _k_route[(T,)](F.linear(h32, m.router), m.bias, idx, wt, E=E, EP=_np2(E + 1), K=K, KP=_np2(K), num_warps=1)
