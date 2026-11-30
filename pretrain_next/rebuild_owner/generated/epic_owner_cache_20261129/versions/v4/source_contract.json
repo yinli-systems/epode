@@ -1,0 +1,29 @@
+{
+ "module_origins": {
+  "deep_gemm": {
+   "path": "/opt/pretrain_next/deps/te_overlay/deep_gemm/__init__.py",
+   "sha256": "7b158c2df69cb6e0ba9715b7366bfd34d2b965fc31179e0476bb6194eb0f7f7a"
+  },
+  "fused_bwd_recompute_proto": {
+   "path": "/opt/pretrain_next/epic_kernel_20261129/fused_bwd_recompute_proto.py",
+   "sha256": "1b4ffa5e93ff42c72d21b999b8f077e409bf7b821a764bbd6a7f2425f08c01ac"
+  },
+  "moe_fp8": {
+   "path": "/opt/b300-deepopt-20261120-0830/releases/final24_v3/kern/moe_fp8.py",
+   "sha256": "e5d642b949c0c48ceff375695e9bd70fc8c7c5949d924dbf9e5ce2439d8a297a"
+  }
+ },
+ "rebuilt": "2026-11-30",
+ "schema": "owner_cache_source_contract.rebuilt.v1",
+ "sources": {
+  "/opt/b300-deepopt-20261120-0830/releases/final24_v3/kern/moe_fp8.py": {
+   "sha256": "e5d642b949c0c48ceff375695e9bd70fc8c7c5949d924dbf9e5ce2439d8a297a"
+  },
+  "/opt/pretrain_next/deps/te_overlay/deep_gemm/__init__.py": {
+   "sha256": "7b158c2df69cb6e0ba9715b7366bfd34d2b965fc31179e0476bb6194eb0f7f7a"
+  },
+  "/opt/pretrain_next/epic_kernel_20261129/fused_bwd_recompute_proto.py": {
+   "sha256": "1b4ffa5e93ff42c72d21b999b8f077e409bf7b821a764bbd6a7f2425f08c01ac"
+  }
+ }
+}

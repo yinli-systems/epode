@@ -1,0 +1,5 @@
+{
+ "schema": "epic_quack_tilemap_owner_map.v1",
+ "note": "REBUILT 2026-11-30: the measured E=44 base-config map was lost; empty map = every key falls back to moe_fp8.gmm_fwd (Triton). C uses EPIC15A19_C_TILEMAP instead.",
+ "selected_map": {}
+}

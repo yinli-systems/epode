@@ -1,0 +1,7 @@
+#!/bin/bash
+# v3fix (DEEPOPT_NS=0) at 4M tokens/step (8x128 nominal, 14x72+8x2), 20 steps. usage: run_v3fix_4m.sh NAME [VAR=VAL...]
+N=${1:-v3fix_4M_fa1cta}; shift || true; [ $# -eq 0 ] && set -- FA_DISABLE_2CTA=1
+X=/opt/pretrain_next/extreme_tp_20261129
+S4M=$(python3 -c "print(','.join(['14']*72+['8']*2))")
+$X/code/run_extreme_2gpu.sh $N 8 128 20 KF_MICRO_SCHEDULE=$S4M EPIC15A19_C_TILEMAP=$X/results/SELECTED_MAP_C_ALL.json DEEPOPT_BIDIR_COLL=1 NCCL_PROTO=Simple NCCL_MIN_NCHANNELS=32 NCCL_MAX_NCHANNELS=32 DEEPOPT_FUSED_TQ=1 DEEPOPT_FORK=1 DEEPOPT_ROUTE=1 DEEPOPT_RPOST=1 DEEPOPT_ATTN=1 DEEPOPT_NS=0 EXTREME_ENABLE=1 EXTREME_MOE_V2=1 EXTREME_FUSE_ADD2=1 EXTREME_QK_V2=1 EXTREME_RLIN_V2=1 EXTREME_HEAD_V2=1 EXTREME_GC_AT_STEP=3 EXTREME_LAZY_PIN=1 EXTREME_OVERLAP_RS=1 "$@"
+echo "[$(date -u +%FT%TZ)] $N rc=$?"

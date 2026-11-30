@@ -1,0 +1,22 @@
+#!/bin/bash
+# v3 drift bisect: v3 1M 120 steps with ONE EXTREME_* switch off each, plus a 3rd v3 and a 3rd C run (drift spread).
+set -u
+R=/opt/pretrain_next/rebuild_owner; E=/opt/pretrain_next/epic15a19_20261129; D=$E/deepopt; X=/opt/pretrain_next/extreme_tp_20261129
+S12=12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,8,8
+S14=14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,8,8,8,8
+TM_C=$E/results/tilemap_c/SELECTED_MAP_C.json; TM_ALL=$X/results/SELECTED_MAP_C_ALL.json
+CV="DEEPOPT_BIDIR_COLL=1 NCCL_PROTO=Simple NCCL_MIN_NCHANNELS=64 NCCL_MAX_NCHANNELS=64 DEEPOPT_FUSED_TQ=1 DEEPOPT_FORK=1 DEEPOPT_ROUTE=1 DEEPOPT_RPOST=1 DEEPOPT_ATTN=1"
+base(){ echo EPIC15A19_C_TILEMAP=$TM_ALL DEEPOPT_BIDIR_COLL=1 NCCL_PROTO=Simple NCCL_MIN_NCHANNELS=32 NCCL_MAX_NCHANNELS=32 \
+  DEEPOPT_FUSED_TQ=1 DEEPOPT_FORK=1 DEEPOPT_ROUTE=1 DEEPOPT_RPOST=1 DEEPOPT_ATTN=1 DEEPOPT_NS=1 EXTREME_ENABLE=1 EXTREME_MOE_V2=1 \
+  EXTREME_FUSE_ADD2=1 EXTREME_QK_V2=1 EXTREME_RLIN_V2=1 EXTREME_HEAD_V2=1 EXTREME_GC_AT_STEP=3 EXTREME_LAZY_PIN=1 EXTREME_OVERLAP_RS=1; }
+say(){ echo "[$(date -u +%FT%TZ)] $*"; }
+say BISECT_BEGIN
+for off in ${OFFS:-EXTREME_OVERLAP_RS EXTREME_RLIN_V2 EXTREME_FUSE_ADD2 EXTREME_QK_V2}; do
+  V=$(base | sed "s/$off=1/$off=0/"); N=v3off_${off#EXTREME_}
+  $X/code/run_extreme_2gpu.sh $N 8 32 120 KF_MICRO_SCHEDULE=$S14 $V; say $N rc=$?
+done
+if [ "${EXTRA:-1}" = 1 ]; then
+  $X/code/run_extreme_2gpu.sh v3_1M_r1_3 8 32 120 KF_MICRO_SCHEDULE=$S14 $(base) DEEPOPT_PROFILE=14:2:gpu; say v3_1M_r1_3 rc=$?
+  DP_YIELD=0 bash $D/tools/gpu_job.sh dpC120_r1_3 120 1800 KF_MICRO_SCHEDULE=$S12 EPIC15A19_C_TILEMAP=$TM_C $CV; say dpC120_r1_3 rc=$?
+fi
+say BISECT_END

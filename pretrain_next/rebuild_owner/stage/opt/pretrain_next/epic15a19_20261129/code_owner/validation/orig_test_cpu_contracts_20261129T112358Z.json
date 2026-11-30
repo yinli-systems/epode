@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "scope": "CPU contracts and synthetic transport fixtures only; GPU gates NOT RUN",
+  "cuda_initialized_before": false,
+  "cuda_initialized_after": false,
+  "torch_version": "2.14.0+cu130",
+  "tests": [
+    {
+      "name": "ownership_matches_frozen_pair_shard_algorithm",
+      "passed": true
+    },
+    {
+      "name": "compact_unique_BF16_storage_and_all_foreign_masters_released",
+      "passed": true
+    },
+    {
+      "name": "synthetic_payload_scale_transport_and_eval_reuse_without_grad_allocation",
+      "passed": true
+    },
+    {
+      "name": "two_micro_explicit_grad_binding_full_reduce_and_global_norm_fixture",
+      "passed": true
+    },
+    {
+      "name": "eval_preserves_accumulated_grads_repeated_train_window_rejected",
+      "passed": true
+    },
+    {
+      "name": "explicit_version_refresh_after_raw_data_update_without_grad_clearing",
+      "passed": true
+    },
+    {
+      "name": "flat_reallocation_rebind_and_missing_wrong_stale_gradient_negatives",
+      "passed": true
+    },
+    {
+      "name": "unknown_ownership_and_contract_only_backend_negatives_no_cache_checkpoint_keys",
+      "passed": true
+    },
+    {
+      "name": "checkpoint_owned_master_reload_rebuilds_derived_cache",
+      "passed": true
+    },
+    {
+      "name": "single_rank_stale_generation_and_cache_ready_reject_both_within_5s",
+      "passed": true
+    },
+    {
+      "name": "single_rank_python_quant_failure_rejects_both_before_broadcast_within_5s",
+      "passed": true
+    },
+    {
+      "name": "single_rank_owner_metadata_error_rejects_both_before_quantization",
+      "passed": true
+    }
+  ],
+  "backend_sha256": "90bfc93ad2227a913e2ed392e3b110f9d0ab20404e8778734951494028998edf"
+}

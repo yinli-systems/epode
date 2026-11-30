@@ -1,0 +1,27 @@
+{
+ "version": "draft-1 2026-11-30 02:15Z: thresholds are PROVISIONAL until yield curves + 200-doc reading audits per (source, threshold) pass (A+B>=90%, D<=2%)",
+ "epoch_caps": {"top_tier (wiki, textbooks, verified maths/code, curated QA)": 4, "high (filtered maths web, edu web top decile, stack-edu top)": 2.5, "web (edu web, zh web)": 1.5},
+ "stages": {
+  "s1": {"seq_len": 4096, "budget_B": 850, "lr_phase": "warmup + stable",
+   "group_share_target": {"en_web": 0.33, "zh": 0.22, "code": 0.17, "math": 0.15, "en_ref": 0.10, "synth_verified": 0.01, "chat": 0.005, "ifcons": 0.005},
+   "sources": {
+    "fineweb_edu_s4": {"qs_min": 7.0, "epochs": 1.5}, "fineweb_edu_s4_old": {"qs_min": 7.0, "epochs": 1.5}, "ultrafineweb_en_l1hq": {"qs_min": 7.5, "epochs": 1.0},
+    "nemotron_cc_v2_hq": {"qs_min": 7.0, "epochs": 1.0},
+    "cci4_zh_high": {"qs_min": 7.0, "epochs": 1.5}, "fwedu_zh_v21_45": {"qs_min": 7.0, "epochs": 1.5}, "ultrafineweb_zh": {"qs_min": 7.5, "epochs": 1.0},
+    "wiki_zh": {"qs_min": 6.5, "epochs": 3.0, "extra": {"min_chars": 600}}, "wiki_en": {"qs_min": 6.0, "epochs": 3.0, "extra": {"min_chars": 600}},
+    "nemotron_cc_math_4plus": {"qs_min": 7.0, "epochs": 2.0}, "megamath_web_pro": {"qs_min": 7.5, "epochs": 2.0}, "finemath_4plus": {"qs_min": 7.0, "epochs": 2.0}, "infiwebmath_4plus": {"qs_min": 7.0, "epochs": 2.0},
+    "stackv2_edu": {"qs_min": 7.0, "epochs": 2.0, "extra": {"drop_docs_lang": true, "docs_lang_qs_min": 8.5}},
+    "pes2o": {"qs_min": 7.5, "epochs": 1.5}, "libretexts": {"qs_min": 6.5, "epochs": 3.0}, "pressbooks": {"qs_min": 6.5, "epochs": 3.0}, "gutenberg": {"qs_min": 6.0, "epochs": 1.0}, "arxiv_papers": {"qs_min": 7.0, "epochs": 1.5}, "doab": {"qs_min": 7.0, "epochs": 1.5}
+   }},
+  "s2": {"seq_len": 8192, "seq_len_last_40pct": 16384, "budget_B": 100, "lr_phase": "stable, mid-training mix",
+   "group_share_target": {"math": 0.24, "code": 0.20, "en_web": 0.16, "zh": 0.15, "en_ref_long": 0.10, "chat_final_format": 0.04, "synth_verified": 0.04, "qa_format_knowledge": 0.04, "ifcons_format_transform": 0.03},
+   "sources": {
+    "numinamath15": {"qs_min": 0, "epochs": 3.0}, "omr_concise": {"qs_min": 6.5, "epochs": 2.0}, "opc_anneal_algo": {"qs_min": 7.0, "epochs": 3.0}, "opc_anneal_qa": {"qs_min": 7.0, "epochs": 2.0},
+    "tulu3_sft": {"qs_min": 0, "epochs": 2.0, "note": "chat slice: final chat format with <|user|>/<|assistant|>/END; reply <= 2000 chars; no code-heavy subsets"},
+    "gutenberg": {"qs_min": 6.0, "epochs": 1.0, "extra": {"min_tokens_est": 8000}}, "arxiv_papers": {"qs_min": 7.0, "epochs": 1.0, "extra": {"min_tokens_est": 8000}}, "pes2o": {"qs_min": 8.0, "epochs": 1.0, "extra": {"min_tokens_est": 8000}}
+   }},
+  "s3": {"seq_len": 16384, "seq_len_last_30pct": 32768, "budget_B": 50, "lr_phase": "decay (last 10% of LR schedule); only the very best, decontaminated",
+   "group_share_target": {"math": 0.22, "code": 0.18, "en_best": 0.20, "zh_best": 0.18, "long_docs": 0.10, "chat_final_format": 0.05, "synth_verified": 0.04, "ifcons": 0.03},
+   "sources": {"note": "top qs decile of every s1 source + s2 verified sources; long docs >= 16K tokens for the 32K tail; filled after yield curves"}}
+ }
+}

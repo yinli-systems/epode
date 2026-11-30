@@ -1,0 +1,41 @@
+--- orig/owner_cache_backend.py	2026-11-29 15:17:47
++++ owner_cache_backend_generic.py	2026-11-29 15:18:00
+@@ -522,8 +522,12 @@
+         registry.runtime.load()
+         M = registry.runtime.M
+         e13, c13 = registry.get(p13); e2, c2 = registry.get(p2)
+-        require(e13.shape == (44, 2816, 3072) and e2.shape == (44, 3072, 1408)
+-                and k == 3, "unsupported_expert_shape")
++        # epic15a19 generic: was e13 == (44, 2816, 3072), e2 == (44, 3072, 1408), k == 3.
++        # Internal consistency instead: e13 == (E, 2F, D), e2 == (E, D, F), x == (N, D), 1 <= k <= E.
++        require(len(e13.shape) == 3 and len(e2.shape) == 3 and e13.shape[1] % 2 == 0
++                and e2.shape == (e13.shape[0], e13.shape[2], e13.shape[1] // 2)
++                and x.ndim == 2 and x.shape[1] == e13.shape[2]
++                and type(k) is int and 1 <= k <= e13.shape[0], "unsupported_expert_shape")
+         require(x.dtype == wp.dtype == torch.bfloat16, "expert_operands_must_be_bf16")
+         require(registry.shadow.active, "expert_call_outside_shadow_context")
+         ctx.pinned = False
+@@ -591,7 +595,9 @@
+     r = s._owner_cache_registry
+     r.runtime.load(); M = r.runtime.M
+     c, shp = s.c, x.shape
+-    require((c.n_exp, c.top_k, c.d, c.exp_ff) == (44, 3, 3072, 1408), "unsupported_moe_configuration")
++    # epic15a19 generic: was (n_exp, top_k, d, exp_ff) == (44, 3, 3072, 1408).
++    require(tuple(s.w13.shape) == (c.n_exp, 2 * c.exp_ff, c.d) and tuple(s.w2.shape) == (c.n_exp, c.d, c.exp_ff)
++            and type(c.top_k) is int and 1 <= c.top_k <= c.n_exp and shp[-1] == c.d, "unsupported_moe_configuration")
+     x = x.reshape(-1, shp[-1]); N, E, k = x.size(0), c.n_exp, c.top_k
+     require(N % 128 == 0, "unsupported_non_aligned_token_count")
+     with torch.autocast("cuda", enabled=False):
+@@ -625,8 +631,10 @@
+         if not getattr(block, "is_moe", False): continue
+         mod = block.ffn
+         a, b = shadow.cache.entry(mod.w13), shadow.cache.entry(mod.w2)
+-        require(a.shape == (44, 2816, 3072) and b.shape == (44, 3072, 1408), "unsupported_expert_shape")
+-        require((mod.c.n_exp, mod.c.top_k, mod.c.d, mod.c.exp_ff) == (44, 3, 3072, 1408),
++        # epic15a19 generic: was a == (44, 2816, 3072), b == (44, 3072, 1408) and config == (44, 3, 3072, 1408).
++        c = mod.c
++        require(a.shape == (c.n_exp, 2 * c.exp_ff, c.d) and b.shape == (c.n_exp, c.d, c.exp_ff), "unsupported_expert_shape")
++        require(type(c.top_k) is int and 1 <= c.top_k <= c.n_exp and c.exp_ff % 16 == 0 and c.d % 16 == 0,
+                 "unsupported_moe_configuration")
+         require(not hasattr(mod, "_owner_cache_registry"), "backend_already_installed")
+         mod._owner_cache_registry = shadow.cache
