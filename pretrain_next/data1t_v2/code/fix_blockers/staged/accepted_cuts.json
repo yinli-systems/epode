@@ -1,0 +1,590 @@
+{
+ "nemotron_cc_v1_hq": {
+  "group": "en_web",
+  "domain": "nemohq",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "nemotron_cc_v21_hq": {
+  "group": "en_web",
+  "domain": "nemohq",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "nemotron_cc_v2_hq": {
+  "group": "en_web",
+  "domain": "nemohq",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only",
+  "note": "added 2026-12-01"
+ },
+ "dclm_hq": {
+  "group": "en_web",
+  "domain": "dclm",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "fineweb_edu_s4": {
+  "group": "en_web",
+  "domain": "fwedu4",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "fineweb_edu_s4_old": {
+  "group": "en_web",
+  "domain": "fwedu4",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "industry2_en_hq": {
+  "group": "en_web",
+  "domain": "web_misc",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_hn": {
+  "group": "en_web",
+  "domain": "web_misc",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "nemotron_cc_v21_hq_tr": {
+  "group": "en_web",
+  "domain": "web_misc",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "ultrafineweb_en_l1hq": {
+  "group": "en_web",
+  "domain": "web_misc",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "wiki_en": {
+  "group": "en_ref",
+  "domain": "wiki",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_wikiext": {
+  "group": "en_ref",
+  "domain": "wiki",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "pes2o": {
+  "group": "en_ref",
+  "domain": "sci",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "arxiv_papers": {
+  "group": "en_ref",
+  "domain": "sci",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_arxiv": {
+  "group": "en_ref",
+  "domain": "sci",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "finepdfs_edu_en": {
+  "group": "en_ref",
+  "domain": "sci",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_pmc": {
+  "group": "en_ref",
+  "domain": "sci",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_phil": {
+  "group": "en_ref",
+  "domain": "sci",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_pg19": {
+  "group": "en_ref",
+  "domain": "ref_long",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "gutenberg": {
+  "group": "en_ref",
+  "domain": "ref_long",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_freelaw": {
+  "group": "en_ref",
+  "domain": "ref_long",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "doab": {
+  "group": "en_ref",
+  "domain": "ref_long",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "libretexts": {
+  "group": "en_ref",
+  "domain": "ref_long",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "pressbooks": {
+  "group": "en_ref",
+  "domain": "ref_long",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_uspto": {
+  "group": "en_ref",
+  "domain": "ref_long",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "txt360_se": {
+  "group": "en_ref",
+  "domain": "se",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "nemotron_cc_math_4plus": {
+  "group": "math",
+  "domain": "math_web",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "finemath_4plus": {
+  "group": "math",
+  "domain": "math_web",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "infiwebmath_4plus": {
+  "group": "math",
+  "domain": "math_web",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "openwebmath": {
+  "group": "math",
+  "domain": "math_web",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "mathcode_pile": {
+  "group": "math",
+  "domain": "math_web",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "swallow_math_v2_textbook": {
+  "group": "math",
+  "domain": "math_syn",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "swallow_math_v2_qa": {
+  "group": "math",
+  "domain": "math_syn",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "omr_concise": {
+  "group": "math",
+  "domain": "math_syn",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "numinamath15": {
+  "group": "math",
+  "domain": "math_syn",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "stackv2_edu": {
+  "group": "code",
+  "domain": "code_src",
+  "top": null,
+  "gate": "saga-native; 2026-12-01 fix_blockers: e5 top-0.2 gate removed (Stack-v2-Edu is already edu-classifier filtered, int_score>=3); domain code -> code_src (only affects shards not yet packed)",
+  "was": {
+   "domain": "code",
+   "top": 0.2
+  }
+ },
+ "nemotron_cc_code": {
+  "group": "code",
+  "domain": "code",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "swallow_code_v2": {
+  "group": "code",
+  "domain": "code_syn",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "cci3_hq": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "cci4_zh_high": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "fwedu_zh_v21_45": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "industry2_zh_hq": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "skypile": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "ultrafineweb_zh": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "chinesewebtext2": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "fineweb2_cmn": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "wiki_zh": {
+  "group": "zh",
+  "domain": "zh_ref",
+  "top": null,
+  "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+ },
+ "stackexchange": {
+  "group": "en_ref",
+  "domain": "se",
+  "top": null,
+  "gate": "saga-native"
+ },
+ "finepdfs_en": {
+  "group": "en_ref",
+  "domain": "sci",
+  "top": null,
+  "gate": "saga-native; ingested by the S+ orchestrator 2026-11-30 (adopted)"
+ },
+ "finepdfs_zh": {
+  "group": "zh",
+  "domain": "zh_ref",
+  "top": null,
+  "gate": "saga-native; ingested by the S+ orchestrator 2026-11-30 (adopted)"
+ },
+ "skypile_zh": {
+  "group": "zh",
+  "domain": "zh",
+  "top": null,
+  "gate": "saga-native; ingested by the S+ orchestrator 2026-11-30 (adopted)"
+ },
+ "nemotron_cc_code_v1": {
+  "group": "code",
+  "domain": "code",
+  "top": null,
+  "gate": "saga-native; ingested by the S+ orchestrator 2026-11-30 (adopted)"
+ },
+ "finemath_3plus": {
+  "group": "math",
+  "domain": "math_web",
+  "top": null,
+  "gate": "saga-native; ingested by the S+ orchestrator 2026-11-30 (adopted)"
+ },
+ "_excluded_megamath_web_pro": {
+  "reason": "audit r3 failed (74.5%/7.5% at e5 top20; 70%/6% at top15): not in the main body; only a judge-v3-A subset may be added after its own audit"
+ },
+ "_excluded_cosmopedia_en": {
+  "reason": "synthetic audit: A+B 26% / D 14.5% (template 16-30%) -> excluded"
+ },
+ "_excluded_cosmopedia_zh": {
+  "reason": "synthetic audit: A+B 10% / D 33.5% (hallucinated facts, template 42-44%) -> excluded"
+ },
+ "_excluded_nemotron_spec_v11": {
+  "reason": "synthetic audit: 100% one template (python fn+doctests), graders flagged 'truncation' but full-doc check shows docs end at return; HOLD pending re-audit with full text"
+ },
+ "_excluded_nemotron_spec_v12": {
+  "reason": "synthetic audit: short Q/A fact pairs, A+B 53.5% / D 5% vs synth gate 90/2 -> HOLD (candidate for small question-format slice in s2 only)"
+ },
+ "_antigravity_removed_1430": {
+  "tulu3_sft": {
+   "group": "chat",
+   "domain": "chat",
+   "top": null,
+   "gate": "flagship-14cap native tok17 chat"
+  },
+  "chat_tulu3_if": {
+   "group": "chat",
+   "domain": "chat",
+   "top": null,
+   "gate": "flagship-14cap instruction-following"
+  },
+  "chat_infinity_bilingual": {
+   "group": "chat",
+   "domain": "chat",
+   "top": null,
+   "gate": "flagship-14cap bilingual EN+ZH IF"
+  },
+  "opc_anneal_qa": {
+   "group": "code",
+   "domain": "code_syn",
+   "top": null,
+   "gate": "flagship-14cap algorithmic QA"
+  },
+  "opc_anneal_snippet": {
+   "group": "code",
+   "domain": "code_syn",
+   "top": null,
+   "gate": "flagship-14cap code snippets"
+  },
+  "spec_scicode": {
+   "group": "code",
+   "domain": "code_syn",
+   "top": null,
+   "gate": "flagship-14cap scientific coding"
+  },
+  "nemotron_code_v3_full": {
+   "group": "code",
+   "domain": "code",
+   "top": null,
+   "gate": "flagship-14cap Nemotron-Code-v3"
+  },
+  "smollm_python_edu": {
+   "group": "code",
+   "domain": "code",
+   "top": null,
+   "gate": "flagship-14cap Python-Edu"
+  },
+  "spec_rqa": {
+   "group": "en_ref",
+   "domain": "sci",
+   "top": null,
+   "gate": "flagship-14cap RQA reading comprehension"
+  },
+  "spec_stem": {
+   "group": "en_ref",
+   "domain": "sci",
+   "top": null,
+   "gate": "flagship-14cap advanced STEM"
+  },
+  "pubmed_sci": {
+   "group": "en_ref",
+   "domain": "sci",
+   "top": null,
+   "gate": "flagship-14cap biomedical literature"
+  },
+  "spec_wiki": {
+   "group": "en_ref",
+   "domain": "wiki",
+   "top": null,
+   "gate": "flagship-14cap factual wiki rewrite"
+  },
+  "dolmino_mix": {
+   "group": "en_ref",
+   "domain": "synth_misc",
+   "top": null,
+   "gate": "flagship-14cap Dolma3 Dolmino"
+  },
+  "proofpile2_alg": {
+   "group": "math",
+   "domain": "math_web",
+   "top": null,
+   "gate": "flagship-14cap Proof-Pile-2 algebraic+arxiv"
+  },
+  "spec_math_tb": {
+   "group": "math",
+   "domain": "math_syn",
+   "top": null,
+   "gate": "flagship-14cap advanced math textbooks"
+  },
+  "spec_reasoning": {
+   "group": "math",
+   "domain": "math_syn",
+   "top": null,
+   "gate": "flagship-14cap multi-step reasoning"
+  }
+ },
+ "_pending_synth_audit_1430": {
+  "cosmopedia_v2": {
+   "group": "en_web",
+   "domain": "synth_misc",
+   "top": null,
+   "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+  },
+  "nemotron_spec_v1": {
+   "group": "en_ref",
+   "domain": "synth_misc",
+   "top": null,
+   "gate": "saga-native; ingested by the S+ orchestrator 2026-11-30 (adopted); SYNTHETIC: audit 200, epoch cap 2, template caps"
+  },
+  "nemotron_cc_v21_hq_syn": {
+   "group": "en_web",
+   "domain": "synth_misc",
+   "top": null,
+   "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+  },
+  "nemotron_cc_v1_dqa": {
+   "group": "en_web",
+   "domain": "synth_misc",
+   "top": null,
+   "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+  },
+  "nemotron_cc_v21_dqa": {
+   "group": "en_web",
+   "domain": "synth_misc",
+   "top": null,
+   "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+  },
+  "txt360_dmmath": {
+   "group": "math",
+   "domain": "math_syn",
+   "top": null,
+   "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+  },
+  "opc_anneal_algo": {
+   "group": "code",
+   "domain": "code",
+   "top": null,
+   "gate": "saga-native (v12 method): native thresholds + filter v1.2 + rules + dedup + decon; audits diagnostic only"
+  }
+ },
+ "chat_en_tulu_f": {
+  "group": "chat",
+  "domain": "chat",
+  "top": null,
+  "gate": "chat-rules ( 14:45): roles/len<=2000/no code fences/no CoT/no identity/lang/exact dedup/subset caps/safety<=~5%; then decon+MinHash"
+ },
+ "chat_smoltalk": {
+  "group": "chat",
+  "domain": "chat",
+  "top": null,
+  "gate": "chat-rules ( 14:45): roles/len<=2000/no code fences/no CoT/no identity/lang/exact dedup/subset caps/safety<=~5%; then decon+MinHash"
+ },
+ "chat_ultrachat": {
+  "group": "chat",
+  "domain": "chat",
+  "top": null,
+  "gate": "chat-rules ( 14:45): roles/len<=2000/no code fences/no CoT/no identity/lang/exact dedup/subset caps/safety<=~5%; then decon+MinHash"
+ },
+ "chat_zh_mix": {
+  "group": "chat",
+  "domain": "chat",
+  "top": null,
+  "gate": "chat-rules ( 14:45): roles/len<=2000/no code fences/no CoT/no identity/lang/exact dedup/subset caps/safety<=~5%; then decon+MinHash"
+ },
+ "code_contests": {
+  "group": "code",
+  "domain": "code",
+  "top": null,
+  "gate": " 15:20: real problems + correct Python 3 solutions (plain text, not chat); decon vs eval sets"
+ },
+ "apps_train": {
+  "group": "code",
+  "domain": "code",
+  "top": null,
+  "gate": " 15:20: APPS train problems + solutions (plain text); decon"
+ },
+ "bench_train": {
+  "group": "en_ref",
+  "domain": "bench_train",
+  "top": null,
+  "gate": " 15:20: benchmark TRAIN splits only, decon vs test; <=1% of mix"
+ },
+ "chat_ifmulti": {
+  "group": "chat",
+  "domain": "chat",
+  "top": null,
+  "gate": " 15:20: verified multi-turn constraint persistence (code-transformed real conversations)"
+ },
+ "synth_v_en": {
+  "group": "synth",
+  "domain": "synth_v",
+  "top": null,
+  "gate": " 15:20: synth_verified500b: 12 families with independent verifiers, en"
+ },
+ "synth_v_zh": {
+  "group": "synth",
+  "domain": "synth_v",
+  "top": null,
+  "gate": " 15:20: synth_verified500b: 12 families with independent verifiers, zh"
+ },
+ "nemo_math_textbooks": {
+  "group": "math",
+  "domain": "math_syn",
+  "top": null,
+  "gate": " 2026-11-30 synth review: saga-native filter v1.2 + rules + long_cot + decon + dedup; SYNTHETIC: <=2 epochs in s1; math_syn <= 50% of math tokens"
+ },
+ "nemo_cc_math_4plus_mind": {
+  "group": "math",
+  "domain": "math_syn",
+  "top": null,
+  "gate": " 2026-11-30 synth review: saga-native filter v1.2 + rules + long_cot + decon + dedup; SYNTHETIC: <=2 epochs in s1; math_syn <= 50% of math tokens; every 2nd file"
+ },
+ "nemo_wiki_rewrite": {
+  "group": "en_ref",
+  "domain": "wiki",
+  "top": null,
+  "gate": " 2026-11-30 synth review: saga-native filter v1.2 + rules + long_cot + decon + dedup; SYNTHETIC: <=2 epochs in s1; epochs counted together with wiki_en"
+ },
+ "nemo_code_concepts": {
+  "group": "code",
+  "domain": "code_syn",
+  "top": null,
+  "gate": " 2026-11-30 synth review: saga-native filter v1.2 + rules + long_cot + decon + dedup; SYNTHETIC: <=2 epochs in s1; completion-style python with doctests"
+ },
+ "nemo_spec11_small": {
+  "group": "synth",
+  "domain": "synth_misc",
+  "top": null,
+  "gate": " 2026-11-30 synth review: saga-native filter v1.2 + rules + long_cot + decon + dedup; SYNTHETIC: <=2 epochs in s1; formal logic / economics MC + algorithmic"
+ },
+ "ufw_l3_zh_ms": {
+  "group": "zh",
+  "domain": "zh_syn",
+  "top": null,
+  "gate": " 2026-11-30 UFW-L3 review: ingest keep = ufw_rules + Ultra-FineWeb clf top 40% (zh >= 0.876, en >= 0.978); then filter v1.2 + long_cot + decon + dedup; SYNTHETIC rewrite of ultrafineweb_*: <=2 epochs, share cap 30% of its group"
+ },
+ "ufw_l3_en_ms": {
+  "group": "en_web",
+  "domain": "web_syn",
+  "top": null,
+  "gate": " 2026-11-30 UFW-L3 review: ingest keep = ufw_rules + Ultra-FineWeb clf top 40% (zh >= 0.876, en >= 0.978); then filter v1.2 + long_cot + decon + dedup; SYNTHETIC rewrite of ultrafineweb_*: <=2 epochs, share cap 30% of its group"
+ },
+ "starcoder_core": {
+  "group": "code",
+  "domain": "code_src",
+  "top": null,
+  "gate": "2026-12-01 fix_blockers,real source code: filter v1.2 code + rules + decon + dedup; 200-doc audit (DATA_SPEC rubric) must pass before the first code_src chunk is built"
+ }
+}

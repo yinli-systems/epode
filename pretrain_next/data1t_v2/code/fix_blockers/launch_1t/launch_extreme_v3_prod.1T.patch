@@ -1,0 +1,79 @@
+--- launch_extreme_v3_prod.orig.sh	2026-12-01 17:39:58
++++ launch_extreme_v3_prod.1T.sh	2026-12-01 18:38:51
+@@ -18,7 +18,11 @@
+ OUT=${OUT:-/opt/pretrain_next/extreme_tp_20261129/prod_run}
+ REELS=${REELS:-/opt/pretrain_next/bench/reels}
+ MIX=${MIX:-real=1}
+-STEPS=${STEPS:-238419}
++STEPS=${STEPS:-238419}          # 1T total: 238,419 x 4,194,304 = 1.000T tokens; the SAME value in every stage launch
++DECAY_STEPS=${DECAY_STEPS:-35763}  # fix_blockers 1T plan: WSD linear decay to 0.1x over s2+s3 (steps 202,656 -> 238,419)
++STOP_STEP=${STOP_STEP:-0}       # stage boundary: s1 202656, s2a 216961, s2b 226498, s3a 234843, s3b = STEPS (0 = run to STEPS)
++SEQ=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['seq'])" "$CFG")
++KF_VAL_DIR=${KF_VAL_DIR:-/opt/fd1t/reels_s1/heldout_v1}   # frozen, de-duplicated held-out set (heldout_clean_v1.py)
+ SAVE_EVERY=${SAVE_EVERY:-500}
+ LR=${LR:-4e-4}
+ EMB_LR=${EMB_LR:-3e-4}
+@@ -44,6 +48,21 @@
+     exit 64
+     ;;
+ esac
++# fix_blockers: s2/s3 use longer sequences -> fewer rows per step for the same 4M tokens. Rows per micro scale 4096/SEQ.
++# These schedules are UNTESTED: run a 30-step throughput/memory gate per stage config before the stage switch (LAUNCH_PROPOSAL_zh.md 7).
++if [ "$BATCH" = 4M ] && [ "$SEQ" != 4096 ]; then
++  case "$SEQ" in
++    8192)  SCHED=$(python3 -c "print(','.join(['7']*72 + ['4']*2))") ;;
++    16384) SCHED=$(python3 -c "print(','.join(['7']*36 + ['4']*1))") ;;
++    32768) SCHED=$(python3 -c "print(','.join(['7']*18 + ['2']*1))") ;;
++    *) echo "no 4M schedule for SEQ=$SEQ" >&2; exit 64 ;;
++  esac
++fi
++SCHED=${SCHED_OVERRIDE:-$SCHED}
++python3 -c "import sys;r=sum(map(int,sys.argv[1].split(',')));assert r*int(sys.argv[2])==4194304 or '$BATCH'!='4M', (r, sys.argv[2])" "$SCHED" "$SEQ"
++# validation: eval_kf12.SEQ is 4096 -> in-trainer val works only in s1; strict there so a missing/mis-set KF_VAL_DIR aborts instead of silently skipping
++if [ "$SEQ" = 4096 ]; then VAL_STRICT=${KF_STRICT_VAL:-1}; else VAL_STRICT=0; fi
++ls "$KF_VAL_DIR"/*.jsonl > /dev/null || { echo "KF_VAL_DIR $KF_VAL_DIR has no *.jsonl" >&2; exit 65; }
+ 
+ echo "[Preflight 1/3] Verifying all 462 frozen source SHA-256 hashes..."
+ CUDA_VISIBLE_DEVICES="" /opt/te-venv/bin/python "$D_CO/owner_integration_contract.py" --prelaunch
+@@ -58,8 +77,9 @@
+ print(f"Gate OK: 1M median={r['stable_40_120']['median']} tok/s, max={r['stable_40_120']['max']} tok/s, loss_diff={r['gate_1_30']['max_loss_abs']:.2e}")
+ PYEOF
+ 
+-echo "[Preflight 3/3] Checking GPU idle state..."
+-nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv,noheader
++echo "[Preflight 3/3] Checking GPU idle state... (ignored pids: ${GPU_IGNORE_PIDS:-none})"
++nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader
++nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader
+ 
+ if [ "${EXTREME_GO:-0}" != "1" ]; then
+   echo "Dry-run preflight PASSED (BATCH=$BATCH, MICRO_SCHEDULE=$SCHED). Pass EXTREME_GO=1 to start training."
+@@ -68,7 +88,7 @@
+ 
+ flock /opt/pretrain_next/.gpu_lock bash -c '
+   set -euo pipefail
+-  if [ -n "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)" ]; then
++  if [ -n "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | grep -vwE "^(${GPU_IGNORE_PIDS:-NONE})$")" ]; then   # main 12-01: GPU_IGNORE_PIDS=37504 (D-state /workspace process holding 13.5 GB on GPU0)
+     echo "Refusing launch: foreign GPU process active!" >&2
+     exit 98
+   fi
+@@ -86,11 +106,11 @@
+   export TORCHINDUCTOR_CACHE_DIR='"$EXT_ROOT"'/cache/inductor_te
+   export TRITON_CACHE_DIR='"$EXT_ROOT"'/cache/triton_te
+   export CUDA_VISIBLE_DEVICES=0,1 NCCL_DEBUG=WARN PYTHONUNBUFFERED=1
+-  export KF_VAL_EVERY=250 KF_ASYNC_CHECKPOINT=1 KF_PROFILE_AT=0 KF_FA4_KEY_WARMUP=0
++  export KF_VAL_EVERY=250 KF_VAL_DIR='"$KF_VAL_DIR"' KF_VAL_DOCS=${KF_VAL_DOCS:-150} KF_VAL_TOK=/opt/fd1t/tok/bpe65536_r1.json KF_ASYNC_CHECKPOINT=1 KF_PROFILE_AT=0 KF_FA4_KEY_WARMUP=0
+   export KF_FP8_PACK_TUNING_MAP= KF_QK_TILES= KF_FP8_BWD_RECOMPUTE24_REPORT=
+   export KF_TE=1 KF_DG_WGRAD=1 KF_TE_FUSE_WGRAD=1 KF_CPU_AFFINITY=1 KF_SKIP_FOREIGN_MICROS=1 KF_PIN_DATA=1
+   export MAX_JOBS=8 TORCHINDUCTOR_COMPILE_THREADS=8 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 EPIC_STRICT=0
+-  export KF_PAIR_ASYNC_SAVE=1 KF_STRICT_VAL=0 EPIC_HEALTH_EVERY=0 KF_STEP_AUDIT=1 KF_LOG_EVERY=10
++  export KF_PAIR_ASYNC_SAVE=1 KF_STRICT_VAL='"$VAL_STRICT"' EPIC_HEALTH_EVERY=0 KF_STEP_AUDIT=1 KF_LOG_EVERY=10
+   export EPIC_FUSED_SWIGLU=1 EPIC_CONTIG_TANGENTS=1 KF_CE_CHUNK=32768 EPIC_MICRO_PLAN=plain
+   export KF_FP8_GMM_TUNING_MAP= KF_FP8_PACK_TUNING_MAP=
+ 
+@@ -112,5 +132,5 @@
+     --out "'"$OUT"'" --reels "'"$REELS"'" --mix "'"$MIX"'" --cfg "'"$CFG"'" --steps "'"$STEPS"'" \
+     --micro "'"$MICRO"'" --accum "'"$ACC"'" --save-every "'"$SAVE_EVERY"'" \
+     --lr "'"$LR"'" --emb-lr "'"$EMB_LR"'" --router-bias-lr "'"$RB_LR"'" \
+-    --warmup "'"$WARMUP"'" --seed "'"$SEED"'" --share-gpu "${RESUME_ARG[@]}"
++    --warmup "'"$WARMUP"'" --seed "'"$SEED"'" --decay-steps "'"$DECAY_STEPS"'" --stop-step "'"$STOP_STEP"'" --share-gpu "${RESUME_ARG[@]}"
+ '
