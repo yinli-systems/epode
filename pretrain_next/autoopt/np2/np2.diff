@@ -1,0 +1,144 @@
+1c1,2
+< """Epode MoE language model for Hugging Face transformers (AutoModelForCausalLM with trust_remote_code).
+---
+> """[autoopt np2 copy: row kernels take DP = next pow2 of D with masks; _k_flash masks rows past BT*G]
+> Epode MoE language model for Hugging Face transformers (AutoModelForCausalLM with trust_remote_code).
+298c299,300
+<     def _k_rms(X, A, W, XO, H32, H16, eps, D: tl.constexpr, HAS_A: tl.constexpr, OUT32: tl.constexpr, OUT16: tl.constexpr):
+---
+>     def _k_rms(X, A, W, XO, H32, H16, eps, D: tl.constexpr, HAS_A: tl.constexpr, OUT32: tl.constexpr, OUT16: tl.constexpr,
+>                DP: tl.constexpr):
+299a302
+>         # autoopt np2: DP = next power of two >= D, lanes >= D masked (load 0, no store): same sums for any D
+301,306c304,310
+<         o = tl.arange(0, D)
+<         x = tl.load(X + r + o)
+<         if HAS_A:
+<             x = x + tl.load(A + r + o).to(tl.float32)
+<             tl.store(XO + r + o, x)
+<         h = x * _rsqrt(tl.sum(x * x, 0) * (1.0 / D) + eps) * tl.load(W + o)
+---
+>         o = tl.arange(0, DP)
+>         m = o < D
+>         x = tl.load(X + r + o, mask=m, other=0.0)
+>         if HAS_A:
+>             x = x + tl.load(A + r + o, mask=m, other=0.0).to(tl.float32)
+>             tl.store(XO + r + o, x, mask=m)
+>         h = x * _rsqrt(tl.sum(x * x, 0) * (1.0 / D) + eps) * tl.load(W + o, mask=m, other=0.0)
+308c312
+<             tl.store(H32 + r + o, h)
+---
+>             tl.store(H32 + r + o, h, mask=m)
+310c314
+<             tl.store(H16 + r + o, h.to(tl.bfloat16))
+---
+>             tl.store(H16 + r + o, h.to(tl.bfloat16), mask=m)
+313c317
+<     def _k_embed_rms(TOK, EMB, W, XO, H16, scale, eps, D: tl.constexpr):
+---
+>     def _k_embed_rms(TOK, EMB, W, XO, H16, scale, eps, D: tl.constexpr, DP: tl.constexpr):
+315,319c319,324
+<         o = tl.arange(0, D)
+<         x = tl.load(EMB + tl.load(TOK + b).to(tl.int64) * D + o).to(tl.float32) * scale
+<         tl.store(XO + b * D + o, x)
+<         h = x * _rsqrt(tl.sum(x * x, 0) * (1.0 / D) + eps) * tl.load(W + o)
+<         tl.store(H16 + b * D + o, h.to(tl.bfloat16))
+---
+>         o = tl.arange(0, DP)
+>         m = o < D
+>         x = tl.load(EMB + tl.load(TOK + b).to(tl.int64) * D + o, mask=m, other=0.0).to(tl.float32) * scale
+>         tl.store(XO + b * D + o, x, mask=m)
+>         h = x * _rsqrt(tl.sum(x * x, 0) * (1.0 / D) + eps) * tl.load(W + o, mask=m, other=0.0)
+>         tl.store(H16 + b * D + o, h.to(tl.bfloat16), mask=m)
+463c468
+<                    HAS_INV: tl.constexpr):
+---
+>                    HAS_INV: tl.constexpr, DP: tl.constexpr):
+467,468c472,474
+<         o = tl.arange(0, D)
+<         y = tl.zeros([D], dtype=tl.float32)
+---
+>         o = tl.arange(0, DP)
+>         m = o < D
+>         y = tl.zeros([DP], dtype=tl.float32)
+474,475c480,481
+<             y += tl.load(WT + t * K + j) * tl.load(OUT + row * D + o).to(tl.float32)
+<         y = y + tl.load(SH + t * D + o).to(tl.float32)
+---
+>             y += tl.load(WT + t * K + j) * tl.load(OUT + row * D + o, mask=m, other=0.0).to(tl.float32)
+>         y = y + tl.load(SH + t * D + o, mask=m, other=0.0).to(tl.float32)
+477,480c483,486
+<             x = tl.load(X + t * D + o) + y
+<             tl.store(XO + t * D + o, x)
+<             h = x * _rsqrt(tl.sum(x * x, 0) * (1.0 / D) + eps) * tl.load(W + o)
+<             tl.store(H16 + t * D + o, h.to(tl.bfloat16))
+---
+>             x = tl.load(X + t * D + o, mask=m, other=0.0) + y
+>             tl.store(XO + t * D + o, x, mask=m)
+>             h = x * _rsqrt(tl.sum(x * x, 0) * (1.0 / D) + eps) * tl.load(W + o, mask=m, other=0.0)
+>             tl.store(H16 + t * D + o, h.to(tl.bfloat16), mask=m)
+482c488
+<             tl.store(Y + t * D + o, y)
+---
+>             tl.store(Y + t * D + o, y, mask=m)
+688c694
+<         mm = t < T
+---
+>         mm = (t < T) & (r < BT * G)   # autoopt np2: when G does not divide BM, the last BM - BT*G rows belong to no token
+788a795,800
+>     # autoopt np2: the grid has FF // BNU and D // BND column tiles, so tiles must divide the widths (Note F=192, Verse 320)
+>     for key, width in (('BNU', FF), ('BND', D)):
+>         while width % g[key]:
+>             g[key] //= 2
+>     if FF % g['BK'] or D % g['BK']:
+>         raise ValueError(f'BK {g["BK"]} does not divide F={FF} / D={D}')
+889c901
+<         _k_combine[(T,)](out, wt, sh, xn, nw, xn, h16n, xn, inv if inv is not None else wt, _EPS, D=c.d, K=c.moe_top_k,
+---
+>         _k_combine[(T,)](out, wt, sh, xn, nw, xn, h16n, xn, inv if inv is not None else wt, _EPS, D=c.d, DP=_np2(c.d), K=c.moe_top_k,
+924c936
+<             _k_combine[(x32.size(0),)](out, wt, sh, y, y, y, y, y, wt, _EPS, D=c.d, K=c.moe_top_k, RESID=False, HAS_INV=False)
+---
+>             _k_combine[(x32.size(0),)](out, wt, sh, y, y, y, y, y, wt, _EPS, D=c.d, DP=_np2(c.d), K=c.moe_top_k, RESID=False, HAS_INV=False)
+947c959
+<                 _k_combine[(x.size(0),)](out, w.contiguous(), sh, y, y, y, y, y, inv, _EPS, D=shp[-1], K=c.moe_top_k,
+---
+>                 _k_combine[(x.size(0),)](out, w.contiguous(), sh, y, y, y, y, y, inv, _EPS, D=shp[-1], DP=_np2(shp[-1]), K=c.moe_top_k,
+992c1004
+<         _k_rms[(N,)](xf, a.reshape(N, D), s.n2.weight, xn, h32, hb, _EPS, D=D, HAS_A=True, OUT32=s.is_moe, OUT16=True)
+---
+>         _k_rms[(N,)](xf, a.reshape(N, D), s.n2.weight, xn, h32, hb, _EPS, D=D, DP=_np2(D), HAS_A=True, OUT32=s.is_moe, OUT16=True)
+997c1009
+<             _k_rms[(N,)](xn, _mlp_fused(s.ffn, hb), nw, xn, xn, hn, _EPS, D=D, HAS_A=True, OUT32=False, OUT16=True)
+---
+>             _k_rms[(N,)](xn, _mlp_fused(s.ffn, hb), nw, xn, xn, hn, _EPS, D=D, DP=_np2(D), HAS_A=True, OUT32=False, OUT16=True)
+1007c1019
+<         _k_rms[(N,)](xf, xf, s.n1.weight, xf, xf, h16, _EPS, D=D, HAS_A=False, OUT32=False, OUT16=True)
+---
+>         _k_rms[(N,)](xf, xf, s.n1.weight, xf, xf, h16, _EPS, D=D, DP=_np2(D), HAS_A=False, OUT32=False, OUT16=True)
+1011c1023
+<         _k_rms[(N,)](xf, a.reshape(N, D), s.n2.weight, xn, h32, h16, _EPS, D=D, HAS_A=True, OUT32=s.is_moe, OUT16=True)
+---
+>         _k_rms[(N,)](xf, a.reshape(N, D), s.n2.weight, xn, h32, h16, _EPS, D=D, DP=_np2(D), HAS_A=True, OUT32=s.is_moe, OUT16=True)
+1093c1105
+<             _k_rms[(B * T,)](xf, xf, s.blocks[0].n1.weight, xf, xf, h16, _EPS, D=c.d, HAS_A=False, OUT32=False, OUT16=True)
+---
+>             _k_rms[(B * T,)](xf, xf, s.blocks[0].n1.weight, xf, xf, h16, _EPS, D=c.d, DP=_np2(c.d), HAS_A=False, OUT32=False, OUT16=True)
+1184c1196
+<         _k_embed_rms[(B,)](st['tok'], s.emb.weight, s.blocks[0].n1.weight, x, h16, float((c.emb_scale or c.d ** .5)), _EPS, D=D)
+---
+>         _k_embed_rms[(B,)](st['tok'], s.emb.weight, s.blocks[0].n1.weight, x, h16, float((c.emb_scale or c.d ** .5)), _EPS, D=D, DP=_np2(D))
+1204c1216
+<                 _k_rms[(B,)](x, o, b.n2.weight, x, h32, h16, _EPS, D=D, HAS_A=True, OUT32=True, OUT16=True)
+---
+>                 _k_rms[(B,)](x, o, b.n2.weight, x, h32, h16, _EPS, D=D, DP=_np2(D), HAS_A=True, OUT32=True, OUT16=True)
+1215c1227
+<                 _k_combine[(B,)](out, wt, sh, x, nw, x, h16, x, wt, _EPS, D=D, K=c.moe_top_k, RESID=True, HAS_INV=False)
+---
+>                 _k_combine[(B,)](out, wt, sh, x, nw, x, h16, x, wt, _EPS, D=D, DP=_np2(D), K=c.moe_top_k, RESID=True, HAS_INV=False)
+1217,1218c1229,1230
+<                 _k_rms[(B,)](x, o, b.n2.weight, x, h32, h16, _EPS, D=D, HAS_A=True, OUT32=False, OUT16=True)
+<                 _k_rms[(B,)](x, _mlp_fused(b.ffn, h16), nw, x, h32, h16, _EPS, D=D, HAS_A=True, OUT32=False, OUT16=True)
+---
+>                 _k_rms[(B,)](x, o, b.n2.weight, x, h32, h16, _EPS, D=D, DP=_np2(D), HAS_A=True, OUT32=False, OUT16=True)
+>                 _k_rms[(B,)](x, _mlp_fused(b.ffn, h16), nw, x, h32, h16, _EPS, D=D, DP=_np2(D), HAS_A=True, OUT32=False, OUT16=True)

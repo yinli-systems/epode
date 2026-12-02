@@ -1,0 +1,8 @@
+group: clue
+task: [clue_afqmc, clue_tnews, clue_ocnli, clue_cmnli, clue_wsc, clue_csl, clue_c3]
+aggregate_metric_list:
+  - metric: acc
+    aggregation: mean
+    weight_by_size: false
+metadata:
+  version: 1.0

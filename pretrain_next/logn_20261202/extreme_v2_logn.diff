@@ -1,0 +1,37 @@
+743a744,768
+> 
+> # ---- global-layer logn attention scaling (2026-12-02) ------------------------------------------------------------
+> # Saga 7B long-context study (saga_longctx/RESULTS_zh.md sec.4.3): with QK-norm the attention logit range does not grow with
+> # length, so at 16K the global layers' attention is diluted; q * max(1, ln(pos+1)/ln 4096) on the global layers lifted
+> # RULER@16k without hurting <=4K. Off unless EXTREME_LOGN_BASE > 0. Position = position inside the document.
+> import math as _math
+> _LOGN_BASE = float(os.environ.get('EXTREME_LOGN_BASE', '0') or 0)
+> _LOGN_CACHE = [None, None]
+> 
+> 
+> def _logn_scale(mask, N):
+>     if _LOGN_BASE <= 0 or getattr(mask, 'window', 1) != 0:
+>         return None
+>     if _LOGN_CACHE[0] is mask:
+>         return _LOGN_CACHE[1]
+>     cu = mask.cu.long()
+>     idx = torch.arange(N, device=cu.device)
+>     seg = torch.searchsorted(cu, idx, right=True) - 1
+>     pos = (idx - cu[seg]).float()
+>     # exactly 1.0 for pos + 1 <= base (float32 log(4096)/log(4096) is not exactly 1): <= base tokens are bit-identical to logn off
+>     sc = torch.where(pos + 1.0 > _LOGN_BASE, torch.log(pos + 1.0) / _math.log(_LOGN_BASE), torch.ones_like(pos))
+>     _LOGN_CACHE[0], _LOGN_CACHE[1] = mask, sc
+>     return sc
+> 
+> 
+829a855,857
+>                 lg = _logn_scale(mask, N)
+>                 if lg is not None:
+>                     oq = (oq.reshape(N, n_head, head_dim).float() * lg[:, None, None]).to(oq.dtype).view_as(oq)
+847a876
+>                 ctx.logn = lg
+870a900,901
+>                 if ctx.logn is not None:   # d/d(oq) of (oq * s) = s * d/d(oq*s)
+>                     doq = (doq.float() * ctx.logn[:, None, None]).to(doq.dtype)
+51f58fa430f1f1ab11cb11ca4b42fab2  extreme_v2.py
+f312b43387d6b5e7d48f720a1192b8ba  extreme_v2.py.bak_pre_logn_20261202
