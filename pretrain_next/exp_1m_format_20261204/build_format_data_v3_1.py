@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""build_format_data_v3.py OUT_DIR (experiment pod, CPU; 2026-12-04 22:00 Dubai).
+
+
+What v3 adds to v2 (quality / bias rules of v2 kept: cleanup, order-dependent options dropped, exact position balance, length-bias
+control, 13-gram decontamination, evidence explanations only when one sentence carries both the question's and the answer's key words,
+open versions of the same questions, chat replies to option-free questions never contain letters):
+ 1 OPTION COUNT 2..50, so the model must READ the options instead of learning "4 options, pick a letter":
+   - fewer options = random distractors removed (cannot create a wrong label);
+   - more options (RACE) = the item's own distractors + options of questions about OTHER articles, same question kind (blank / "?"),
+     similar length (0.6-1.6x of the correct option), never equal to any option already present;
+   - GSM8K: numeric multiple choice with 4..50 options whose distractors are the plausible mistakes (intermediate results of the
+     solution, numbers of the question, off-by-one/ten, x2, /2, digit reversal) topped up with numbers near the answer; the correct
+     value's RANK among the options is balanced (it is not always the middle value), so the right choice needs the computation.
+ 2 LABEL SCHEMES: A B C, (A), A), A:, [A], a) b), 1. 2., (1) (2) ... (labels > 26 always numbers); the correct POSITION cycles exactly
+   evenly per (source, option count).
+ 3 ANSWER FORMAT IS STATED BY THE INSTRUCTION and followed exactly (the instruction varies, so the format is conditioned on it): letter
+   only; "Answer: X"; "The answer is (X)."; label + option text; option text only; JSON {"answer": "X"}; Chinese "答案：X"; explanation
+   then answer; numbers for numeric labels. Plain exam text keeps the implicit "Answer: X" form.
+ 4 SAME QUESTION, NEW ORDER: 35% of the RACE / CSQA items get a second multiple-choice rendering with another option count, order and
+   label scheme (in a different document), so position and label carry no information.
+ 5 MATH FORMATS: GSM8K train solutions (calculator marks removed) as "#### N" (GSM8K native), "The answer is N." (CoT), \\boxed{N},
+   "Final answer: N", in text and chat, the chat instruction naming the format; MATH train solutions (<= 1,500 characters, \\boxed kept).
+   Short solutions only (no long chains of thought: PRETRAIN_LESSONS).
+Sources: RACE train, CommonsenseQA train, GSM8K train, MATH train (all on the shared volume, no download). Decontamination adds GSM8K,
+MATH, MATH-500, GSM1K, GSM-Symbolic, MGSM, MathQA test sets. Outputs rows.u16, DATA_CARD.json (every distribution), SAMPLES.md."""
+import collections, glob, hashlib, json, os, random, re, sys
+import numpy as np, pyarrow.parquet as pq
+from tokenizers import Tokenizer
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+RAW = "/opt/exp/fmt/raw"; DECON = "/opt/exp/fmt/decon_raw"
+tok = Tokenizer.from_file("/opt/keyframe-v12-20261106/tok17/bpe65536_r1.json")
+EOT, USER, ASSIST, END = 0, 4, 5, 9
+SEQ = 4097
+card = collections.defaultdict(collections.Counter)
+def H(*xs): return int(hashlib.sha256("|".join(map(str, xs)).encode()).hexdigest()[:12], 16)
+def clean(t):
+    t = t.replace("\r", ""); t = re.sub(r"[ \t ]+", " ", t); t = re.sub(r" +([,.;:!?])", r"\1", t)
+    t = "\n".join(l.strip() for l in t.split("\n")); t = re.sub(r"\n{3,}", "\n\n", t); return t.strip()
+ORDER_DEP = re.compile(r"\b(all|none|both|neither) of (the )?(above|them|these)\b|\b(both|either|neither) [a-d] (and|or|nor) [a-d]\b|"
+                       r"^[a-d] (and|or) [a-d]$|\ball (the )?above\b|^(a|b|c|d)\s*,", re.I)
+# ---------------- decontamination
+def words(t): return re.findall(r"[a-z0-9]+", t.lower())
+def grams(t, n=13):
+    w = words(t); return {hash(" ".join(w[i:i + n])) for i in range(len(w) - n + 1)}
+def strings(v):
+    if isinstance(v, str): yield v
+    elif isinstance(v, dict):
+        for x in v.values(): yield from strings(x)
+    elif isinstance(v, (list, tuple)):
+        for x in v: yield from strings(x)
+EVAL13 = set(); nf = 0
+for p in sorted(glob.glob(f"{DECON}/**/*.parquet", recursive=True)):
+    for row in pq.read_table(p).to_pylist():
+        for s in strings(row):
+            if len(s) > 40: EVAL13 |= grams(s)
+    nf += 1
+card["decon"].update(eval_files=nf, eval_13grams=len(EVAL13))
+def contaminated(*texts): return any(g in EVAL13 for t in texts for g in grams(t))
+# ---------------- multiple-choice items (RACE, CSQA)
+STOP = set("a an the of to in on at for and or but is are was were be been it its this that these those he she they we you i his her their our "
+           "your my me him them as by with from into about than then so not no yes do does did can could will would should may might must "
+           "have has had what which who whom whose why how when where because if".split())
+def content(t): return {w for w in words(t) if w not in STOP and len(w) > 2}
+items = []
+for r in pq.read_table(f"{RAW}/race_train.parquet").to_pylist():
+    opts = [clean(o) for o in r["options"]]; q = clean(r["question"]); art = clean(r["article"]); a = "ABCD".index(r["answer"])
+    card["race"]["read"] += 1
+    if not q or not art or any(not o for o in opts) or len({o.lower() for o in opts}) < 4: card["race"]["drop_bad_options"] += 1; continue
+    if any(ORDER_DEP.search(o) for o in opts): card["race"]["drop_order_dependent"] += 1; continue
+    if not (300 <= len(art) <= 5000): card["race"]["drop_article_length"] += 1; continue
+    items.append(dict(src="race", id=r["example_id"] + "|" + q[:40], art=art, q=q, correct=opts[a], wrong=[o for j, o in enumerate(opts) if j != a]))
+for r in pq.read_table(f"{RAW}/csqa_train.parquet").to_pylist():
+    opts = [clean(o) for o in r["choices"]["text"]]; q = clean(r["question"]); a = r["choices"]["label"].index(r["answerKey"])
+    card["csqa"]["read"] += 1
+    if not q or any(not o for o in opts) or len({o.lower() for o in opts}) < len(opts): card["csqa"]["drop_bad_options"] += 1; continue
+    items.append(dict(src="csqa", id=r["id"], art="", q=q, correct=opts[a], wrong=[o for j, o in enumerate(opts) if j != a]))
+kept = []
+for it in items:   # RACE length bias as v2 (correct option strictly longest kept with p = 0.752)
+    L = [len(o) for o in [it["correct"]] + it["wrong"]]; longest = L[0] == max(L) and L.count(max(L)) == 1
+    if it["src"] == "race" and longest and (H("len", it["id"]) % 1000) / 1000 >= 0.752: card["race"]["drop_length_bias"] += 1; continue
+    if contaminated(it["art"], it["q"] + " " + " ".join([it["correct"]] + it["wrong"])): card[it["src"]]["drop_decon"] += 1; continue
+    kept.append(it); card[it["src"]]["kept"] += 1
+items = kept
+qkind = lambda q: "blank" if "_" in q else ("q" if q.endswith("?") else "other")
+POOL = collections.defaultdict(list)   # (kind) -> (article key, option) for cross-article distractors
+for it in items:
+    if it["src"] == "race":
+        for o in [it["correct"]] + it["wrong"]: POOL[qkind(it["q"])].append((it["art"][:80], o))
+# ---------------- shared rendering helpers
+def pick(rng, choices):
+    tot = sum(w for _, w in choices); x = rng.random() * tot
+    for c, w in choices:
+        x -= w
+        if x < 0: return c
+    return choices[-1][0]
+def labels(scheme, k):
+    if scheme == "upper": return [chr(65 + i) for i in range(k)]
+    if scheme == "lower": return [chr(97 + i) for i in range(k)]
+    return [str(i + 1) for i in range(k)]
+STYLES = {"upper": ["{L}. {o}", "({L}) {o}", "{L}) {o}", "{L}: {o}", "[{L}] {o}"], "lower": ["{L}) {o}", "({L}) {o}", "{L}. {o}"],
+          "number": ["{L}. {o}", "({L}) {o}", "{L}) {o}", "Option {L}: {o}"]}
+pos_counter = collections.Counter()
+def build_options(it, k, rng, salt):
+    """k options with the correct one at an exactly balanced position; extra distractors from other articles (same kind, similar length)"""
+    wrong = list(it["wrong"]); rng.shuffle(wrong)
+    if k - 1 > len(wrong):
+        if it["src"] != "race": return None
+        L0 = len(it["correct"]); have = {o.lower() for o in [it["correct"]] + wrong}; pool = POOL[qkind(it["q"])]; tries = 0
+        while len(wrong) < k - 1 and tries < 4000:
+            tries += 1; art, o = pool[rng.randrange(len(pool))]
+            if art == it["art"][:80] or o.lower() in have or not (min(0.7 * L0, L0 - 4) <= len(o) <= max(L0 / 0.7, L0 + 4)): continue   # v3.1: symmetric window
+            have.add(o.lower()); wrong.append(o)
+        if len(wrong) < k - 1: return None
+    wrong = wrong[:k - 1]
+    key = (it["src"], k, salt); t = pos_counter[key] % k; pos_counter[key] += 1
+    return wrong[:t] + [it["correct"]] + wrong[t:], t
+# answer formats: (weight, instruction or None, response template); {L} label, {o} option text
+FORMATS = [(14, None, "Answer: {L}"), (12, "Answer with the letter of the correct option only.", "{L}"),
+           (10, "End your answer with \"The answer is (X)\", where X is the option.", "The answer is ({L})."),
+           (10, "Give the option and its text.", "{L}. {o}"), (8, "Reply with the full text of the correct option, without the label.", "{o}"),
+           (8, 'Respond in JSON as {"answer": "<option>"}.', '{{"answer": "{L}"}}'), (8, "请选出正确答案，只回答选项。", "答案：{L}"),
+           (6, "Which option is correct?", "The correct option is {L}: {o}"), (6, "Choose the best answer.", "{L}")]
+def render_mc(it, rng, salt, k, kind):
+    r = build_options(it, k, rng, salt)
+    if not r: return None
+    opts, t = r
+    scheme = "number" if k > 26 else pick(rng, [("upper", 70), ("lower", 10), ("number", 20)])
+    labs = labels(scheme, k); style = rng.choice(STYLES[scheme]); L, o = labs[t], opts[t]
+    block = "\n".join(style.format(L=labs[j], o=x) for j, x in enumerate(opts))
+    w, instr, resp = pick(rng, [((w, i, r_), w) for w, i, r_ in FORMATS])
+    if scheme == "number" and instr and "letter" in instr: instr = instr.replace("letter", "number")
+    resp = resp.format(L=L, o=o); card["mc_k"][k] += 1; card["mc_scheme"][scheme] += 1; card["mc_format"][resp.split(L)[0][:24] if L in resp else "text_only"] += 1
+    card["mc_pos"][f"k{k}_pos{t}"] += 1
+    L0 = [len(x) for x in opts]; card["mc_correct_longest"][f"k{k}"] += int(L0[t] == max(L0) and L0.count(max(L0)) == 1)
+    head = (it["art"] + "\n\n") if it["art"] else ""
+    if kind == "text":
+        lead = pick(rng, [("", 50), ("Read the passage and answer the question.\n\n" if head else "Answer the question.\n\n", 25), ("Multiple choice.\n\n", 25)])
+        body = f"{lead}{head}Question: {it['q']}\n{block}\n" + (f"{instr}\n" if instr else "")
+        return [EOT] + tok.encode(body + (resp if instr else f"Answer: {L}"), add_special_tokens=False).ids, body[-400:] + (resp if instr else f"Answer: {L}")
+    user = f"{head}{it['q']}\n{block}" + (f"\n\n{instr}" if instr else "\n\nChoose the correct answer.")
+    return chat_doc(user, resp), "[user] ..." + user[-400:] + "\n[assistant] " + resp
+INFER = re.compile(r"main idea|mainly|best title|purpose|attitude|infer|we can (learn|know|conclude)|implies|suggest|probably|"
+                   r"author (wants|wrote|thinks|feels)|\bnot true\b|\bexcept\b|which of the following", re.I)
+def evidence(it):
+    if not it["art"] or INFER.search(it["q"]): return None
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", it["art"]) if 40 <= len(s.strip()) <= 300 and s.strip()[-1] in ".!?\"'"]
+    ca, cq = content(it["correct"]), content(it["q"])
+    if len(ca) < 2 or len(cq) < 2: return None
+    best, bs = None, 0.0
+    for s in sents:
+        cs = content(s); sa = len(ca & cs) / len(ca); sq = len(cq & cs) / len(cq)
+        if sa >= 0.6 and sq >= 0.4 and sa + sq > bs: best, bs = s, sa + sq
+    if not best: return None
+    cs = content(best); sa = len(ca & cs) / len(ca)
+    for o in it["wrong"]:
+        if content(o) and len(content(o) & cs) / len(content(o)) >= sa - 0.1: return None
+    return best
+def statement(it):
+    q, o = it["q"], it["correct"]
+    if re.search(r"which of the following|following (is|are|statements)|according to the (passage|text), which|\bnot true\b|\bexcept\b|"
+                 r"\bbest title\b|\bmain idea\b|\bfrom the passage we (can|know)|we can (learn|infer|know)", q, re.I): return None
+    if "_" in q:
+        parts = re.split(r"_+", q)
+        if len(parts) != 2: return None
+        s = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", (parts[0] + o + parts[1]).strip()))
+        return ("fill", (s[0].upper() + s[1:]) + ("" if s.endswith((".", "!", "?")) else "."))
+    if q.endswith("?"): return ("qa", o if o.endswith((".", "!", "?")) else o + ".")
+    return None
+def text_doc(s): return [EOT] + tok.encode(s, add_special_tokens=False).ids
+def chat_doc(user, reply):
+    return [EOT, USER] + tok.encode("\n" + user, add_special_tokens=False).ids + [ASSIST] + tok.encode("\n" + reply, add_special_tokens=False).ids + [END]
+docs = []; samples = collections.defaultdict(list)
+def add(kind, ids, preview):
+    docs.append(ids); card["types"][kind] += 1; card["type_tokens"][kind] += len(ids)
+    if len(samples[kind]) < 5: samples[kind].append(preview)
+K_RACE = [(2, 6), (3, 10), (4, 34), (5, 12), (6, 10), (8, 10), (10, 12), (16, 3), (26, 2), (50, 1)]
+K_CSQA = [(2, 10), (3, 15), (4, 25), (5, 50)]
+for it in sorted(items, key=lambda i: H("i", i["id"])):
+    rng = random.Random(H("v3", it["id"])); kd = K_RACE if it["src"] == "race" else K_CSQA
+    for rep in range(2 if rng.random() < 0.35 else 1):          # 35%: a second rendering with another order / count / labels
+        for _ in range(3):
+            kind = "chat" if rng.random() < 0.40 else "text"
+            r = render_mc(it, rng, rep, pick(rng, kd), kind)
+            if r: add(f"MC_{kind}" + ("_repeat" if rep else ""), *r); break
+    ev = evidence(it)
+    if ev and rng.random() < 0.5:    # explained answer (4 original-style options, quoted evidence) - educational
+        r = build_options(it, len(it["wrong"]) + 1, rng, "ev")
+        opts, t = r; labs = labels("upper", len(opts)); block = "\n".join(f"{labs[j]}. {x}" for j, x in enumerate(opts))
+        add("MC_explained", text_doc(f"{it['art']}\n\nQuestion: {it['q']}\n{block}\nExplanation: The passage says: \"{ev}\" So the answer is {labs[t]}."),
+            f"...Question: {it['q']}\n{block}\nExplanation: The passage says: \"{ev}\" So the answer is {labs[t]}.")
+    st = statement(it)
+    if st:                           # the SAME question without options, answered in words
+        q_open = it["q"].replace("_", "___") if st[0] == "fill" else it["q"]; head = (it["art"] + "\n\n") if it["art"] else ""
+        if rng.random() < 0.5:
+            add("OPEN_text", text_doc(f"{head}Question: {q_open}\nAnswer: {st[1]}"), f"...Question: {q_open}\nAnswer: {st[1]}")
+        else:
+            reply = st[1]; user = it["q"] if st[0] == "qa" else "Complete the sentence: " + q_open
+            add("OPEN_chat", chat_doc(f"{head}{user}", reply), f"[user] ...{user}\n[assistant] {reply}")
+# ---------------- GSM8K: formats + numeric multiple choice with plausible-mistake distractors
+def gsm_clean(sol):
+    steps = [re.sub(r"<<[^>]*>>", "", l).strip() for l in sol.split("\n")]
+    final = steps[-1].replace("####", "").strip().replace(",", "")
+    return [s for s in steps[:-1] if s], final, [m for m in re.findall(r"<<[^>]*=\s*([-0-9.]+)>>", sol)]
+def num_distractors(ans, inter, qnums, k, rng, rank):
+    """v3.1: exactly `rank` distractors below the answer and k-1-rank above it (rank chosen uniformly by the caller), plausible mistakes
+    first (intermediate results, numbers of the question, off-by-one/ten, x2, /2, digit reversal), then numbers near the answer on the
+    needed side. Returns None if the answer is too small to have `rank` non-negative values below it."""
+    cands = set()
+    for v in inter + qnums:
+        try:
+            f = float(v)
+            if f == int(f): cands.add(int(f))
+        except ValueError: pass
+    cands |= {ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, ans * 2, ans // 2, ans + max(1, ans // 10), ans - max(1, ans // 10)}
+    if ans >= 10: cands.add(int(str(ans)[::-1]))
+    below = [c for c in cands if 0 <= c < ans]; above = [c for c in cands if c > ans]; rng.shuffle(below); rng.shuffle(above)
+    need_b, need_a = rank, k - 1 - rank
+    if ans < need_b: return None
+    out_b, out_a = below[:need_b], above[:need_a]; span = max(5, abs(ans) // 2 + 5); tries = 0
+    while len(out_b) < need_b and tries < 20000:
+        tries += 1; c = ans - rng.randint(1, max(span, need_b + 1))
+        if 0 <= c < ans and c not in out_b: out_b.append(c)
+    while len(out_a) < need_a and tries < 40000:
+        tries += 1; c = ans + rng.randint(1, max(span, need_a + 1))
+        if c not in out_a: out_a.append(c)
+    if len(out_b) != need_b or len(out_a) != need_a: return None
+    out = out_b + out_a; rng.shuffle(out); return out
+gsm = [r for p in glob.glob(f"{RAW}/gsm8k/*.parquet") for r in pq.read_table(p).to_pylist()]
+for r in gsm:
+    card["gsm8k"]["read"] += 1
+    if contaminated(r["question"]): card["gsm8k"]["drop_decon"] += 1; continue
+    steps, final, inter = gsm_clean(r["answer"]); q = clean(r["question"]); rng = random.Random(H("g", q[:80])); sol = "\n".join(steps)
+    try: ans = int(final)
+    except ValueError: card["gsm8k"]["drop_nonint"] += 1; continue
+    card["gsm8k"]["kept"] += 1
+    fmts = ["native", "cot", "boxed", "final", "chat"]; rng.shuffle(fmts)
+    for f in fmts[:2]:                     # v3.1: two different formats of the same problem
+      if f == "native": add("GSM_native", text_doc(f"Question: {q}\nAnswer: {sol}\n#### {ans}"), f"Question: {q[:200]}\nAnswer: ...\n#### {ans}")
+      elif f == "cot": add("GSM_cot", text_doc(f"Q: {q}\nA: {' '.join(steps)} The answer is {ans}."), f"Q: {q[:200]}\nA: ... The answer is {ans}.")
+      elif f == "boxed": add("GSM_boxed", text_doc(f"Problem: {q}\nSolution: {sol}\nTherefore, the final answer is $\\boxed{{{ans}}}$."), f"Problem: {q[:200]}\n... $\\boxed{{{ans}}}$.")
+      elif f == "final": add("GSM_final", text_doc(f"{q}\n\n{sol}\nFinal answer: {ans}"), f"{q[:200]}\n...\nFinal answer: {ans}")
+      else:
+          instr, tail = pick(rng, [(("Show your steps, then give the final answer after ####.", f"#### {ans}"), 30),
+                                   (("Put the final answer in \\boxed{}.", f"The final answer is $\\boxed{{{ans}}}$."), 25),
+                                   (("Solve it and finish with \"The answer is N.\"", f"The answer is {ans}."), 25),
+                                   (("请一步一步解答，最后写出“答案：”。", f"答案：{ans}"), 20)])
+          add("GSM_chat", chat_doc(f"{q}\n\n{instr}", f"{sol}\n{tail}"), f"[user] {q[:160]} {instr}\n[assistant] ...\n{tail}")
+    if rng.random() < 0.6:          # numeric multiple choice, 4..50 options
+        k = pick(rng, [(4, 25), (5, 15), (6, 12), (8, 12), (10, 16), (20, 10), (30, 5), (50, 5)])
+        rk = pos_counter[("gsm_rank", k)] % k; pos_counter[("gsm_rank", k)] += 1
+        ds = num_distractors(ans, inter, re.findall(r"\d+(?:\.\d+)?", q.replace(",", "")), k, rng, rk)
+        if not ds: card["gsm8k"]["mc_skip"] += 1; continue
+        key = ("gsm", k); t = pos_counter[key] % k; pos_counter[key] += 1
+        opts = ds[:t] + [ans] + ds[t:]
+        scheme = "number" if k > 26 else pick(rng, [("upper", 80), ("lower", 10), ("number", 10)])
+        labs = labels(scheme, k); style = rng.choice(["Option {L}: {o}", "({L}) {o}"] if scheme == "number" else STYLES[scheme])   # numbers as labels of numbers: unambiguous forms only
+        block = "\n".join(style.format(L=labs[j], o=v) for j, v in enumerate(opts))
+        rank = sorted(opts).index(ans); card["gsm_mc_rank_decile"][min(9, rank * 10 // k)] += 1; card["gsm_mc_k"][k] += 1
+        L = labs[t]; work = rng.random() < 0.5
+        resp = (f"{sol}\nSo the answer is {L}: {ans}." if work else pick(rng, [(f"{L}", 40), (f"Answer: {L}", 30), (f"{L}. {ans}", 30)]))
+        instr = "Solve the problem, then choose the correct option." if work else pick(rng, [("Choose the correct option.", 50), ("Answer with the option only.", 50)])
+        if rng.random() < 0.5: add("GSM_mc_chat", chat_doc(f"{q}\n{block}\n\n{instr}", resp), f"[user] {q[:120]}\n{block[:300]}\n{instr}\n[assistant] {resp[-80:]}")
+        else: add("GSM_mc_text", text_doc(f"Question: {q}\n{block}\n{instr}\n{resp}"), f"Question: {q[:120]}\n{block[:300]}\n{instr}\n{resp[-80:]}")
+# ---------------- MATH: short solutions with \boxed{}
+def last_boxed(s):
+    i = s.rfind("\\boxed{")
+    if i < 0: return None
+    j, d = i + 7, 1
+    while j < len(s) and d:
+        d += {"{": 1, "}": -1}.get(s[j], 0); j += 1
+    return s[i + 7:j - 1] if d == 0 else None
+for p in sorted(glob.glob(f"{RAW}/math/*.parquet")):
+    for r in pq.read_table(p).to_pylist():
+        card["math"]["read"] += 1
+        sol = r["solution"].strip(); b = last_boxed(sol)
+        if not b or len(sol) > 1500: card["math"]["drop_long_or_nobox"] += 1; continue
+        if contaminated(r["problem"]): card["math"]["drop_decon"] += 1; continue
+        card["math"]["kept"] += 1; rng = random.Random(H("m", r["problem"][:80]))
+        if rng.random() < 0.5: add("MATH_text", text_doc(f"Problem: {r['problem']}\nSolution: {sol}"), f"Problem: {r['problem'][:160]}\nSolution: ...{sol[-80:]}")
+        else: add("MATH_chat", chat_doc(f"{r['problem']}\n\nPut your final answer in \\boxed{{}}.", sol), f"[user] {r['problem'][:160]}\n[assistant] ...{sol[-80:]}")
+# ---------------- checks: option-free chat replies never answer with a label
+bad = []; keep = []
+for ids in docs:
+    if ids[:2] == [EOT, USER]:
+        a = ids.index(ASSIST); user = tok.decode(ids[2:a]); reply = tok.decode(ids[a + 1:-1])
+        has_opts = bool(re.search(r"(?m)^(\(?[A-Za-z1-9]{1,2}[.):]|\[[A-Z]\]|Option \d+:)\s", user)) and len(re.findall(r"(?m)^(\(?[A-Za-z1-9]{1,2}[.):]|\[[A-Z]\]|Option \d+:)\s", user)) >= 2
+        if not has_opts and re.search(r"(?m)^\s*\(?[A-E][.):]\s|\b[Tt]he (correct|most sensible) (answer|option) is [A-E]\b|^[A-E]$", reply):
+            card["check"]["open_reply_with_letter_dropped"] += 1
+            if len(bad) < 8: bad.append(reply[:160])
+            continue
+        card["check"]["chat_with_options" if has_opts else "chat_without_options"] += 1
+    keep.append(ids)
+docs = keep; card["check_examples"] = {str(i): b for i, b in enumerate(bad)}
+assert card["check"]["open_reply_with_letter_dropped"] <= 200, dict(card["check"])
+order = sorted(range(len(docs)), key=lambda i: H("pack3", i)); stream = []
+for i in order: stream.extend(docs[i])
+n = len(stream) // SEQ
+np.asarray(stream[:n * SEQ], dtype=np.uint16).reshape(n, SEQ).tofile(f"{OUT}/rows.u16")
+card["pack"].update(docs=len(docs), tokens=len(stream), rows=n)
+json.dump({k: dict(v) for k, v in card.items()}, open(f"{OUT}/DATA_CARD.json", "w"), indent=1, default=str)
+with open(f"{OUT}/SAMPLES.md", "w") as f:
+    for k, v in sorted(samples.items()): f.write(f"## {k}\n\n" + "\n\n---\n\n".join("```\n" + s + "\n```" for s in v) + "\n\n")
+print("FORMAT_DATA_V3", json.dumps({k: dict(card[k]) for k in ("types", "pack", "check", "mc_k", "gsm_mc_k")}), flush=True)
