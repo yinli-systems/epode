@@ -1,0 +1,24 @@
+task: epb_math_L4
+dataset_path: json
+dataset_kwargs:
+  data_files: /opt/flag_eval/pilot_epodebench/data/math_L4.jsonl
+output_type: generate_until
+test_split: train
+doc_to_text: "{{text}}"
+doc_to_target: "{{id}}"
+process_results: !function utils_math.process_results
+metric_list:
+  - metric: exact
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until:
+    - "\nProblem:"
+    - "Problem:"
+    - "\n\n\n"
+  max_gen_toks: 512
+  do_sample: false
+repeats: 1
+num_fewshot: 0
+metadata:
+  version: 1.0

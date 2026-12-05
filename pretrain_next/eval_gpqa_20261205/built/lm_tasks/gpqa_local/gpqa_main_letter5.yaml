@@ -1,0 +1,19 @@
+task: gpqa_main_letter5
+dataset_path: json
+dataset_kwargs:
+  data_files: /opt/flag_eval/gpqa_local/data/gpqa_main.jsonl
+test_split: train
+output_type: multiple_choice
+doc_to_text: "{{letter5}}"
+doc_to_choice: "{{letters}}"
+doc_to_target: gold
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: acc_norm
+    aggregation: mean
+    higher_is_better: true
+num_fewshot: 0
+metadata:
+  version: 1.0

@@ -1,0 +1,26 @@
+task: ueval_blind_math_zh_L2
+tag:
+  - ueval_blind
+dataset_path: json
+dataset_kwargs:
+  data_files:
+    test: /opt/flag_eval/ueval_v1/data/math_zh_L2.jsonl
+test_split: test
+output_type: multiple_choice
+doc_to_text: ""
+doc_to_choice: blind_full
+doc_to_target: gold
+target_delimiter: ""
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: acc_norm
+    aggregation: mean
+    higher_is_better: true
+  - metric: p_gold
+    aggregation: mean
+    higher_is_better: true
+process_results: !function utils_ueval.process_results_blind
+metadata:
+  version: 1.0

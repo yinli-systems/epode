@@ -1,0 +1,12 @@
+group: epodecode
+task:
+  - epodecode_easy
+  - epodecode_medium
+  - epodecode_hard
+  - epodecode_vhard
+aggregate_metric_list:
+  - metric: pass@1
+    aggregation: mean
+    weight_by_size: true
+metadata:
+  version: 1.0

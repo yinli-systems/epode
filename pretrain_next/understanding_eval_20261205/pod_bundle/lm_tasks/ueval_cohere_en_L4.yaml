@@ -1,0 +1,27 @@
+task: ueval_cohere_en_L4
+tag:
+  - ueval
+  - ueval_cohere
+dataset_path: json
+dataset_kwargs:
+  data_files:
+    test: /opt/flag_eval/ueval_v1/data/cohere_en_L4.jsonl
+test_split: test
+output_type: multiple_choice
+doc_to_text: ""
+doc_to_choice: full
+doc_to_target: gold
+target_delimiter: ""
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: acc_norm
+    aggregation: mean
+    higher_is_better: true
+  - metric: p_gold
+    aggregation: mean
+    higher_is_better: true
+process_results: !function utils_ueval.process_results
+metadata:
+  version: 1.0
