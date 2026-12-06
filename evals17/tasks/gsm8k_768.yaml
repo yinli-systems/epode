@@ -1,6 +1,0 @@
-# GSM8K test scored exactly like gsm_symbolic.yaml (the same 5 GSM8K train exemplars, "Question: ...\nAnswer:", "#### N",
-# up to 768 generated tokens): the reference for the drop to GSM-Symbolic / GSM-Plus under one setting (2026-11-14)
-include: gsm_symbolic.yaml
-task: gsm8k_768
-dataset_path: openai/gsm8k
-dataset_name: main

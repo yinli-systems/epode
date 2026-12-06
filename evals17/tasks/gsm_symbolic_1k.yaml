@@ -1,5 +1,0 @@
-# GSM-Symbolic main, instances 0-9 of every template (held-out GSM8K variant: names and numbers changed), scored exactly as gsm_symbolic.yaml
-include: gsm_symbolic.yaml
-task: gsm_symbolic_1k
-dataset_name: main
-process_docs: !function gsm_symbolic_utils.first10
