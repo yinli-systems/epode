@@ -1,4 +1,4 @@
-"""Throughput benchmark of the distillation teacher Qwen3.8-Flash-Next-FP8 on pod M (2026-11-26: start distillation).
+"""Throughput benchmark of the distillation teacher Qwen3.8-Flash-Next-FP8 on pod M.
 Offline vLLM 0.34 engine (/opt/vllm-q38-venv), non-thinking mode, real workload: 1024 English Wikipedia passages rewritten as
 textbook sections, max 1024 new tokens. MTP=1 enables the model's own MTP head for speculative decoding (2 draft tokens).
 Prints one BENCH line: wall seconds, prompt / output tokens, output tok/s, share finished by EOS. Writes the outputs for a

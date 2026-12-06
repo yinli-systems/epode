@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mid41: long Dolmino-style mid-training mix for Saga 7B (plan 2026-11-20, reports/improve_plan_1120.md).
+"""mid41: long Dolmino-style mid-training mix for Saga 7B.
 
 Run: from the full stable3 state at step 8,000 (LR 3.70e-4), linear decay to a tenth over D steps (~20B tokens).
 Shares follow OLMo 2 Dolmino (arXiv 2501.00656: ~half filtered top web, FineWeb-Edu, FLAN, papers, wiki, StackExchange,

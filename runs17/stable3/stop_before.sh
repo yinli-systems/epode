@@ -9,7 +9,7 @@ S=$(ps -eo pid,args | awk '/bash runs17\/stable3\/run_stable3.sh/ && !/awk/ {pri
 T=$(ps -eo pid,args | awk '/python train_text13.py/ && /runs7b\/stable3/ && !/awk/ {print $1}')
 [ -n "$S" ] && kill $S; sleep 1; [ -n "$T" ] && kill $T
 for i in $(seq 60); do [ "$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)" -lt 2000 ] && break; sleep 2; done
-say "restart with stop step $STOP for the 23:00 UTC deadline (stop at 03:00 Dubai)"
+say "restart with stop step $STOP for the 23:00 UTC deadline"
 KF_STOP=$STOP bash runs17/stable3/launch_stable3.sh; rc=$?
 C=$(printf "runs7b/stable3/step_%07d.pt" $STOP)
 [ -s $C ] || { say "STOP_FAILED: $C missing after trainer exit rc=$rc"; exit 1; }

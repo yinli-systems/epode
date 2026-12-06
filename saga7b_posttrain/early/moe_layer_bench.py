@@ -1,5 +1,5 @@
-"""MoE layer benchmark on the B300 (pod M, TE 2.21): expert width x implementation path x precision (2026-11-26:
-"不是有专门的优化的吗，就是b300底层优化的 ... expert 越宽就越快，你认认真真的测试一下").
+"""MoE layer benchmark on the B300 (pod M, TE 2.21): expert width x implementation path x precision
+(does a wider expert run faster with the B300-specific kernels?).
 Every width keeps the 20.1B-total / 3.1B-active model of fp4_train_bench.py (24 layers, d 2560, shared expert 2560):
   E x ff with E*ff = 102400 and k*ff = 10240 (k/E = 1/10, so rows per expert are the same; only the GEMM width changes).
 Implementations of the routed experts:

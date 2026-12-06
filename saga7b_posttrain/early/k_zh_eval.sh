@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pod K (2026-11-26: measure C-Eval / CMMLU of KFAST2 step 4000 vs x24q now, low GPU memory):
+# Pod K:
 # the same harness and spec as ev_base.sh (fulleval7b, cmmlu,ceval-valid 5-shot) with the memory capped at 10% of the GPU
 # (--mem-frac 0.10, ~27 GB) and batch 16. Runs x24q then step 4000, one at a time; waits until 35 GB are free so it never pushes
 # the erag jobs. Appends one 'KZH' line per model to kfast2_gate.log.

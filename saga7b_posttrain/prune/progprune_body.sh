@@ -1,4 +1,4 @@
-# ===== progressive pruning with distillation (2026-11-28, plan: multi-domain calibration, RAZOR / HOPE replaceability,
+# ===== progressive pruning with distillation (plan: multi-domain calibration, RAZOR / HOPE replaceability,
 # layer-wise budget, progressive pruning, router distillation, selective expert distillation; judged on avg8 / MMLU) =====
 # Replaces the one-shot 32 / 24 / 36 levels (one-shot 32 experts: avg8 70.95 -> 68.49, MMLU 54.20 -> 49.84, HE 31.1 -> 17.1;
 # 150 SFT steps of recovery only).

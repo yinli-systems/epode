@@ -92,8 +92,21 @@ def main():
     micro_schedule = parse_micro_schedule(os.environ.get('KF_MICRO_SCHEDULE'), a.micro, a.accum)
     effective_micros = micro_schedule if micro_schedule is not None else (a.micro,) * a.accum
     global_rows = sum(effective_micros)
-    if PAIR and len(effective_micros) % WORLD:
-        raise SystemExit(f'pair mode: {len(effective_micros)} micro-batches per step do not split over {WORLD} GPUs')
+    # PAIR: which GPU runs micro i. Default i % WORLD. KF_PAIR_SHARE=17,15 gives GPU r that many micro-batches per step,
+    # interleaved (largest deficit first), so a GPU that clocks lower under the power cap gets less work. The global
+    # set of micro-batches, their order in the data stream and their loss weights are unchanged: only which GPU
+    # computes each one, i.e. the summation order of the gradient.
+    share = [int(x) for x in os.environ.get('KF_PAIR_SHARE', '').split(',') if x] if PAIR else []
+    if share:
+        if len(share) != WORLD or sum(share) != len(effective_micros) or min(share) < 1:
+            raise SystemExit(f'KF_PAIR_SHARE={share} must have {WORLD} positive entries summing to {len(effective_micros)}')
+        owner_of, got, n = [], [0] * WORLD, len(effective_micros)
+        for i in range(n):
+            r = max(range(WORLD), key=lambda r: (share[r] * (i + 1) / n - got[r], -r)); owner_of.append(r); got[r] += 1
+    else:
+        if PAIR and len(effective_micros) % WORLD:
+            raise SystemExit(f'pair mode: {len(effective_micros)} micro-batches per step do not split over {WORLD} GPUs')
+        owner_of = [i % WORLD for i in range(len(effective_micros))]
     for part in filter(None, a.fp8.split(',')):
         if part not in K.FP8:
             raise SystemExit(f'unknown --fp8 part {part}')
@@ -361,9 +374,10 @@ def main():
             if checkpoint_writer is not None:
                 report_completed_checkpoint()
             if P0 and step == P0:
-                prof = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA])
+                acts = [torch.profiler.ProfilerActivity.CUDA] + ([torch.profiler.ProfilerActivity.CPU] if os.environ.get('KF_PROFILE_CPU', '1') == '1' else [])
+                prof = torch.profiler.profile(activities=acts)              # KF_PROFILE_CPU=0: GPU kernels only (lighter)
                 prof.__enter__()
-            if prof is not None and step == P0 + 4:
+            if prof is not None and step == P0 + int(os.environ.get('KF_PROFILE_STEPS', '4')):
                 torch.cuda.synchronize(); prof.__exit__(None, None, None)
                 ka = prof.key_averages()
                 print(ka.table(sort_by='self_cuda_time_total', row_limit=70), flush=True)
@@ -384,10 +398,10 @@ def main():
                     if tm:
                         torch.cuda.synchronize(); ta = time.perf_counter()
                     rr = reels.next(micro_rows)
-                    if PAIR and mi % WORLD != RANK:                # PAIR: micro i belongs to GPU i % WORLD
+                    if PAIR and owner_of[mi] != RANK:              # PAIR: micro i belongs to GPU owner_of[i]
                         continue
                     if TE:                                          # TE: quantise weights on the first local micro only
-                        te_hook.FIRST_MICRO[0] = mi < WORLD
+                        te_hook.FIRST_MICRO[0] = owner_of.index(RANK) == mi if PAIR else mi == 0
                     if data_digest is not None:
                         data_digest.update(rr.numpy().tobytes())
                     x, y = rr[:, :-1].cuda(non_blocking=True), rr[:, 1:].cuda(non_blocking=True)

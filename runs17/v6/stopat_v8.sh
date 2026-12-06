@@ -11,5 +11,5 @@ for pat in "runs17/run18" "runs17/attach18.sh" "train_text13.py"; do
   for p in $(ps -eo pid,args | grep -F "$pat" | grep -v grep | grep -v stopat_v8 | awk '{print $1}'); do kill $p 2>/dev/null; done; sleep 2
 done
 for i in $(seq 90); do ps -eo args | grep "train_text13.py" | grep -v grep | grep -q . || break; sleep 2; done
-echo "$(date -u +%FT%T) stopped by hand after step $STEP: switch to data mix v5 and sync overlap 24 (approved by the user)" >> logs/run18.log
+echo "$(date -u +%FT%T) stopped by hand after step $STEP: switch to data mix v5 and sync overlap 24" >> logs/run18.log
 echo "$(date -u +%T) STOPPED after $STEP; left: $(ps -eo args | grep -E 'train_text13.py|runs17/run18|runs17/attach18' | grep -v grep | wc -l); $(ls -la $F | awk '{print $5}') bytes in $F"

@@ -1,4 +1,4 @@
-"""K stage v2 mix (2026-11-25: continued training for knowledge breadth (MMLU), advanced math, code, language understanding;
+"""K stage v2 mix (goal: continued training for knowledge breadth (MMLU), advanced math, code, language understanding;
 very high data quality). Our domains come from reels_q (build_reels_q.py: original builder + strict quality / repetition gate) as
 q_<name>; the base's own mid41 domains are replayed from their intact files, with explicit extra shares for mid41's code and
 math domains. Builds /opt/saga_loop/reels_kmix2 (symlinks only) and writes code/k_mix2.txt. Domains are capped at MAX_EP epochs

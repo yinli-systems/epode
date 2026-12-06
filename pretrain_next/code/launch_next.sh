@@ -52,7 +52,7 @@ fi
 # 1.05M tokens per step in every phase (the 7B's 256 rows x 4096): rows = TPS / seq, accum = rows / micro
 TPS=${KF_TOKENS_PER_STEP:-1048576}; ROWS=$((TPS / SEQ)); MICRO=${2:-$(( 8 * 4096 / SEQ > 0 ? 8 * 4096 / SEQ : 1 ))}; ACC=$((ROWS / MICRO))
 [ $((ROWS % MICRO)) = 0 ] || { echo "rows per step $ROWS not divisible by micro $MICRO"; exit 2; }
-# 400B tokens stable + 40B mid + 10B anneal per worker by default (recipe tokens_b): steps = tokens / TPS
+# 400B tokens stable + 40B mid + 10B anneal per worker by default: steps = tokens / TPS
 STEPS=${KF_STEPS:-429153}; DECAY=${KF_DECAY_STEPS:-$((STEPS / 10))}; W=${KF_WORKER:-0}; STOP=${KF_STOP:?set KF_STOP (stop step of this phase)}
 C="--reels $M --cfg $CFG --steps $STEPS --micro $MICRO --accum $ACC --lr $KF_LR --emb-lr 3e-4 --router-bias-lr 3e-3 --warmup 2000 --decay-steps $DECAY --save-every ${KF_SAVE_EVERY:-1000}"
 [ -n "${KF_FLAT_LR:-}" ] && C="$C --flat-lr $KF_FLAT_LR"; [ -n "${KF_FLAT_WD:-}" ] && C="$C --flat-wd $KF_FLAT_WD"

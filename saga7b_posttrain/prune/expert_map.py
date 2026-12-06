@@ -1,4 +1,4 @@
-"""Expert capability map for Saga 7B (2026-11-28: find which weights carry which benchmark skills, protect them, train the rest,
+"""Expert capability map for Saga 7B (goal: find which weights carry which benchmark skills, protect them, train the rest,
 use it for pruning). Routing frequency is not taken as expertise; this measures causal contribution.
 Probe sets per domain, none from a benchmark test set (decontaminated training-side data), loss on the answer tokens only:
   knowledge  distill items Q&A + science MCQ (chat)      maths   N5 verified GSM / MATH-level (chat)

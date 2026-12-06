@@ -50,7 +50,7 @@ def train(rank, world, kstub, out, steps=4, micros=4, rows=2):
     import keyframe_train_take5_v4 as K
     import pair_shard as PS
     if world > 1:
-        os.environ.update(MASTER_ADDR='<POD_IP>', MASTER_PORT='29533', RANK=str(rank), WORLD_SIZE=str(world))
+        os.environ.update(MASTER_ADDR='127.0.0.1', MASTER_PORT='29533', RANK=str(rank), WORLD_SIZE=str(world))
         dist.init_process_group('gloo', rank=rank, world_size=world)
     torch.manual_seed(0)
     model = Tiny()

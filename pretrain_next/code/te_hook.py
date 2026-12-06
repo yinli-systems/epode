@@ -11,6 +11,11 @@ Spec (env KF_TE_SPEC), comma separated role=precision, precision in {bf16, mxfp8
       qg=mxfp8,kv=bf16,o=mxfp8_fwd,sw13=mxfp8,sw2=mxfp8_fwd,dw13=mxfp8,dw2=mxfp8
   *_fwd = backward_override='high_precision' (low precision forward only, BF16 dgrad and wgrad).
 KF_TE_SKIP_LAST=n keeps the last n blocks entirely in BF16 (default 0).
+KF_TE_FUSE_WGRAD=1 (bench round 10, opt-in): TE's fuse_wgrad_accumulation -- the weight-gradient GEMM writes / accumulates its
+fp32 output straight into the fp32 master gradient (weight.main_grad = master.grad, a view of the flat buffer) instead of
+producing a bf16 dW that the Shadow hook then adds (same idea as KF_DG_WGRAD for the experts): no bf16 rounding of dW, no
+separate add kernel, no per-parameter hook call on the CPU. On the first local micro-batch TE overwrites (beta=0) instead of
+accumulating; the buffer is zero there (attach() zeroes it every step), so the sum is the same.
 """
 import os
 
@@ -57,6 +62,10 @@ def install(model, shadow, emit=print):
     spec = dict(x.split('=') for x in os.environ.get('KF_TE_SPEC', DEFAULT_SPEC).split(',') if x)
     skip_last = int(os.environ.get('KF_TE_SKIP_LAST', '0') or 0)
     work = {(id(mod), n): sh for mod, n, p, sh in shadow.slots}
+    master_of = {id(sh): p for mod, n, p, sh in shadow.slots}
+    fuse = os.environ.get('KF_TE_FUSE_WGRAD') == '1'
+    # with fuse the trainer has already made the Shadow hook tolerate None weight grads (moe_dg_wgrad.patch_shadow_hook,
+    # which must run before the Shadow exists)
     counts = {}
     n_blocks = len(model.blocks)
     for i, b in enumerate(model.blocks):
@@ -68,16 +77,18 @@ def install(model, shadow, emit=print):
                 continue
             sh = work[(id(mod), pname)]
             N, Kd = sh.shape
-            lin = te.Linear(Kd, N, bias=False, params_dtype=torch.bfloat16, device='cuda')
+            lin = te.Linear(Kd, N, bias=False, params_dtype=torch.bfloat16, device='cuda', fuse_wgrad_accumulation=fuse)
             del lin.weight
             lin.weight = sh                                   # same Parameter object: gradients flow to the shadow hook
-            _MAP[id(sh)] = (lin, _recipe(prec))
+            _MAP[id(sh)] = (lin, _recipe(prec), master_of[id(sh)] if fuse else None)
             counts[f'{role}:{prec}'] = counts.get(f'{role}:{prec}', 0) + 1
     orig = K.lin
 
     @torch.compiler.disable
     def te_call(x, w):
-        lin, rec = _MAP[id(w)]
+        lin, rec, master = _MAP[id(w)]
+        if master is not None and torch.is_grad_enabled():
+            w.main_grad = master.grad                        # fp32 view of the flat gradient buffer (TE accumulates into it)
         shp = x.shape
         with te.autocast(enabled=True, recipe=rec):
             y = lin(x.reshape(-1, shp[-1]).bfloat16().contiguous(), is_first_microbatch=FIRST_MICRO[0])
@@ -88,5 +99,5 @@ def install(model, shadow, emit=print):
             return te_call(x, w)
         return orig(x, w)
     K.lin = lin
-    emit(dict(event='te_hook', layers=counts, skip_last=skip_last, spec=spec))
+    emit(dict(event='te_hook', layers=counts, skip_last=skip_last, spec=spec, fuse_wgrad=fuse))
     return counts

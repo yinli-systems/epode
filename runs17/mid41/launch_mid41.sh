@@ -1,5 +1,5 @@
 #!/bin/bash
-# mid41: long Dolmino-style mid-training of Saga 7B (plan 2026-11-20, reports/improve_plan_1120.md).
+# mid41: long Dolmino-style mid-training of Saga 7B.
 # Start: full stable3 training state at step 8,000 (hard link runs7b/stable3_8000/step_0008000.pt -> runs7b/mid41).
 # Schedule: KF_STEPS 8000+D, KF_DECAY_STEPS D: LR continuous at 3.7022e-4 (KF_ANNEAL_TO = the stable3 LR at 8,000,
 # verified for the stable3 anneal) then linear to a tenth at the end; mix runs7b/mid41cfg/mix_mid41.env (KF_MIX = decay mix).

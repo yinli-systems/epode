@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""data41: new sources for the long mid-training of Saga 7B (plan 2026-11-20, reports/improve_plan_1120.md).
+"""data41: new sources for the long mid-training of Saga 7B.
 Raw files: /workspace/kf_data41/raw (dl41.py). Every set goes through m39lib.finalize: exact dedup, decon39 = question-level
 match (incl. rephrases with the same numbers) against 283,909 scored test items (gsm8k_test, gsm_plus, gsm_symbolic,
 math_test, mmlu, mmlu_pro, arc, piqa, ...) on the problem text, plus 13-gram overlap on the decoded document; tokenization

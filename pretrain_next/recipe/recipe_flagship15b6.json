@@ -2,7 +2,7 @@
  "model": "flagship15b6",
  "tokenizer": "tok17/bpe65536_r1.json",
  "chat_kind": "flagship15b6",
- "note": "Shares are fractions of the phase tokens. Groups follow mid41 (runs17/mid41/mix_mid41.py) with the changes listed in README_zh.md section 3. Domains marked new_domains must be built first (code/build_chat_reel.py, synth_ifcons.py, long_docs_reel.py). tokens_b are defaults to be decided by the user.",
+ "note": "Shares are fractions of the phase tokens. Groups follow mid41 (runs17/mid41/mix_mid41.py) with the changes. Domains marked new_domains must be built first (code/build_chat_reel.py, synth_ifcons.py, long_docs_reel.py). tokens_b are defaults.",
  "bans": {
   "source_substrings": [
    "kodcode",

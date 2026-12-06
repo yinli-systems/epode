@@ -1,7 +1,7 @@
 """spec39: knowledge sets from open sources, plain text, verified (2026-11-15).
 spec_<cfg>_m39  nvidia/Nemotron-Pretraining-Specialized-v1.1 (CC-BY-4.0): Multiple-Choice, Formal-Logic, Economics,
                 Code-Concepts, Unconditional-Algorithmic; first parquet of each config, up to N rows; chat markers removed
-                (documents containing "<think>", "User:", "Assistant:", "<|" are dropped); for the MC config the
+; for the MC config the
                 "Answer: X" letter histogram is measured and a 400-item sample is answered blind by DeepSeek (subset
                 rejected if > 5% disagree; Formal-Logic and Economics MC-style items the same when they carry an
                 "Answer: X" line)

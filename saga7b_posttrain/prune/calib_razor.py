@@ -1,4 +1,4 @@
-"""One progressive-pruning step for Saga Chat (2026-11-28, plan: multi-domain calibration -> RAZOR / HOPE replaceability ->
+"""One progressive-pruning step for Saga Chat (plan: multi-domain calibration -> RAZOR / HOPE replaceability ->
 layer-wise budget -> progressive pruning -> router / selective expert distillation).
 Pruning here is a routing mask: a removed expert gets balancing bias -1e4, so the top-k never selects it, in training
 (keyframe MoE), in the HF port and in vLLM (FusedMoE e_score_correction_bias). The weights are sliced out only for the

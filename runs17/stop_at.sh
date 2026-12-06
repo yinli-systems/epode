@@ -10,5 +10,5 @@ for P in $(ps -eo pid,args | grep -E "avg8_watch|arc_inv.sh|fulleval7b.py" | gre
 S=$(ps -eo pid,args | grep -E "runs17/run18" | grep -v grep | awk '{print $1}'); T=$(ps -eo pid,args | grep "train_text13.py" | grep -v grep | awk '{print $1}')
 echo "$(date -u +%T) supervisor: $S trainer: $T"; [ -n "$S" ] && kill $S; sleep 2; [ -n "$T" ] && kill $T
 for i in $(seq 60); do ps -eo args | grep "train_text13.py" | grep -v grep | grep -q . || break; sleep 2; done
-echo "$(date -u +%FT%T) stopped by hand after step $STEP: switch to data mix v4 (approved by the user)" >> logs/run18.log
+echo "$(date -u +%FT%T) stopped by hand after step $STEP: switch to data mix v4" >> logs/run18.log
 echo "$(date -u +%T) STOPPED; left: $(ps -eo args | grep -E 'train_text13.py|runs17/run18' | grep -v grep | wc -l); $(ls -la $F | awk '{print $5}') bytes in $F"

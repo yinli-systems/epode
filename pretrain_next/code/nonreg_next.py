@@ -1,4 +1,4 @@
-"""No-regression check (2026-11-25.
+"""No-regression check.
 usage: nonreg.py NEW REF [REF ...]   (names under /opt/saga_loop/eval/<name>/summary.json; for base evals pass base_<name>)
 Each metric present in NEW is compared with the BEST value among the references that have it (max for higher-is-better,
 min for lower-is-better). A metric regresses when it is worse than that by more than its noise tolerance. Long-context metrics
