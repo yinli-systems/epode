@@ -71,6 +71,8 @@ The models use different tokenizers (Note / Verse 49k, Saga / Epode 15B 65k, Can
 | `posttrain_small/` | Post-training of Note, Verse and Canto |
 | `research/` | Benchmark-gain predictor, audits and smaller studies |
 | `release/` | Model cards and release scripts |
+| `early_scripts/` | Early Note / Verse / Saga scripts: data builds, evaluation and analysis |
+| `reports/` | Charts and data behind earlier reports |
 | `tools/`, `tests/` | Utilities and tests |
 
 ---
