@@ -1,0 +1,12 @@
+{
+ "problems": 400,
+ "by_level": {
+  "easy": 100,
+  "hard": 100,
+  "medium": 100,
+  "vhard": 100
+ },
+ "errors": [],
+ "weak": [],
+ "ids_dup": []
+}
