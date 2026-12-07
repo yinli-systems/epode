@@ -5,7 +5,7 @@
 A final-year project at the School of Computer Science, University of Birmingham.
 
 - **Four released base models**: Note 0.5B, Verse 1B, Canto 3.3B and Saga 7B, each trained on 47B to 112B tokens.
-- **A 15B model in training**: Epode 15B (15.1B total / 1.87B active), planned for 1T tokens on two NVIDIA B300 GPUs.
+- **A 15B model in training**: Odyssey 15B (15.1B total / 1.87B active), planned for 1T tokens, now training on one NVIDIA B300 GPU.
 - **One architecture family**: sigmoid-routed experts with a shared expert, sliding-window plus global attention, and a logit soft-cap.
 - **Everything in one place**: data pipeline, training stack, kernels, evaluation harness and release scripts.
 
@@ -19,9 +19,9 @@ Per-token training loss of every Epode model on one axis of tokens trained. Step
 
 - **Note 0.5B, Verse 1B, Saga 7B**: pretraining, learning-rate decay and the mid-training of the released checkpoint.
 - **Canto 3.3B**: the mid-training that produced the released checkpoint, starting from its 107.8B-token pretrained base.
-- **Epode 15B**: the run in progress, updated as it trains.
+- **Odyssey 15B**: the run in progress, updated as it trains.
 
-The models use different tokenizers (Note / Verse 49k, Saga / Epode 15B 65k, Canto `cl100k_base`), so the curves show how each run progressed rather than a like-for-like comparison of loss values.
+The models use different tokenizers (Note / Verse 49k, Saga / Odyssey 15B 65k, Canto `cl100k_base`), so the curves show how each run progressed rather than a like-for-like comparison of loss values.
 
 ---
 
@@ -33,16 +33,20 @@ The models use different tokenizers (Note / Verse 49k, Saga / Epode 15B 65k, Can
 | Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 | base |
 | Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 | base |
 | **Saga 7B** | 6.93B / 1.39B | 95B | **70.89** | **55.38** | **32.87** | **65.35** | **34.76** | **44.60** | base |
-| Epode 15B | 15.1B / 1.87B | 69B so far | 64.51 | 39.52 | 17.43 | 30.33 | 25.61 | 28.20 | in training |
+| Odyssey 15B | 15.1B / 1.87B | 74B so far | 65.11 | 41.71 | 18.37 | 35.63 | 26.83 | 30.20 | in training |
 
 - The Saga 7B row is its final weight average (x24q).
-- The Epode 15B row is the weight average of the checkpoints at steps 14,000, 15,000 and 16,000 (about 67B tokens). It is a snapshot of a run that has finished about 7% of its pretraining.
+- The Odyssey 15B row is the weight average of the checkpoints at steps 16,650, 17,000 and 17,500 (about 74B tokens). It is a snapshot of a run that has finished about 7% of its pretraining.
+
+![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
+
+The same scores per task. Odyssey 15B is drawn hatched because it is still in training: its bars will move as the run continues.
 
 ---
 
 ## Architecture
 
-| | Note / Verse / Canto / Saga | Epode 15B |
+| | Note / Verse / Canto / Saga | Odyssey 15B |
 |---|---|---|
 | Blocks | Sparse MoE: sigmoid-routed experts plus one shared expert | 26 layers (2 dense, 24 MoE), width 3072 |
 | Experts | 44 to 64 routed experts per layer, top-4 (Canto top-8) | 80 routed experts, top-2, expert width 768 |
@@ -65,7 +69,7 @@ The models use different tokenizers (Note / Verse 49k, Saga / Epode 15B 65k, Can
 
 | Folder | Contents |
 |---|---|
-| `pretrain_next/` | Epode 15B: data pipeline, filters and decontamination, training stack, run operations, evaluation and probes |
+| `pretrain_next/` | Odyssey 15B: data pipeline, filters and decontamination, training stack, run operations, evaluation and probes |
 | `runs17/` | Saga 7B pretraining, evaluation and export |
 | `saga7b_posttrain/` | Saga 7B post-training experiments (chat, code, pruning) |
 | `posttrain_small/` | Post-training of Note, Verse and Canto |
