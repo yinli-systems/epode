@@ -32,7 +32,7 @@ The models use different tokenizers (Note / Verse 49k, Saga / Odyssey 15B 65k, C
 | Note 0.5B | 0.49B / 0.17B | 47B | 58.44 | 35.66 | 11.79 | 5.00 | 15.24 | 6.80 | base |
 | Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 | base |
 | Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 | base |
-| **Saga 7B** | 6.93B / 1.39B | 95B | **70.89** | **55.38** | **32.87** | **65.35** | **34.76** | **44.60** | base |
+| **Saga 7B** | 6.93B / 1.39B | 106B | **70.89** | **55.38** | **32.87** | **65.35** | **34.76** | **44.60** | base |
 | Odyssey 15B | 15.1B / 1.87B | 74B so far | 65.11 | 41.71 | 18.37 | 35.63 | 26.83 | 30.20 | in training |
 
 - The Saga 7B row is its final weight average (x24q).
