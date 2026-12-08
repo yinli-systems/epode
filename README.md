@@ -33,10 +33,10 @@ The models use different tokenizers (Note / Verse 49k, Saga / Odyssey 15B 65k, C
 | Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 | base |
 | Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 | base |
 | **Saga 7B** | 6.93B / 1.39B | 106B | **70.89** | **55.38** | **32.87** | **65.35** | **34.76** | **44.60** | base |
-| Odyssey 15B | 15.1B / 1.87B | 80B so far | 65.08 | 42.83 | 19.63 | 40.03 | 33.54 | 30.60 | in training |
+| Odyssey 15B | 15.1B / 1.87B | 82B so far | 65.50 | 43.37 | 19.80 | 38.82 | 33.54 | 32.00 | in training |
 
 - The Saga 7B row is its final weight average (x24q).
-- The Odyssey 15B row is the weight average of the checkpoints at steps 18,000, 18,500 and 19,000 (about 80B tokens). It is a snapshot of a run that has finished about 8% of its pretraining.
+- The Odyssey 15B row is the weight average of the seven checkpoints at steps 16,650 to 19,500 (about 82B tokens; HumanEval from steps 18,000, 18,500 and 19,000). It is a snapshot of a run that has finished about 8% of its pretraining.
 
 ![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
 
