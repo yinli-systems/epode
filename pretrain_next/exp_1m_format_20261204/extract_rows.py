@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""extract_rows.py STATE_JSON MIX_TXT N_STEPS OUT_DIR (flagship pod 6zgfv5w12xq9ox; 2026-12-04, router-bias fix prep on the B300).
+"""extract_rows.py STATE_JSON MIX_TXT N_STEPS OUT_DIR (flagship pod; 2026-12-04, router-bias fix prep on the B300).
 
 Why: the single-B300 continuation from the step-4000 checkpoint must read exactly the rows the flagship reads at steps 4001.., so its
 loss/data can be checked step by step against the flagship log (and the flagship itself is the old-rule control arm). The full reels

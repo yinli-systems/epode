@@ -1,6 +1,0 @@
-CHECK blocks.22.n2.weight ratio 0.7
-CHECK blocks.10.attn.wkv.weight ratio 0.7
-CHECK blocks.19.ffn.shared.w2.weight ratio 0.7
-CHECK blocks.23.attn.wqg.weight ratio 0.7
-NONFLOAT_DIFFER 0 []
-SOUP3_OK x18m37.f16.pt ['3/10', '7/10'] 73 s

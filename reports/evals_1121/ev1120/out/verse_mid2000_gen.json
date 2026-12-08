@@ -1,8 +1,0 @@
-{
- "ckpt": "/opt/ev1120/ckpt/verse_mid2000.pt",
- "gsm8k": 34.5,
- "mbpp": 20.5,
- "humaneval_raw": 16.46,
- "humaneval_rstrip": 1.83,
- "seconds": 170
-}

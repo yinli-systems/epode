@@ -2,7 +2,7 @@
 # ckpt_eval_watch.sh.
 # Every 3 min: for the newest complete checkpoint of the 1T run (both rank shards, no .tmp) not evaluated yet:
 #   1 export_eval_ckpt.py -> /opt/flag_eval_export/step_NNNNNNN.pt (bf16 weights only, ~31 GB; nice 19, node0 cores 0-21: training first)
-#   2 push to the eval pod (jtgsmr57vbgfuz, direct ssh ${POD_IP}:${POD_PORT}) in 16 pieces over 8 streams, re-assemble + md5 check there
+#   2 push to the eval pod in 16 pieces over 8 streams, re-assemble + md5 check there
 #   3 start run_step_eval.sh STEP on the eval pod (detached); record the step in /opt/flag_setup/eval_pushed.txt; delete the local export
 # Log: /opt/flag_setup/ckpt_eval_watch.log. Stop: touch /opt/flag_setup/ckpt_eval_watch.stop
 set -u; RUN=/opt/pretrain_next/flagship_1t_run; X=/opt/flag_eval_export; L=/opt/flag_setup/ckpt_eval_watch.log; DONE=/opt/flag_setup/eval_pushed.txt

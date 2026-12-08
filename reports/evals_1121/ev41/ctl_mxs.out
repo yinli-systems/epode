@@ -1,1 +1,0 @@
-09:29:52 EV41 ctl_mxs done in 27 min: {"name": "ctl_mxs", "hellaswag": 69.78, "arc_challenge": 48.46, "arc_easy": 77.74, "piqa": 78.29, "winogrande": 66.69, "boolq": 78.72, "openbookqa": 43.0, "sciq": 97.1, "avg8": 69.97, "mmlu_5shot": 53.2, "mmlu_pro_5shot": 30.9, "gsm8k_8shot_cot": 62.17, "humaneval": 30.49}

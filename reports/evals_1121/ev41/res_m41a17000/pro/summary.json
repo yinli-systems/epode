@@ -1,9 +1,0 @@
-{
- "leaderboard_mmlu_pro": {
-  "leaderboard_mmlu_pro": {
-   "sample_len": 12032,
-   "acc,none": 0.3288730053191489,
-   "acc_stderr,none": 0.004283172879848354
-  }
- }
-}

@@ -1,3 +1,0 @@
-/opt/ev1120/venv/lib/python3.12/site-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = c10::BFloat16, weight dtype = float, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
-  return torch.rms_norm(input, normalized_shape, weight, eps)
-EVAL {"ckpt": "/opt/ev41/ckpt/x14a.f16.pt", "gsm8k": 52.0, "mbpp": 41.0, "humaneval_raw": 32.93, "humaneval_rstrip": 27.44, "seconds": 440}

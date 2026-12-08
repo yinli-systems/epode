@@ -1,9 +1,0 @@
-# 7B base models of the OLMo-7B paper comparison (Groeneveld et al. 2024), in the requested order; mirrors where the
-# official repository needs a login (same weights): Llama-2 via NousResearch, MPT via anas-awadalla
-tiiuae/falcon-7b
-huggyllama/llama-7b
-anas-awadalla/mpt-7b
-allenai/OLMo-7B-hf
-NousResearch/Llama-2-7b-hf
-EleutherAI/pythia-6.9b
-togethercomputer/RedPajama-INCITE-7B-Base

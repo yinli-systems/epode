@@ -1,8 +1,0 @@
-{
- "ckpt": "/opt/ev1120/ckpt/saga_xa11.f16.pt",
- "gsm8k": 50.0,
- "mbpp": 40.0,
- "humaneval_raw": 34.15,
- "humaneval_rstrip": 26.22,
- "seconds": 404
-}

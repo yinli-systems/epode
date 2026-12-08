@@ -1,7 +1,0 @@
-CONTROL mathqa rationale ending letter vs correct: {'none': 8432, 'same': 20168, 'other': 2}
-Generating train split:   0%|          | 0/400 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 400/400 [00:00<00:00, 74748.12 examples/s]
-Generating validation split:   0%|          | 0/100 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 100/100 [00:00<00:00, 42090.36 examples/s]
-Generating test split:   0%|          | 0/500 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 500/500 [00:00<00:00, 248271.81 examples/s]
-COUNTS {"mathqa": 28602, "mathqa_bad": 1235, "layout_cot": 1375, "layout_letter": 3301, "layout_cloze": 2475, "copa": 400} docs 7251
-FINAL39 {"name": "mc42", "docs_in": 7251, "docs_out": 1566, "decon_removed": 5685, "decon_by_set": {"mathqa_test": 5667, "aqua_test": 13, "mmlu_pro": 2, "triviaqa": 1, "mmlu": 1, "math_test": 1}, "label_hist": {"A": 196, "B": 196, "C": 184, "D": 194, "E": 197}, "median_doc_chars": 872, "w0_docs": 787, "w0_tokens": 271722, "w1_docs": 779, "w1_tokens": 278341}
-BUILD42_DONE mc42

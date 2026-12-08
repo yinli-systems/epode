@@ -1,8 +1,0 @@
-{
- "ckpt": "/opt/ev41/ckpt/m41a14000.f16.pt",
- "gsm8k": 53.25,
- "mbpp": 37.5,
- "humaneval_raw": 33.54,
- "humaneval_rstrip": 26.22,
- "seconds": 432
-}

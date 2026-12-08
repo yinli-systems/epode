@@ -1,5 +1,5 @@
 #!/bin/bash
-# switch_at_9000.sh (flagship pod 6zgfv5w12xq9ox; 2026-12-05,).
+# switch_at_9000.sh (flagship pod; 2026-12-05,).
 # Continue-training restart of the 1T run at the step-9000 checkpoint with the two validated changes:
 #   router fix  KF_ROUTER_BIAS_MODE=prop KF_ROUTER_BIAS_PROP_LR=1e-3 KF_ROUTER_LR_MULT=0.3 (arm D2 on the single-B300 replay) via the trainer copy
 #               code_owner/train_owner_generic_rbias2.py (sha 31b2e4f4..., generated here from the frozen trainer, identical to the tested copy)
