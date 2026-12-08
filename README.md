@@ -15,12 +15,10 @@ Epode is a family of decoder-only language models built end to end in one reposi
 tokenizer, training stack, kernels, evaluation harness and release tooling. It is a final-year project at the School of
 Computer Science, University of Birmingham.
 
-| | |
-|---|---|
-| **Released base models** | Note 0.5B · Verse 1B · Canto 3.3B · Saga 7B (47B to 112B training tokens each) |
-| **In training** | Odyssey 15B — 15.1B total / 1.87B active parameters, planned for 1T tokens, on two NVIDIA B300 GPUs |
-| **Architecture** | Sigmoid-routed experts with a shared expert, sliding-window + global attention, logit soft-cap |
-| **Evaluation** | lm-eval 0.4.13 on full test sets, greedy decoding; training data decontaminated with a 13-gram index |
+- **Released base models** — Note 0.5B · Verse 1B · Canto 3.3B · Saga 7B, each trained on 47B to 112B tokens
+- **In training** — Odyssey 15B: 15.1B total / 1.87B active parameters, planned for 1T tokens, on two NVIDIA B300 GPUs
+- **Architecture** — sigmoid-routed experts with a shared expert, sliding-window + global attention, logit soft-cap
+- **Evaluation** — lm-eval 0.4.13 on full test sets with greedy decoding; training data decontaminated with a 13-gram index
 
 ## Results
 
