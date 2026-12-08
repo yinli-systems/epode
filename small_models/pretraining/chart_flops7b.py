@@ -3,14 +3,14 @@
 model) against training FLOPs estimated as 6 x active parameters x training tokens (log x); marker area = active
 parameters per token. Saga's compute is the lineage of Saga v2 (internal name x24q): 105.9B tokens,
 N = 1.3946B active parameters including the tied output head (6ND = 8.86e20; ~301 B300 GPU-hours, see
-reports/data/compute_phases_1121.json). Saga v1 (mxs) is drawn hollow. Public models: authors' stated token counts;
+results/data/compute_phases_1121.json). Saga v1 (mxs) is drawn hollow. Public models: authors' stated token counts;
 models without one are left out and named in the footnote.
-Output: reports/charts/readme_7btier_flops_vs_avg8.svg
+Output: results/charts/readme_7btier_flops_vs_avg8.svg
 usage: chart_flops7b.py   (stdlib only)"""
 import json, math
 from make_report14 import C1, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
 
-D = json.load(open('reports/data/bench26_7b.json'))
+D = json.load(open('results/data/bench26_7b.json'))
 S0, S = D['saga'], D['saga_latest']
 assert abs(S0['avg8'] - 70.03) < 0.005 and abs(S['avg8'] - 70.81) < 0.005
 NACT = 1.3946e9
@@ -65,5 +65,5 @@ a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">6ND ignores attent
   f'Saga\'s count is from its training logs.</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">Not plotted (no stated pretraining token count): {esc(outs)}.</text>')
 a('</svg>')
-open('reports/charts/readme_7btier_flops_vs_avg8.svg', 'w').write('\n'.join(s))
+open('results/charts/readme_7btier_flops_vs_avg8.svg', 'w').write('\n'.join(s))
 print('FLOPS saga %.2e, public %.0fx..%.0fx' % (fs, lo, hi))

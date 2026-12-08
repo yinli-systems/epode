@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Two README charts for Epode Saga 7B (2026-11-15), static SVG (GitLab renders it in markdown; no script, no hover).
 
-  reports/charts/readme_tokens_vs_avg8.svg  avg8 (8 zero-shot tasks, OLMo protocol) against tokens trained (log x),
+  results/charts/readme_tokens_vs_avg8.svg  avg8 (8 zero-shot tasks, OLMo protocol) against tokens trained (log x),
                                             marker area = active parameters per token. Saga = the weight average named in
-                                            reports/data/radar7b_ours.json; public 7B models = the published OLMo-protocol
+                                            results/data/radar7b_ours.json; public 7B models = the published OLMo-protocol
                                             numbers already used by chart_radar7b_public.py (dict P there, read with ast).
-  reports/charts/readme_serving_speed_1115.svg   (superseded by chart_serving1121.py) speed-up of our serving engine (hf/serve_epode.py) over vLLM 0.20 with the
+  results/charts/readme_serving_speed_1115.svg   (superseded by chart_serving1121.py) speed-up of our serving engine (hf/serve_epode.py) over vLLM 0.20 with the
                                             Saga plugin, both BF16, same GPU, same checkpoint, same client (vllm bench
                                             serve); ours FP8 (W8A16) as a second bar. Mean of 3 repeats, error bar =
                                             1 standard deviation propagated from both means. Data: reports/serving_review/summary.csv.
@@ -17,7 +17,7 @@ from make_report14 import C1, C2, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT
 
 T8 = ['hellaswag', 'arc_challenge', 'arc_easy', 'piqa', 'winogrande', 'boolq', 'openbookqa', 'sciq']
 P = ast.literal_eval(re.search(r'^P = (\{.*\})$', open('chart_radar7b_public.py').read(), re.M).group(1))
-J = json.load(open('reports/data/radar7b_ours.json'))
+J = json.load(open('results/data/radar7b_ours.json'))
 SAGA = sum(J['values'][k] for k in T8) / 8
 assert abs(SAGA - {'v_b': 69.80, 'va9_t': 70.22}[J['model']]) < 0.005, SAGA   # positive control (eval pod: v_b README table, va9_t run_va9t.log)
 # training tokens as published (model cards / papers); all dense, all ~7B active
@@ -90,7 +90,7 @@ a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">OLMo-7B-0724 model
   f'rescored in the</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">same protocol; its training continues. Note 0.5B, Verse 1B and Canto 3.3B were scored with another harness and are not plotted.</text>')
 a('</svg>')
-open('reports/charts/readme_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
+open('results/charts/readme_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
 
 # ------------------------------------------------------------------ 2. serving speed-up over vLLM
 S = {}
@@ -152,5 +152,5 @@ a(f'<rect x="{px + 270}" y="{ly - 10}" width="14" height="12" fill="{C2}" fill-o
 a(f'<text x="24" y="{H - 39}" font-size="10.5" fill="{MUTED}">Output check: BF16 next-token agreement with vLLM 99.47% (14,204 positions); our FP8 agrees 99.12% with our BF16.</text>')
 a(f'<text x="24" y="{H - 24}" font-size="10.5" fill="{MUTED}">Long-prompt row: 3,584-token prompts, 256 new tokens. vLLM FP8 serving is not measured yet.</text>')
 a('</svg>')
-open('reports/charts/readme_serving_speed_1115.svg', 'w').write('\n'.join(s))
+open('results/charts/readme_serving_speed_1115.svg', 'w').write('\n'.join(s))
 print('CHARTS saga avg8 %.2f, best public %s %.2f, %d speed rows' % (SAGA, best[0], best[2], len(ROWS)))

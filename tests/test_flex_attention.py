@@ -6,6 +6,8 @@ import pytest
 torch = pytest.importorskip('torch')
 if not torch.cuda.is_available():
     pytest.skip('needs a CUDA GPU', allow_module_level=True)
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'small_models', 'pretraining'))
 import attn_flex41, attn_sdpa41
 
 

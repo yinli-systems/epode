@@ -3,16 +3,16 @@
 
 Only models with MORE total parameters than ours and a LOWER avg8 are shown (final released checkpoints only, no
 intermediate training checkpoints). x = total parameters (log), y = avg8 from our harness on identical items
-(reports/data/baselines14.json; unibench for Llama-3.2-1B). Labels give each model's training tokens where the authors
+(results/data/baselines14.json; unibench for Llama-3.2-1B). Labels give each model's training tokens where the authors
 state them.
-Outputs: reports/charts/beats_500m.svg, reports/charts/beats_1b.svg
+Outputs: results/charts/beats_500m.svg, results/charts/beats_1b.svg
 usage: chart_beats.py
 """
 import json, math
 from make_report14 import C1, C2, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
 
-B = json.load(open('reports/data/baselines14.json'))
-T = json.load(open('reports/data/train_budget.json'))['models']
+B = json.load(open('results/data/baselines14.json'))
+T = json.load(open('results/data/train_budget.json'))['models']
 POOL = [(k.split('__')[1].replace('-Base', '').replace('-base', '').replace('-Pretrain', '').replace('_v1.1', ' v1.1'),
          v['params'], v['avg8'], T.get(k, {}).get('tokens')) for k, v in B.items() if v.get('avg8') and v.get('params') and '@' not in k
         and k not in ('LiquidAI__LFM2-350M', 'LiquidAI__LFM2-700M', 'LiquidAI__LFM2-1.2B')]   # post-trained, not base
@@ -69,7 +69,7 @@ def chart(key):
     a(f'<text x="{lx}" y="{H - 14}" font-size="10.5" fill="{MUTED}">avg8 = mean of HellaSwag, ARC-E, ARC-C, PIQA, WinoGrande, BoolQ, OBQA, SciQ (0-shot). '
       f'Final released checkpoints only; models within 2% of our size or smaller are not shown.</text>')
     a('</svg>')
-    out = f'reports/charts/beats_{key}.svg'
+    out = f'results/charts/beats_{key}.svg'
     open(out, 'w').write('\n'.join(s))
     print(out, [(n, round(p / 1e9, 2), v) for n, p, v, _ in beat])
 

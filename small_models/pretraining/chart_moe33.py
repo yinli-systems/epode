@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """MoE models up to 3.3B total parameters: tokens trained (log x) against avg8 (y), marker area = active parameters.
 
-All avg8 scores come from our harness on identical items (reports/data/baselines14.json for public models,
+All avg8 scores come from our harness on identical items (results/data/baselines14.json for public models,
 reports/e06_mid16_eval/*.json and the 500M/1B reports for ours). Token counts are the authors' stated pretraining budgets;
 models without one (EuroMoE-2.6B-A0.6B) are left out and named in the footnote.
-Output: reports/charts/moe_le3p3b_tokens_vs_avg8.svg
+Output: results/charts/moe_le3p3b_tokens_vs_avg8.svg
 usage: chart_moe33.py
 """
 import json, math
@@ -12,7 +12,7 @@ from make_report14 import C1, C2, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT
 
 E06_PRE = 107.81e9          # global_tokens in r84_best_score9.pt, the pretraining checkpoint E06 starts from
 MID = 4.19e9                # e06mid16x2 mid-training: 2000 steps on each of 2 DiLoCo workers, ~1.05M tokens per step
-B = json.load(open('reports/data/baselines14.json'))
+B = json.load(open('results/data/baselines14.json'))
 SOUP = json.load(open('reports/e06_mid16_eval/soup_1000_2000.json'))['mc']['avg8']
 BASE = json.load(open('reports/e06_mid16_eval/baseline.json'))['mc']['avg8']
 
@@ -111,5 +111,5 @@ a(f'<text x="24" y="{H - 34}" font-size="10.5" fill="{MUTED}">avg8 = mean of Hel
 a(f'<text x="24" y="{H - 19}" font-size="10.5" fill="{MUTED}">Tokens: authors\' stated budgets; Epode Canto = 107.8B pretraining tokens (round-84 checkpoint) + 4.2B mid-training. '
   f'EuroMoE-2.6B-A0.6B (avg8 57.26) is left out: no stated token count.</text>')
 a('</svg>')
-open('reports/charts/moe_le3p3b_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
-print('wrote reports/charts/moe_le3p3b_tokens_vs_avg8.svg', [(p[0], p[4]) for p in PTS])
+open('results/charts/moe_le3p3b_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
+print('wrote results/charts/moe_le3p3b_tokens_vs_avg8.svg', [(p[0], p[4]) for p in PTS])

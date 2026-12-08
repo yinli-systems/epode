@@ -3,20 +3,20 @@
 
 x = training compute = 6 x active parameters x training tokens (the standard Kaplan/Chinchilla FLOP estimate). It folds
 both knobs the reader cares about into one number: a bigger active model or a longer run both move a point right.
-y = avg8 from our harness on identical items (reports/data/baselines14.json), or unibench (keyframe-dailies 807b802,
+y = avg8 from our harness on identical items (results/data/baselines14.json), or unibench (keyframe-dailies 807b802,
 same item set) for models we have not re-run. Token counts are the authors' stated pretraining budgets.
 The gray step line is the public frontier: the best avg8 any public model reached at or below that compute.
 Left out: models with no stated token count (Qwen3.5-0.8B/2B, MiniCPM5-1B, Hunyuan-0.5B, ERNIE-4.5-0.3B, EuroMoE-2.6B),
 LFM2-350M/700M/1.2B (released only post-trained with SFT + DPO, not base models),
 and Falcon3-1B/3B, which were pruned and distilled from Falcon3-7B so their own token count understates their compute.
-Output: reports/charts/le3b_compute_vs_avg8.svg
+Output: results/charts/le3b_compute_vs_avg8.svg
 usage: chart_le3b_compute.py
 """
 import json, math
 from make_report14 import C1, C2, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
 
-B = json.load(open('reports/data/baselines14.json'))
-T = json.load(open('reports/data/train_budget.json'))['models']
+B = json.load(open('results/data/baselines14.json'))
+T = json.load(open('results/data/train_budget.json'))['models']
 SOUP = json.load(open('reports/e06_mid16_eval/soup_1000_2000.json'))['mc']['avg8']
 START = json.load(open('reports/e06_mid16_eval/baseline.json'))['mc']['avg8']
 
@@ -131,7 +131,7 @@ a(f'<text x="28" y="{H - 38}" font-size="10.5" fill="{MUTED}">Left out: models w
 a(f'<text x="28" y="{H - 22}" font-size="10.5" fill="{MUTED}">Also left out: LFM2-350M/700M/1.2B, released only as post-trained (SFT + DPO) checkpoints. '
   f'Epode Canto starts from its released checkpoint, which had a short SFT stage.</text>')
 a('</svg>')
-open('reports/charts/le3b_compute_vs_avg8.svg', 'w').write('\n'.join(s))
+open('results/charts/le3b_compute_vs_avg8.svg', 'w').write('\n'.join(s))
 for (n, act, tok, v), r in zip(OURS, ratios):
     print(n, v, f'{C(act, tok):.2e}', 'needs', need(v), f'{r:.0f}x')
 print(len(PUB), 'public models')

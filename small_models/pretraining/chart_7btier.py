@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Epode Saga 7B (final base x24q; mxs drawn hollow) against the 7B tier, all scored with the same harness (runs17/v10/bench26, lm-eval 0.4.13):
 avg8 against tokens trained (log x), marker area = active parameters per token. Static SVG for the README.
-Data: reports/data/bench26_7b.json. Models without a stated / checked token count are left out and named in the footnote.
+Data: results/data/bench26_7b.json. Models without a stated / checked token count are left out and named in the footnote.
 Positive control: mxs avg8 must be the 70.03 of reports/mid39_result.md; x24q 70.89 from the eval pod (2026-11-22).
-Output: reports/charts/readme_7btier_tokens_vs_avg8.svg
+Output: results/charts/readme_7btier_tokens_vs_avg8.svg
 usage: chart_7btier.py   (stdlib only)"""
 import json, math
 from make_report14 import C1, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
 
-D = json.load(open('reports/data/bench26_7b.json'))
+D = json.load(open('results/data/bench26_7b.json'))
 S0, S = D['saga'], D['saga_latest']
 assert abs(S0['avg8'] - 70.03) < 0.005 and abs(S['avg8'] - 70.81) < 0.005, (S0['avg8'], S['avg8'])
 PUB = sorted([p for p in D['public'] if p['tokens']], key=lambda p: -p['avg8'])
@@ -66,5 +66,5 @@ a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Saga = Saga v2, th
   f'Hollow marker = Saga v1, the earlier release.</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">Not plotted (no stated pretraining token count): {esc(outs)}. 14B / 20B tier in progress.</text>')
 a('</svg>')
-open('reports/charts/readme_7btier_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
+open('results/charts/readme_7btier_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
 print('7BTIER saga %.2f ahead of %d, level %d / %d, plotted %d, lead %.2f..%.2f' % (S['avg8'], len(ahead), len(level), len(D['public']), len(PUB), lead[0], lead[-1]))

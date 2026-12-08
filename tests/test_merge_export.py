@@ -1,4 +1,4 @@
-"""Weight merging (runs17/v8/soup2728/soup3.py) and the lean step export (runs17/mid41/export41.py) on tiny checkpoints:
+"""Weight merging (saga/pretraining/merge/soup3.py) and the lean step export (saga/pretraining/mid41/export41.py) on tiny checkpoints:
 results must equal the weighted sums computed by hand, non-float tensors must be kept, mismatched keys must fail."""
 import os, subprocess, sys
 import pytest
@@ -14,7 +14,7 @@ def ck(path, scale):
 def test_soup3_weighted_merge(tmp_path):
     a, b, out = tmp_path / 'a.pt', tmp_path / 'b.pt', tmp_path / 'm.pt'
     ck(a, 1.0); ck(b, 3.0)
-    r = subprocess.run([sys.executable, os.path.join(ROOT, 'runs17/v8/soup2728/soup3.py'), str(out), f'{a}:3/10', f'{b}:7/10'],
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'saga/pretraining/merge/soup3.py'), str(out), f'{a}:3/10', f'{b}:7/10'],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-1500:]
     m = torch.load(out, weights_only=False)['model']
@@ -24,7 +24,7 @@ def test_soup3_weighted_merge(tmp_path):
 
 def test_soup3_rejects_weights_not_summing_to_one(tmp_path):
     a, b = tmp_path / 'a.pt', tmp_path / 'b.pt'; ck(a, 1.0); ck(b, 2.0)
-    r = subprocess.run([sys.executable, os.path.join(ROOT, 'runs17/v8/soup2728/soup3.py'), str(tmp_path / 'm.pt'), f'{a}:1/2', f'{b}:1/3'],
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'saga/pretraining/merge/soup3.py'), str(tmp_path / 'm.pt'), f'{a}:1/2', f'{b}:1/3'],
                        capture_output=True, text=True)
     assert r.returncode != 0
 
@@ -33,7 +33,7 @@ def test_export41_single_and_mean(tmp_path):
     ins = []
     for i, s in enumerate((1.0, 2.0, 6.0)):
         p = tmp_path / f's{i}.pt'; ck(p, s); ins.append(str(p))
-    r = subprocess.run([sys.executable, os.path.join(ROOT, 'runs17/mid41/export41.py'), str(tmp_path), '99', *ins], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'saga/pretraining/mid41/export41.py'), str(tmp_path), '99', *ins], capture_output=True, text=True)
     assert r.returncode == 0 and 'EXPORT41_OK' in r.stdout, r.stderr[-1500:]
     single = torch.load(tmp_path / 's99.f16.pt', weights_only=False)['model']
     mean = torch.load(tmp_path / 'a99.f16.pt', weights_only=False)['model']

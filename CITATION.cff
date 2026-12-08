@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Epode: Sparse Mixture-of-Experts Language Models Trained from Scratch"
+type: software
+authors:
+  - family-names: Li
+    given-names: Yin
+    affiliation: "School of Computer Science, University of Birmingham"
+repository-code: "https://github.com/yinli-systems/epode"
+license: Apache-2.0
+date-released: 2026-12-09
+keywords:
+  - language-models
+  - mixture-of-experts
+  - pretraining
+  - deep-learning

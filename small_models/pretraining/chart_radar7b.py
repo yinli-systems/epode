@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Radar chart (2026-11-14): Epode Saga 7B against the same-class MoE / small base models already scored with our
-harness on identical items (reports/data/baselines14.json), on the eight zero-shot tasks of avg8. MMLU, GSM8K and
+harness on identical items (results/data/baselines14.json), on the eight zero-shot tasks of avg8. MMLU, GSM8K and
 HumanEval are left out here: the earlier harness used other settings for them (MMLU 0-shot letter on 2,000 questions,
 GSM8K 400 items), so they are added once the eval pod re-scores these models with the 7B suite.
-Output: reports/charts/radar7b_avg8.html (inline SVG, hover values, table view, light and dark).
+Output: results/charts/radar7b_avg8.html (inline SVG, hover values, table view, light and dark).
 usage: chart_radar7b.py"""
 import json, math
-B = json.load(open('reports/data/baselines14.json'))
+B = json.load(open('results/data/baselines14.json'))
 T8 = [('hellaswag', 'HellaSwag'), ('arc_challenge', 'ARC-Challenge'), ('arc_easy', 'ARC-Easy'), ('piqa', 'PIQA'),
       ('winogrande', 'WinoGrande'), ('boolq', 'BoolQ'), ('openbookqa', 'OpenBookQA'), ('sciq', 'SciQ')]
 OURS = dict(hellaswag=63.83, arc_challenge=49.91, arc_easy=79.08, piqa=76.17, winogrande=66.85, boolq=72.02, openbookqa=41.6, sciq=97.1)   # v_eq3, eval pod 2026-11-14 17:44
@@ -74,8 +74,8 @@ thead th{{color:var(--muted);font-weight:600;font-size:12px}} tbody th{{text-ali
 <p class="lede">准确率（%），同一批题目、同一种计分：acc_norm，WinoGrande 和 BoolQ 用 acc。我们只训练了约 590 亿 token，对手是 5–36 万亿。圆心 = 30，外圈 = 100；鼠标停在点上看数值，停在某条线上可以单独高亮它。</p>
 <div class="wrap"><div class="chart">{"".join(svg)}</div><ul>{legend}</ul></div>
 <div class="tbl"><table><thead><tr><th style="text-align:left">模型</th>{"".join(f"<th>{lab}</th>" for _, lab in T8)}<th>avg8</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p class="note">我们的分数：fulleval7b.py（lm-eval 0.4.13），每道题都算，2026-11-14。对手：reports/data/baselines14.json（同一批题目，eval_hf14.py）。粗体 = 该项最高。
+<p class="note">我们的分数：fulleval7b.py（lm-eval 0.4.13），每道题都算，2026-11-14。对手：results/data/baselines14.json（同一批题目，eval_hf14.py）。粗体 = 该项最高。
 MMLU、GSM8K、HumanEval 这次不画：旧评测里这几项的设置不同（MMLU 0-shot 字母、2,000 题；GSM8K 400 题），等评测机用和我们完全相同的流程重跑这些模型后再加进来。</p>
 </main></body></html>'''
-open('reports/charts/radar7b_avg8.html', 'w').write(html)
-print('wrote reports/charts/radar7b_avg8.html', {n: round(avg(v), 2) for n, v, *_ in S})
+open('results/charts/radar7b_avg8.html', 'w').write(html)
+print('wrote results/charts/radar7b_avg8.html', {n: round(avg(v), 2) for n, v, *_ in S})

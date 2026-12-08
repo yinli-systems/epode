@@ -1,7 +1,7 @@
 """Model cards (README.md) of the Epode Hugging Face repos, from measured files only:
   release/data/rel_rows.json      lm-eval 0.4.13 scores of the release folders (collect_rel.py)
   release/data/ceval_rotation.json, release/data/he_overlap_note.json, release/data/parity.txt
-  reports/data/bench26_7b.json    Saga v2-preview (saga_latest), same lm-eval suite
+  results/data/bench26_7b.json    Saga v2-preview (saga_latest), same lm-eval suite
 Verse / Canto rows that were not re-run from the release folders (MMLU, MMLU-Pro, GSM8K, code, C-Eval, ...) are the
 suite_small.sh scores of the same weights and tokenization (reports/chat_small_plan.md, section 2); Note is all release-folder runs.
 usage: python release/make_cards.py   -> release/cards/<repo>/README.md"""

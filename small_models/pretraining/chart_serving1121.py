@@ -6,7 +6,7 @@ means vLLM is better; error bar = 1 standard deviation propagated from both mean
 Replaces the 2026-11-15 chart, which compared both of our modes with vLLM BF16 only (no vLLM FP8 run then).
 Data: reports/serving_1121/summary.csv (+ runs.csv), quality and precision: reports/serving_1121/quality_parity.json.
 Positive control: the summary's ours-BF16 c1 throughput must equal the mean of its five runs in runs.csv.
-Output: reports/charts/readme_serving_speed.svg     usage: chart_serving1121.py   (stdlib only)"""
+Output: results/charts/readme_serving_speed.svg     usage: chart_serving1121.py   (stdlib only)"""
 import csv, json, math, statistics
 from make_report14 import INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
 
@@ -82,6 +82,6 @@ foot = [qline, pline,
 for k, t in enumerate(foot):
     a(f'<text x="24" y="{py + rh * len(ROWS) + 48 + k * 17}" font-size="10.8" fill="{INK2 if k < 2 else MUTED}">{esc(t)}</text>')
 a('</svg>')
-open('reports/charts/readme_serving_speed.svg', 'w').write('\n'.join(s))
+open('results/charts/readme_serving_speed.svg', 'w').write('\n'.join(s))
 print('SERVING', ' '.join(f'{wl}/{m[:8]}:{ratio("bf16", wl, m, low)[0]:.2f}|{ratio("fp8", wl, m, low)[0]:.2f}' for _, wl, m, low in ROWS))
 print(pline)

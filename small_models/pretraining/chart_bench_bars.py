@@ -3,16 +3,16 @@
 eleven benchmarks, every bar from the same harness (lm-eval 0.4.13, the 7B-tier settings, no BOS for the Epode models).
 
   Public models: reports/baselines_bench26.md (avg8, HellaSwag, PIQA, WinoGrande, BoolQ, ARC-C, MMLU, MMLU-Pro, GSM8K,
-                 HumanEval) and reports/data/bench26_code.json (MBPP).
+                 HumanEval) and results/data/bench26_code.json (MBPP).
   Note / Verse / Canto: release/data/rel_rows.json (no-BOS runs of the released files) plus, for Verse / Canto, the
                  suite_small.sh rows of the same weights (MMLU, MMLU-Pro, GSM8K, HumanEval, MBPP).
-  Saga: the final base Saga v2 (x24q), reports/data/bench26_7b.json saga_latest (with per-task avg8).
+  Saga: the final base Saga v2 (x24q), results/data/bench26_7b.json saga_latest (with per-task avg8).
 Form: grouped bars, one percentage axis; colour = model in the validated categorical order (ours always slot 1, blue);
 values printed on our bars only; every bar has a <title> (hover) with model, benchmark and score. A HumanEval of 0.00 /
 0.61 for a tokenizer family listed as a prompt-format artifact in baselines_bench26.md is drawn as "n/a", not as 0.
 Positive controls: each public avg8 read from the markdown must equal bench26_code.json's avg8 for the same model, and
 Saga's eight task scores must average to its avg8.
-Outputs: reports/charts/bars_{note,verse,canto,saga}.svg
+Outputs: results/charts/bars_{note,verse,canto,saga}.svg
 usage: chart_bench_bars.py   (stdlib only)"""
 import json, re
 from make_report14 import INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
@@ -28,7 +28,7 @@ GSM_ART = {('Qwen/Qwen1.5-MoE-A2.7B', 'gsm8k')}   # baselines_bench26.md: strict
 ARTIFACT = ('ibm-granite/', 'tiiuae/', 'huggyllama/', 'NousResearch/Llama-2-13b', 'HuggingFaceTB/SmolLM2', 'ibm-research/')
 
 # ---- public rows
-pub, code = {}, json.load(open('reports/data/bench26_code.json'))
+pub, code = {}, json.load(open('results/data/bench26_code.json'))
 for line in open('reports/baselines_bench26.md'):
     m = re.match(r'^\| ([\w.\-]+/[\w.\-]+) \|(.*)\|\s*$', line)
     if m:
@@ -52,13 +52,13 @@ def ours(m):
     return out
 
 
-sl = json.load(open('reports/data/bench26_7b.json'))['saga_latest']   # final base Saga v2 (x24q), per-task avg8 in 'tasks'
+sl = json.load(open('results/data/bench26_7b.json'))['saga_latest']   # final base Saga v2 (x24q), per-task avg8 in 'tasks'
 saga = {'avg8': sl['avg8'], 'mmlu': sl['mmlu'], 'mmlu_pro': sl['mmlu_pro'], 'gsm8k': sl['gsm8k'], 'humaneval': sl['humaneval'], 'mbpp': sl['mbpp']}
 saga.update({k: sl['tasks'][k] for k in ('hellaswag', 'arc_challenge', 'piqa', 'winogrande', 'boolq')})
 assert abs(sum(sl['tasks'].values()) - 8 * saga['avg8']) < 0.06, 'Saga avg8 does not match its tasks'
 
 # comparators: same size tier by TOTAL parameters only (no 7B models in the 3.3B chart, and so on).
-# (hf id, name, total params B, active params B or None for dense). Totals: reports/data/baselines14.json (counted from the
+# (hf id, name, total params B, active params B or None for dense). Totals: results/data/baselines14.json (counted from the
 # weights) where present, otherwise the model card (Llama-3.2-1B 1.24B, Granite-3.3-2B 2.53B, Llama-2-7B 6.74B, OLMo-2-7B 7.30B).
 CHARTS = {
     'note': ('Epode Note 0.5B', 0.49, 0.17, '47B tokens', ours('note'),
@@ -167,5 +167,5 @@ for key, (title, tot, act, tok, me, comps) in CHARTS.items():
     s[0] = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{HH}" viewBox="0 0 {W} {HH}" {FONT}>\n'
             f'<rect width="{W}" height="{HH}" fill="{SURF}"/>')
     a('</svg>')
-    open(f'reports/charts/bars_{key}.svg', 'w').write('\n'.join(s))
+    open(f'results/charts/bars_{key}.svg', 'w').write('\n'.join(s))
     print('CHART', key, ' '.join(f'{b}:{me.get(b)}' for b, _, _ in BENCH))

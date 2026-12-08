@@ -2,15 +2,15 @@
 # Training loss, validation BPB and avg8 of Epode Saga 7B against tokens trained, every phase (three panels, one x axis):
 # two-worker pretraining and decay, mid39, stable3 (continued pretraining from mxs), mid41 (from the stable3 step-8,000
 # state), and the two branches (stable3 anneal 8,000 -> 11,000, mid40 from xa11).
-# Data: reports/data/trend7b_v2.json (build_trend7b_v2.py; sources and token accounting are documented there).
-# usage: python chart_trend7b.py reports/charts/trend7b_v2.png [data json]   (needs matplotlib)
+# Data: results/data/trend7b_v2.json (build_trend7b_v2.py; sources and token accounting are documented there).
+# usage: python chart_trend7b.py results/charts/trend7b_v2.png [data json]   (needs matplotlib)
 import json, os, sys
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 H = os.path.dirname(os.path.abspath(__file__))   # repo root
-d = json.load(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(H, 'reports/data/trend7b_v2.json')))
+d = json.load(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(H, 'results/data/trend7b_v2.json')))
 L = d['lines']
 N, M, LATE, BR, INK, MUTED, GRID, ACC = '#2a62c9', '#d27a1f', '#0f766e', '#9ca3af', '#1d2330', '#6b7280', '#e5e7eb', '#b4235a'
 

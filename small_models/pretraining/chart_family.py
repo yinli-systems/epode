@@ -4,19 +4,19 @@ trained (log x), marker area = active parameters per token. Static SVG for the R
 
 avg8 = mean of HellaSwag, ARC-Easy, ARC-Challenge, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ, 0-shot.
   Note / Verse / Canto and every public model: our v13 harness on identical items (eval_kf12.py / eval_hf14.py,
-  reports/data/baselines14.json; Note and Verse as in chart_moe33.py, Canto = reports/e06_mid16_eval/soup_1000_2000.json).
-  Saga: lm-eval 0.4.13 (acc_norm), final base x24q (reports/data/bench26_7b.json saga_latest: mxs 1/2 +
+  results/data/baselines14.json; Note and Verse as in chart_moe33.py, Canto = reports/e06_mid16_eval/soup_1000_2000.json).
+  Saga: lm-eval 0.4.13 (acc_norm), final base x24q (results/data/bench26_7b.json saga_latest: mxs 1/2 +
   mean of continued-pretraining steps 12k-14k 1/2); the earlier release mxs (reports/mid39_result.md, 70.03) is not drawn here. The two harnesses were compared on the one model
   scored with both, OLMoE-1B-7B-0125: 69.86 (v13 harness) vs 70.12 (lm-eval), within 0.3; the footnote says so.
-Tokens: authors' stated pretraining budgets (reports/data/train_budget.json); ours include mid-training.
-Output: reports/charts/epode_family_tokens_vs_avg8.svg
+Tokens: authors' stated pretraining budgets (results/data/train_budget.json); ours include mid-training.
+Output: results/charts/epode_family_tokens_vs_avg8.svg
 usage: chart_family.py   (stdlib only)"""
 import json, math
 from make_report14 import C1, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
 
-B = json.load(open('reports/data/baselines14.json')); TB = json.load(open('reports/data/train_budget.json'))['models']
+B = json.load(open('results/data/baselines14.json')); TB = json.load(open('results/data/train_budget.json'))['models']
 CANTO = json.load(open('reports/e06_mid16_eval/soup_1000_2000.json'))['mc']['avg8']
-S7 = json.load(open('reports/data/bench26_7b.json')); S0, S1 = S7['saga'], S7['saga_latest']
+S7 = json.load(open('results/data/bench26_7b.json')); S0, S1 = S7['saga'], S7['saga_latest']
 assert abs(S0['avg8'] - 70.03) < 0.005 and abs(S1['avg8'] - 70.81) < 0.005
 assert abs(CANTO - 67.89) < 0.005 and abs(B['allenai__OLMoE-1B-7B-0125']['avg8'] - 69.86) < 0.005   # positive control (memory / reports)
 # ours: name, tokens, active, total, avg8
@@ -84,5 +84,5 @@ a(f'<text x="24" y="{H - 41}" font-size="10.5" fill="{MUTED}">Note, Verse, Canto
   f'on OLMoE-1B-7B, scored with both,</text>')
 a(f'<text x="24" y="{H - 26}" font-size="10.5" fill="{MUTED}">the two give 69.86 and 70.12. Tokens: authors\' stated pretraining budgets; ours include mid-training. </text>')
 a('</svg>')
-open('reports/charts/epode_family_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
+open('results/charts/epode_family_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
 print('FAMILY', [(n, round(v, 2)) for n, _, _, _, v in OURS])

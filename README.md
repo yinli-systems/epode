@@ -1,87 +1,113 @@
+<div align="center">
+
 # Epode
 
 **Sparse mixture-of-experts language models, trained from scratch on a small compute budget.**
 
-A final-year project at the School of Computer Science, University of Birmingham.
+[![Code license: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](LICENSE)
+[![Weights license: CC BY-NC 4.0](https://img.shields.io/badge/weights-CC%20BY--NC%204.0-lightgrey.svg)](MODEL_LICENSE.md)
+![Models: 0.5B to 15B](https://img.shields.io/badge/models-0.5B%20%E2%86%92%2015B-orange.svg)
+![Architecture: MoE](https://img.shields.io/badge/architecture-sparse%20MoE-purple.svg)
 
-- **Four released base models**: Note 0.5B, Verse 1B, Canto 3.3B and Saga 7B, each trained on 47B to 112B tokens.
-- **A 15B model in training**: Odyssey 15B (15.1B total / 1.87B active), planned for 1T tokens, now training on two NVIDIA B300 GPUs.
-- **One architecture family**: sigmoid-routed experts with a shared expert, sliding-window plus global attention, and a logit soft-cap.
-- **Everything in one place**: data pipeline, training stack, kernels, evaluation harness and release scripts.
+</div>
 
----
+Epode is a family of decoder-only language models built end to end in one repository: data pipeline, decontamination,
+tokenizer, training stack, kernels, evaluation harness and release tooling. It is a final-year project at the School of
+Computer Science, University of Birmingham.
+
+| | |
+|---|---|
+| **Released base models** | Note 0.5B · Verse 1B · Canto 3.3B · Saga 7B (47B to 112B training tokens each) |
+| **In training** | Odyssey 15B — 15.1B total / 1.87B active parameters, planned for 1T tokens, on two NVIDIA B300 GPUs |
+| **Architecture** | Sigmoid-routed experts with a shared expert, sliding-window + global attention, logit soft-cap |
+| **Evaluation** | lm-eval 0.4.13 on full test sets, greedy decoding; training data decontaminated with a 13-gram index |
+
+## Results
+
+| Model | Params (total / active) | Tokens | avg8 | MMLU | MMLU-Pro | GSM8K | HumanEval | MBPP |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| Note 0.5B | 0.49B / 0.17B | 47B | 58.44 | 35.66 | 11.79 | 5.00 | 15.24 | 6.80 |
+| Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 |
+| Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 |
+| **Saga 7B** | 6.93B / 1.39B | 106B | **70.89** | **55.38** | **32.87** | **65.35** | **34.76** | **44.60** |
+| Odyssey 15B *(in training)* | 15.1B / 1.87B | 82B | 65.50 | 43.37 | 19.80 | 38.82 | 33.54 | 32.00 |
+
+<sub>**avg8**: mean of eight 0-shot tasks (HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ).
+MMLU 5-shot; GSM8K 8-shot chain-of-thought, strict match; HumanEval and MBPP pass@1. Saga 7B is its final weight average.
+The Odyssey 15B row averages the seven checkpoints from step 16,650 to 19,500 — a snapshot of a run about 8% through
+pretraining, before any learning-rate decay.</sub>
+
+![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
 
 ## Training loss
 
 ![Training loss of every Epode model against tokens trained](assets/family_loss.svg)
 
-Per-token training loss of every Epode model on one axis of tokens trained. Steps in a curve are changes of the data mix between training phases (decay, mid-training).
-
-- **Note 0.5B, Verse 1B, Saga 7B**: pretraining, learning-rate decay and the mid-training of the released checkpoint.
-- **Canto 3.3B**: the mid-training that produced the released checkpoint, starting from its 107.8B-token pretrained base.
-- **Odyssey 15B**: the run in progress, updated as it trains.
-
-The models use different tokenizers (Note / Verse 49k, Saga / Odyssey 15B 65k, Canto `cl100k_base`), so the curves show how each run progressed rather than a like-for-like comparison of loss values.
-
----
-
-## Models
-
-| Model | Total / active params | Tokens | avg8 | MMLU | MMLU-Pro | GSM8K | HumanEval | MBPP | Status |
-|---|---|---|--:|--:|--:|--:|--:|--:|---|
-| Note 0.5B | 0.49B / 0.17B | 47B | 58.44 | 35.66 | 11.79 | 5.00 | 15.24 | 6.80 | base |
-| Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 | base |
-| Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 | base |
-| **Saga 7B** | 6.93B / 1.39B | 106B | **70.89** | **55.38** | **32.87** | **65.35** | **34.76** | **44.60** | base |
-| Odyssey 15B | 15.1B / 1.87B | 82B so far | 65.50 | 43.37 | 19.80 | 38.82 | 33.54 | 32.00 | in training |
-
-- The Saga 7B row is its final weight average (x24q).
-- The Odyssey 15B row is the weight average of the seven checkpoints at steps 16,650 to 19,500 (about 82B tokens; HumanEval from steps 18,000, 18,500 and 19,000). It is a snapshot of a run that has finished about 8% of its pretraining.
-
-![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
-
-The same scores per task. Odyssey 15B is drawn hatched because it is still in training: its bars will move as the run continues.
-
----
+Per-token training loss against tokens trained. Steps in a curve are data-mix changes between phases (decay,
+mid-training); Canto 3.3B shows its mid-training only. The models use different tokenizers (Note / Verse 49k,
+Saga / Odyssey 65k, Canto `cl100k_base`), so the curves compare how each run progressed, not loss values across models.
 
 ## Architecture
 
-| | Note / Verse / Canto / Saga | Odyssey 15B |
+| | Note · Verse · Canto · Saga | Odyssey 15B |
 |---|---|---|
-| Blocks | Sparse MoE: sigmoid-routed experts plus one shared expert | 26 layers (2 dense, 24 MoE), width 3072 |
-| Experts | 44 to 64 routed experts per layer, top-4 (Canto top-8) | 80 routed experts, top-2, expert width 768 |
-| Attention | Sliding-window layers interleaved with global-attention layers | Window 1,024, one global layer in four, 24 query / 4 KV heads, q/k RMSNorm |
+| Blocks | Sparse MoE: sigmoid-routed experts + one shared expert | 26 layers (2 dense, 24 MoE), width 3,072 |
+| Experts | 44–64 routed experts per layer, top-4 (Canto top-8) | 80 routed experts, top-2, expert width 768 |
+| Attention | Sliding-window layers interleaved with global layers | Window 1,024, one global layer in four, 24 query / 4 KV heads, q/k RMSNorm |
 | Output | Logit soft-cap | Logit soft-cap 30 |
-| Training | 47B to 112B tokens | NorMuon for matrices, AdamW for embeddings and routers; 4M tokens per step, context 4,096 |
-
----
-
-## Evaluation
-
-- **Harness**: lm-eval 0.4.13, full test sets, greedy decoding.
-- **avg8**: the mean of eight 0-shot commonsense and science tasks (HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ).
-- **Other benchmarks**: MMLU (5-shot) and MMLU-Pro; GSM8K (8-shot chain-of-thought, strict match); HumanEval and MBPP, pass@1.
-- **Contamination**: training data is filtered against the test and validation splits of every scored benchmark with a 13-gram index.
-
----
+| Optimiser | — | NorMuon for matrices, AdamW for embeddings and routers; 4M tokens per step, context 4,096 |
 
 ## Repository layout
 
-| Folder | Contents |
-|---|---|
-| `pretrain_next/` | Odyssey 15B: data pipeline, filters and decontamination, training stack, run operations, evaluation and probes |
-| `runs17/` | Saga 7B pretraining, evaluation and export |
-| `saga7b_posttrain/` | Saga 7B post-training experiments (chat, code, pruning) |
-| `posttrain_small/` | Post-training of Note, Verse and Canto |
-| `research/` | Benchmark-gain predictor, audits and smaller studies |
-| `release/` | Model cards and release scripts |
-| `early_scripts/` | Early Note / Verse / Saga scripts: data builds, evaluation and analysis |
-| `reports/` | Charts and data behind earlier reports |
-| `tools/`, `tests/` | Utilities and tests |
+```
+epode/
+├── odyssey/                Odyssey 15B
+│   ├── configs/            model and training configurations
+│   ├── data/               data pipeline: sourcing, filtering, deduplication, decontamination, mixing
+│   ├── tokenizer/          tokenizer construction and comparison
+│   ├── training/           training stack, kernels, run checks and mix switches
+│   ├── evaluation/         evaluation harness and benchmarks (incl. EpodeCode, UEval)
+│   └── experiments/        ablations: architecture search, dense 1B, layer redundancy, expert transplant, …
+├── saga/                   Saga 7B
+│   ├── pretraining/        pretraining phases, evaluation, weight averaging and export
+│   └── posttraining/       chat, code, pruning and dense-distillation experiments
+├── small_models/           Note 0.5B, Verse 1B, Canto 3.3B
+│   ├── pretraining/        data builds, training, evaluation and charts
+│   └── posttraining/       post-training and its evaluation
+├── release/                model cards, Hugging Face export and release checks
+├── results/                charts and the data behind them
+├── research/               benchmark-gain predictor, long-context self-extend
+├── tools/                  serving and auditing utilities
+├── tests/                  CPU tests
+└── assets/                 figures used in this README
+```
 
----
+## Getting started
+
+The model code for the released checkpoints is in [`release/epode_hf`](release/epode_hf) (a Hugging Face
+`trust_remote_code` implementation). The CPU test suite runs without a GPU:
+
+```bash
+python -m pip install torch pytest
+python -m pytest -q tests
+```
+
+Most training and evaluation scripts were written for specific GPU servers and record the exact commands, paths and
+settings that produced each result; read them as a precise record of what was run.
+
+## Citation
+
+```bibtex
+@misc{li2026epode,
+  title  = {Epode: Sparse Mixture-of-Experts Language Models Trained from Scratch},
+  author = {Li, Yin},
+  year   = {2026},
+  url    = {https://github.com/yinli-systems/epode}
+}
+```
 
 ## License
 
-- **Code**: Apache License 2.0 (`LICENSE`).
-- **Weights**: CC BY-NC 4.0, for research use (`MODEL_LICENSE.md`).
+- **Code** — Apache License 2.0 ([`LICENSE`](LICENSE)).
+- **Model weights** — CC BY-NC 4.0, non-commercial use only, because some training data carries non-commercial terms
+  ([`MODEL_LICENSE.md`](MODEL_LICENSE.md)).

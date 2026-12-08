@@ -4,7 +4,7 @@
   short%  documents < 32 tokens        long%  > 32K tokens       med  median tokens per document
   rep%    documents whose most frequent line (>= 20 chars) covers > 30% of their lines (templated / boilerplate junk)
   dup%    exact duplicate documents within the sample       spec%  documents containing a special token (id 1-31)
-usage: audit65.py [--docs 400] [--out reports/data/audit65_<pod>.json]"""
+usage: audit65.py [--docs 400] [--out results/data/audit65_<pod>.json]"""
 import argparse, collections, glob, hashlib, json, os, random, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

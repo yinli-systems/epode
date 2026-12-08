@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
 #!/usr/bin/env python3
 """Radar chart (2026-11-14): Epode Saga 7B against the same-class MoE / small base models already scored with our
-harness on identical items (reports/data/baselines14.json), on the eight zero-shot tasks of avg8. MMLU, GSM8K and
+harness on identical items (results/data/baselines14.json), on the eight zero-shot tasks of avg8. MMLU, GSM8K and
 HumanEval are left out here: the earlier harness used other settings for them (MMLU 0-shot letter on 2,000 questions,
 GSM8K 400 items), so they are added once the eval pod re-scores these models with the 7B suite.
-Output: reports/charts/radar7b_avg8.html (inline SVG, hover values, table view, light and dark).
+Output: results/charts/radar7b_avg8.html (inline SVG, hover values, table view, light and dark).
 usage: chart_radar7b.py"""
 import json, math
 P = {'Llama 2 7B': {'arc_challenge': 48.5, 'arc_easy': 69.5, 'boolq': 80.2, 'hellaswag': 76.8, 'openbookqa': 48.4, 'piqa': 76.7, 'sciq': 94.5, 'winogrande': 69.4}, 'OLMo 7B (2024-04)': {'arc_challenge': 42.5, 'arc_easy': 67.2, 'boolq': 83.7, 'hellaswag': 75.5, 'openbookqa': 50.0, 'piqa': 77.5, 'sciq': 96.7, 'winogrande': 69.8}, 'Falcon-7B': {'arc_challenge': 47.5, 'arc_easy': 70.4, 'boolq': 74.6, 'hellaswag': 75.9, 'openbookqa': 53.0, 'piqa': 78.5, 'sciq': 93.9, 'winogrande': 68.9}, 'OLMo 7B (2024-07)': {'arc_challenge': 43.8, 'arc_easy': 68.8, 'boolq': 78.9, 'hellaswag': 77.4, 'openbookqa': 48.2, 'piqa': 78.2, 'sciq': 97.0, 'winogrande': 68.8}, 'MPT-7B': {'arc_challenge': 46.5, 'arc_easy': 70.5, 'boolq': 74.2, 'hellaswag': 77.6, 'openbookqa': 48.6, 'piqa': 77.3, 'sciq': 93.7, 'winogrande': 69.9}, 'LLaMA 7B': {'arc_challenge': 44.5, 'arc_easy': 67.9, 'boolq': 75.4, 'hellaswag': 76.2, 'openbookqa': 51.2, 'piqa': 77.2, 'sciq': 93.9, 'winogrande': 70.5}, 'OLMo 7B (2024-02)': {'arc_challenge': 48.5, 'arc_easy': 65.4, 'boolq': 73.4, 'hellaswag': 76.4, 'openbookqa': 50.4, 'piqa': 78.4, 'sciq': 93.8, 'winogrande': 67.9}, 'RPJ-INCITE-7B': {'arc_challenge': 42.8, 'arc_easy': 68.4, 'boolq': 68.6, 'hellaswag': 70.3, 'openbookqa': 49.4, 'piqa': 76.0, 'sciq': 92.9, 'winogrande': 64.7}, 'Pythia 6.9B': {'arc_challenge': 44.1, 'arc_easy': 61.9, 'boolq': 61.1, 'hellaswag': 63.8, 'openbookqa': 45.0, 'piqa': 75.1, 'sciq': 91.1, 'winogrande': 62.0}}
 
 T8 = [('hellaswag', 'HellaSwag'), ('arc_challenge', 'ARC-Challenge'), ('arc_easy', 'ARC-Easy'), ('piqa', 'PIQA'),
       ('winogrande', 'WinoGrande'), ('boolq', 'BoolQ'), ('openbookqa', 'OpenBookQA'), ('sciq', 'SciQ')]
-# Our numbers come from reports/data/radar7b_ours.json (which weight average, recipe, tokens, every value and the
+# Our numbers come from results/data/radar7b_ours.json (which weight average, recipe, tokens, every value and the
 # lm-eval -> OLMo-protocol changes). ARC / OBQA: OLMo unconditional normalization (olmo_fast.py, packed, no BOS; earlier unc_score.py --bos 0 --batch 1);
 # HellaSwag / PIQA: per-token normalization; control for both = lm-eval acc / acc_norm reproduced within 0.3.
-J = json.load(open('reports/data/radar7b_ours.json'))
+J = json.load(open('results/data/radar7b_ours.json'))
 OURS = {k: J['values'][k] for k in ('hellaswag', 'arc_challenge', 'arc_easy', 'piqa', 'winogrande', 'boolq', 'openbookqa', 'sciq')}
 # series: name, values, sub-label (active / total, training tokens), color (Okabe-Ito, colour-blind safe), ours?
 S = [('Epode Saga 7B (ours)', OURS, f"MoE, 1.39B active / 6.93B total · about {J['tokens_b']}B tokens ({J['label']})", '#0072B2', True),
@@ -49,8 +49,8 @@ for n, g in CP.items(): P[n]['copa'] = g
 OURS['copa'] = J['values']['copa']
 # HumanEval (0-shot) / MBPP (3-shot), pass@1: no comparable published numbers for most of these models, so every value
 # on these two axes is our own run with one harness (lm-eval 0.4.13 through vLLM, runs17/v8/code_base*.sh; control:
-# Llama-2-7B 13.4 / 23.0 against its paper's 12.8 / 20.8). Data: reports/data/radar7b_code.json
-C = json.load(open('reports/data/radar7b_code.json'))
+# Llama-2-7B 13.4 / 23.0 against its paper's 12.8 / 20.8). Data: results/data/radar7b_code.json
+C = json.load(open('results/data/radar7b_code.json'))
 for n in P: P[n]['humaneval'], P[n]['mbpp'] = C.get(n, {}).get('humaneval'), C.get(n, {}).get('mbpp')
 OURS['humaneval'], OURS['mbpp'] = J['values']['humaneval'], J['values']['mbpp']
 T8 = T8 + [('copa', 'COPA'), ('gsm8k', 'GSM8K'), ('mmlu', 'MMLU'), ('tqa', 'TruthfulQA'), ('humaneval', 'HumanEval'), ('mbpp', 'MBPP')]
@@ -118,5 +118,5 @@ thead th{{color:var(--muted);font-weight:600;font-size:12px}} tbody th{{text-ali
 <div class="tbl"><table><thead><tr><th style="text-align:left">Model</th>{"".join(f"<th>{lab}</th>" for _, lab in T8)}<th>avg8</th><th>{len(T8)}-task avg</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note">Protocol. ARC and OpenBookQA use OLMo's unconditional normalisation (log P(answer | question) &minus; log P(answer | "Answer:")); {J['control']}: {J['change']['arc_obqa']}. HellaSwag and PIQA use per-token normalisation: {J['change']['hs_piqa']}. WinoGrande, BoolQ and SciQ are scored the same way on both sides, so all eight zero-shot tasks match the public protocol. Three more models (OLMo 7B 2024-02, RPJ-INCITE-7B, Pythia 6.9B) are listed in the table only, to keep the chart readable. GSM8K settings differ slightly: ours and Llama / Llama 2 / OLMo are 8-shot chain of thought, Falcon / MPT 5-shot; RPJ-INCITE and Pythia have no published number (&mdash;). MMLU is 5-shot, public numbers from the OLMo-7B-0724 card. TruthfulQA: public numbers from the OLMo-7B-0724 card (setting not stated; our pipeline gives 38.7 for Llama-2-7B against the card's 38.5); ours is lm-eval truthfulqa_mc2, 0-shot. {'COPA: public numbers from the OLMo-7B-0424 / 0724 cards (the OLMo paper has no COPA); ours is lm-eval copa, 0-shot, 100 questions. ' if 'copa' in HAS else ''}avg8 = the eight zero-shot tasks of the OLMo paper; the {len(T8)}-task average adds the other axes.{' HumanEval and MBPP: every model, ours included, was run by us with the same harness (lm-eval 0.4.13 through vLLM, greedy pass@1); the same pipeline gives Llama-2-7B 13.4 / 23.0 against the 12.8 / 20.8 of its paper.' if 'humaneval' in HAS else ''} Bold = best in the column.</p>
 </main></body></html>'''
-open('reports/charts/radar7b_public.html', 'w').write(html)
-print('wrote reports/charts/radar7b_public.html', {n: round(avg(v), 2) for n, v, *_ in S})
+open('results/charts/radar7b_public.html', 'w').write(html)
+print('wrote results/charts/radar7b_public.html', {n: round(avg(v), 2) for n, v, *_ in S})

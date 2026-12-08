@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Static SVG charts for the progress report (no plotting library; GitHub renders the SVGs inline).
 
-Inputs : reports/data/train_500m.json (500M train loss + held-out BPB, all four stages), reports/v13_eval/*.json,
-         reports/v14_mid_eval/*.json, reports/v14_mid2_eval/*.json, reports/data/baselines14.json, reports/data/train_1b.json
-Outputs: reports/charts/*.svg
+Inputs : results/data/train_500m.json (500M train loss + held-out BPB, all four stages), reports/v13_eval/*.json,
+         reports/v14_mid_eval/*.json, reports/v14_mid2_eval/*.json, results/data/baselines14.json, results/data/train_1b.json
+Outputs: results/charts/*.svg
 Colors : categorical slots 1-3 in fixed order (blue, orange, aqua); references in gray; text in text tokens.
 usage: make_report14.py
 """
@@ -257,7 +257,7 @@ SHORT = lambda k: k.split('__')[-1].replace('-Base', '').replace('-base', '').re
 
 def budget_rows(base, ours_scores, extra=()):
     """(name, compute FLOPs = 6 * active params * tokens, tokens, active, avg8, mmlu, moe, ours) for every model with a stated budget."""
-    B = json.load(open('reports/data/train_budget.json'))
+    B = json.load(open('results/data/train_budget.json'))
     rows = []
     for k, m in B['models'].items():
         if k in base and base[k].get('avg8') is not None and (base[k].get('params') or 0) <= 1.2e9:
@@ -354,9 +354,9 @@ def chart_1b_scores(base):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    D = json.load(open('reports/data/train_500m.json'))
-    base = json.load(open('reports/data/baselines14.json'))
-    T = json.load(open('reports/data/train_1b.json'))
+    D = json.load(open('results/data/train_500m.json'))
+    base = json.load(open('results/data/baselines14.json'))
+    T = json.load(open('results/data/train_1b.json'))
     chart_500m_loss(D); chart_500m_bpb(D); chart_500m_scores(D, base)
     rows = evals_500m()
     v13_end = next(r['avg8'] for r in rows if r['stage'] == 'v13' and r['step'] == 20000)
@@ -383,13 +383,13 @@ def main():
     brows = budget_rows(base, {'Keyframe 500M (final)': (final, mm_final), 'Keyframe 500M (pretrain only)': (v13_end, mm_end)}, extra)
     chart_budget(brows)
     ours = next(r for r in brows if r[0] == 'Keyframe 500M (final)')
-    with open('reports/data/budget_table.md', 'w') as f:
+    with open('results/data/budget_table.md', 'w') as f:
         f.write('| Model | Active params | Tokens | Compute (FLOPs) | x our compute | avg8 | MMLU |\n|---|---:|---:|---:|---:|---:|---:|\n')
         for name, fl, tok, act, a8, mm, moe, mine in sorted(brows, key=lambda r: r[1]):
             tk = f'{tok / 1e12:g}T' if tok >= 1e12 else f'{tok / 1e9:.1f}B'
             nm = f'**{name}**' if mine else name + (' (MoE)' if moe else '')
             f.write(f'| {nm} | {act / 1e6:.0f}M | {tk} | {fl:.2e} | {fl / ours[1]:.0f}x | {a8:.2f} | {mm:.2f} |\n')
-    print(open('reports/data/budget_table.md').read())
+    print(open('results/data/budget_table.md').read())
 
 
 if __name__ == '__main__':

@@ -6,10 +6,10 @@ import json, sys
 from html import escape as esc
 
 MAXP = float(sys.argv[1]) if len(sys.argv) > 1 else 1.4
-OUT = sys.argv[2] if len(sys.argv) > 2 else f'reports/charts/vs_le{str(MAXP).replace(".", "p")}b.svg'
+OUT = sys.argv[2] if len(sys.argv) > 2 else f'results/charts/vs_le{str(MAXP).replace(".", "p")}b.svg'
 POST = {'LiquidAI/LFM2-1.2B', 'LiquidAI/LFM2-700M', 'LiquidAI/LFM2-350M', 'openbmb/MiniCPM5-1B'}   # model cards
-base = json.load(open('reports/data/baselines14.json'))
-budget = json.load(open('reports/data/train_budget.json'))['models']
+base = json.load(open('results/data/baselines14.json'))
+budget = json.load(open('results/data/train_budget.json'))['models']
 mid = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None
 
 rows = []

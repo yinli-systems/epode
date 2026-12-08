@@ -2,7 +2,7 @@
 """Data for the full Saga 7B training-curve chart (2026-11-21): every phase on one axis of tokens trained (billions).
 
 Inputs
-  reports/data/trend7b_35700.json   two-worker pretraining up to step 35,500 (N and M, 250-step loss bins, val BPB,
+  results/data/trend7b_35700.json   two-worker pretraining up to step 35,500 (N and M, 250-step loss bins, val BPB,
                                     avg8 of the two-worker mean, weight averages), unchanged
   <phases json>                     from trend_extract.py on pod M (runs7b/{main,mid39,stable3,mid40,mid41}/log.jsonl:
                                     250-step loss bins (100 for mid39 / mid40), val BPB, later run wins after a rollback)
@@ -12,7 +12,7 @@ Tokens: 1,048,576 per worker step; one worker until step 2,512, two after, so st
   1,048,576 x (2 s - 2,512) tokens; mid39, stable3, mid40 and mid41 ran on one GPU (1,048,576 tokens per step).
   mid39 starts from vx39 (end of decay, step 39,000), stable3 from mxs, mid40 from xa11 (stable3 step 11,000),
   mid41 from the stable3 step-8,000 state (its steps continue stable3's count).
-usage: build_trend7b_v2.py <phases json> > reports/data/trend7b_v2.json"""
+usage: build_trend7b_v2.py <phases json> > results/data/trend7b_v2.json"""
 import json, sys
 
 TOK = 1048576 / 1e9
@@ -22,7 +22,7 @@ XMXS = X39 + 1500 * TOK                    # after mid39 (mxs)
 s3 = lambda s: XMXS + s * TOK              # stable3 / mid41 step s
 m40 = lambda s: s3(11000) + s * TOK        # mid40 step s (from xa11)
 
-old = json.load(open('reports/data/trend7b_35700.json'))
+old = json.load(open('results/data/trend7b_35700.json'))
 P = json.load(open(sys.argv[1]))
 xs = lambda pts, f: [[round(f(s), 4), v] for s, v in pts]
 

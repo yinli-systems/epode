@@ -263,7 +263,7 @@ row('pre:saga_avg3_15500_16500', FAM, LINE, SUITE, 'merge', None, s, None, None,
     R(f'{REP}/eval_step18500.md', '7-23') + ';' + R(f'{REP}/loss_rise_17000.md', 35),
     merge=[['pre:saga_s15500', 1 / 3], ['pre:saga_s16000', 1 / 3], ['pre:saga_s16500', 1 / 3]])
 
-# avg8 trend (two-worker mean): reports/data/trend7b_v2.json. 'all' = every item (same lm-eval avg8), 'half' = half the items
+# avg8 trend (two-worker mean): results/data/trend7b_v2.json. 'all' = every item (same lm-eval avg8), 'half' = half the items
 tr = json.load(open(f'{REP}/data/trend7b_v2.json'))
 step_of = lambda tok: int(round((tok / (TPS / 1e9) + 2512) / 2 / 500.0)) * 500
 mixat = lambda st: ('v4' if st < 18500 else 'v5' if st < 20000 else 'v6' if st < 26000 else 'v7' if st < 27000 else 'v8' if st < 30000 else 'v9')

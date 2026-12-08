@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Epode Saga 7B charts (2026-11-12).
 
-  reports/charts/saga7b_tokens_vs_avg8.svg   7B-class MoE base models: avg8 against tokens trained (log x), marker area =
+  results/charts/saga7b_tokens_vs_avg8.svg   7B-class MoE base models: avg8 against tokens trained (log x), marker area =
                                              active parameters. Only models scored with our harness on identical items.
-  reports/charts/saga7b_training.svg         Saga 7B by training step: avg8 (top) and held-out BPB (bottom), with the
+  results/charts/saga7b_training.svg         Saga 7B by training step: avg8 (top) and held-out BPB (bottom), with the
                                              changes made during the run.
-Data: reports/data/saga7b_history.json (ours), reports/data/baselines14.json + train_budget.json (public models).
+Data: results/data/saga7b_history.json (ours), results/data/baselines14.json + train_budget.json (public models).
 usage: chart_saga7b.py
 """
 import json, math
 from make_report14 import C1, C2, GRAY, INK, INK2, MUTED, GRID, AXIS, SURF, FONT, esc
 
 T8 = ['hellaswag', 'arc_challenge', 'arc_easy', 'piqa', 'winogrande', 'boolq', 'openbookqa', 'sciq']
-H = json.load(open('reports/data/saga7b_history.json'))
-B = json.load(open('reports/data/baselines14.json')); TB = json.load(open('reports/data/train_budget.json'))['models']
+H = json.load(open('results/data/saga7b_history.json'))
+B = json.load(open('results/data/baselines14.json')); TB = json.load(open('results/data/train_budget.json'))['models']
 tok = lambda s: 1048576 * (2 * s - 2512) if s > 2512 else 1048576 * s
 avg = lambda r: r['avg8_only'] if 'avg8_only' in r else sum(r[t] for t in T8) / 8
 SUB = sorted((int(s), avg(r)) for s, r in H['subset'].items())
@@ -91,7 +91,7 @@ a(f'<text x="24" y="{Hh - 49}" font-size="10.5" fill="{MUTED}">Our tokens: 1.05M
 a(f'<text x="24" y="{Hh - 34}" font-size="10.5" fill="{MUTED}">Left out: ibm-research moe-7b-1b-active (avg8 70.05, no stated token count); LFM2-8B-A1B (released only post-trained).</text>')
 a(f'<text x="24" y="{Hh - 19}" font-size="10.5" fill="{MUTED}">Dense 7B-20B models have no avg8 from our harness yet; their published scores use other shots and scoring (reports/competitors_7b_21b.md).</text>')
 a('</svg>')
-open('reports/charts/saga7b_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
+open('results/charts/saga7b_tokens_vs_avg8.svg', 'w').write('\n'.join(s))
 
 # ---------------------------------------------------------------- 2. training curves
 W, Hh = 1080, 760
@@ -144,5 +144,5 @@ for w, col, lab in (('N', C2, 'worker 0'), ('M', C1, 'worker 1')):
 a(f'<text x="24" y="{Hh - 34}" font-size="10.5" fill="{MUTED}">Held-out domains: code_doc, code_py, edu_en, math, math_web, wiki_en, wiki_zh. The drop at 14,000 follows the LR change at 13,500.</text>')
 a(f'<text x="24" y="{Hh - 19}" font-size="10.5" fill="{MUTED}">Step 15,000 avg8: HellaSwag scored on worker 0, the other tasks on worker 1. Step 15,500: mean of the two workers\' weights (worker 0 alone 61.67, worker 1 alone 61.84).</text>')
 a('</svg>')
-open('reports/charts/saga7b_training.svg', 'w').write('\n'.join(s))
+open('results/charts/saga7b_training.svg', 'w').write('\n'.join(s))
 print('wrote saga7b_tokens_vs_avg8.svg, saga7b_training.svg', FULL, f'ratio {ratio:.0f}')
