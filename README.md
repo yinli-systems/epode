@@ -5,7 +5,7 @@
 A final-year project at the School of Computer Science, University of Birmingham.
 
 - **Four released base models**: Note 0.5B, Verse 1B, Canto 3.3B and Saga 7B, each trained on 47B to 112B tokens.
-- **A 15B model in training**: Odyssey 15B (15.1B total / 1.87B active), planned for 1T tokens, now training on one NVIDIA B300 GPU.
+- **A 15B model in training**: Odyssey 15B (15.1B total / 1.87B active), planned for 1T tokens, now training on two NVIDIA B300 GPUs.
 - **One architecture family**: sigmoid-routed experts with a shared expert, sliding-window plus global attention, and a logit soft-cap.
 - **Everything in one place**: data pipeline, training stack, kernels, evaluation harness and release scripts.
 
