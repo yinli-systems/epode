@@ -28,11 +28,11 @@ Computer Science, University of Birmingham.
 | Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 |
 | Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 |
 | **Saga 7B** | 6.93B / 1.39B | 106B | **70.89** | **55.38** | **32.87** | **65.35** | **34.76** | **44.60** |
-| Odyssey 15B *(in training)* | 15.1B / 1.87B | 86B | 66.00 | 43.75 | 19.37 | 38.82 | 31.10 | 31.80 |
+| Odyssey 15B *(in training)* | 15.1B / 1.87B | 86B | 66.00 | 43.75 | 19.37 | 39.27 | 31.10 | 31.80 |
 
 <sub>**avg8**: mean of eight 0-shot tasks (HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ).
 MMLU 5-shot; GSM8K 8-shot chain-of-thought, strict match; HumanEval and MBPP pass@1. Saga 7B is its final weight average.
-The Odyssey 15B row is the checkpoint at step 20,500 (GSM8K: average of the checkpoints from step 16,650 to 19,500) —
+The Odyssey 15B row is the checkpoint at step 20,500 —
 a snapshot of a run about 8.6% through pretraining, before any learning-rate decay.</sub>
 
 ![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)

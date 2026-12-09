@@ -134,8 +134,8 @@
 <text x="1361.0" y="394.5" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">42.7</text>
 <path d="M1374.5,568 V317.1 Q1374.5,313.1 1378.5,313.1 H1393.5 Q1397.5,313.1 1397.5,317.1 V568 Z" fill="#6250d6"><title>Saga 7B · GSM8K: 65.4</title></path>
 <text x="1386.0" y="306.1" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">65.4</text>
-<path d="M1399.5,568 V420.6 Q1399.5,416.6 1403.5,416.6 H1418.5 Q1422.5,416.6 1422.5,420.6 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · GSM8K: 38.8 (snapshot of a run in progress)</title></path>
-<text x="1411.0" y="409.6" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">38.8</text>
+<path d="M1399.5,568 V418.8 Q1399.5,414.8 1403.5,414.8 H1418.5 Q1422.5,414.8 1422.5,418.8 V568 Z" fill="url(#hatch)" stroke="#e24d8b" stroke-width="1.5"><title>Odyssey 15B · in training · GSM8K: 39.3 (snapshot of a run in progress)</title></path>
+<text x="1411.0" y="407.8" font-size="11.5" text-anchor="middle" fill="#52514e" font-weight="normal">39.3</text>
 <text x="1361.0" y="594.0" font-size="16.5" text-anchor="middle" fill="#0b0b0b" font-weight="bold">GSM8K</text>
 <text x="1361.0" y="615.0" font-size="13.5" text-anchor="middle" fill="#7a7974" font-weight="normal">8-shot CoT</text>
 <path d="M1437.5,568 V512.6 Q1437.5,508.6 1441.5,508.6 H1456.5 Q1460.5,508.6 1460.5,512.6 V568 Z" fill="#2a78d6"><title>Note 0.5B · HumanEval: 15.2</title></path>
@@ -173,5 +173,5 @@
 <text x="1493.0" y="658.0" font-size="16" text-anchor="middle" fill="#0b0b0b" font-weight="bold">Maths and code</text>
 <text x="112.0" y="696.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">avg8 = mean of HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA and SciQ (0-shot). MMLU / MMLU-Pro: 5-shot. GSM8K: 8-shot chain of thought, strict match. Code: pass@1.</text>
 <text x="112.0" y="718.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">Source: Epode base model cards; Saga 7B is the final 106B-token base checkpoint. lm-eval 0.4.13, full test sets, greedy decoding. Self-reported results, not leaderboard submissions.</text>
-<text x="112.0" y="740.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">Odyssey 15B is still training (86B of 1T planned tokens, constant learning rate, no decay yet): checkpoint at step 20,500, same tasks and settings; GSM8K is the equal-weight average of the checkpoints at steps 16,650 to 19,500.</text>
+<text x="112.0" y="740.0" font-size="13.5" text-anchor="start" fill="#52514e" font-weight="normal">Odyssey 15B is still training (86B of 1T planned tokens, constant learning rate, no decay yet): checkpoint at step 20,500, same tasks and settings.</text>
 </svg>
