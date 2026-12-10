@@ -28,12 +28,12 @@ Computer Science, University of Birmingham.
 | Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 |
 | Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 |
 | **Saga 7B** | 6.93B / 1.39B | 106B | **70.89** | **55.38** | **32.87** | **65.35** | 34.76 | **44.60** |
-| Odyssey 15B *(in training)* | 15.1B / 1.87B | 94B | 67.29 | 45.57 | 20.31 | 43.67 | **36.59** | 39.60 |
+| Odyssey 15B *(in training)* | 15.1B / 1.87B | 99B | 67.91 | 45.86 | 20.41 | 44.88 | **35.98** | 41.00 |
 
 <sub>**avg8**: mean of eight 0-shot tasks (HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ).
 MMLU 5-shot; GSM8K 8-shot chain-of-thought, strict match; HumanEval and MBPP pass@1. Saga 7B is its final weight average.
-The Odyssey 15B row is the weight average of the checkpoints at steps 21,000, 21,500, 22,000 and 22,500 —
-a snapshot of a run about 9.4% through pretraining, before any learning-rate decay. Bold = best in the column.</sub>
+The Odyssey 15B row is the weight average of the six checkpoints from step 21,000 to 23,500 (every 500 steps) —
+a snapshot of a run about 9.9% through pretraining, before any learning-rate decay. Bold = best in the column.</sub>
 
 ![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
 
