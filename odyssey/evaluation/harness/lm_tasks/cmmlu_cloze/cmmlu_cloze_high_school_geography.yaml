@@ -1,0 +1,7 @@
+dataset_name: high_school_geography
+description: '以下是关于高中地理的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_high_school_geography

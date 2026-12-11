@@ -115,10 +115,11 @@
    "name": "OLMoE-1B-7B",
    "hf": "allenai/OLMoE-1B-7B-0125",
    "active": 1300000000.0,
-   "tokens": 5033000000000.0,
+   "tokens": 5100000000000.0,
    "avg8": 69.97,
    "mmlu_pro": 19.27,
-   "gsm8k": 51.33
+   "gsm8k": 51.33,
+   "tokens_note": "about 5.1T in total: 5,033B tokens of pretraining (the checkpoint step1200000-tokens5033B that the model card names as the annealing start) plus an annealing phase (100B tokens for the 0924 release); the OLMoE paper states 5.1T"
   },
   {
    "name": "Llama-2-7B",

@@ -1,0 +1,7 @@
+dataset_name: chinese_driving_rule
+description: '以下是关于中国驾驶规则的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_chinese_driving_rule

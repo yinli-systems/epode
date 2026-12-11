@@ -1,0 +1,7 @@
+dataset_name: machine_learning
+description: '以下是关于机器学习的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_machine_learning

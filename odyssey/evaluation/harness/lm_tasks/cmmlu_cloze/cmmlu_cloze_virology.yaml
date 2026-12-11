@@ -1,0 +1,7 @@
+dataset_name: virology
+description: '以下是关于病毒学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_virology

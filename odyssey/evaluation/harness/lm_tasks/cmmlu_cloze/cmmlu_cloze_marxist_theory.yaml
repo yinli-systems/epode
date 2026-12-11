@@ -1,0 +1,7 @@
+dataset_name: marxist_theory
+description: '以下是关于马克思主义理论的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_marxist_theory

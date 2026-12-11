@@ -1,0 +1,7 @@
+dataset_name: legal_and_moral_basis
+description: '以下是关于法律与道德基础的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_legal_and_moral_basis

@@ -1,0 +1,7 @@
+dataset_name: human_sexuality
+description: '以下是关于人类性行为的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_human_sexuality

@@ -1,0 +1,7 @@
+dataset_name: college_engineering_hydrology
+description: '以下是关于大学工程水文学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_college_engineering_hydrology

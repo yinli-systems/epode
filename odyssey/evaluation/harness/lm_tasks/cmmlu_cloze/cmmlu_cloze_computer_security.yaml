@@ -1,0 +1,7 @@
+dataset_name: computer_security
+description: '以下是关于计算机安全的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_computer_security

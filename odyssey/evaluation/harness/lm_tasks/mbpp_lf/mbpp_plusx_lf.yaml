@@ -1,0 +1,7 @@
+include: mbpp_lf.yaml
+task: mbpp_plusx_lf
+# 12-10: true MBPP+ (EvalPlus): same prompt as mbpp_plus_lf, scored on the EvalPlus extended tests (field "test" + test_imports)
+dataset_path: evalplus/mbppplus
+dataset_name: null
+doc_to_text: "You are an expert Python programmer, and here is your task: {{prompt if prompt is defined else text}} Your code should pass these tests:\n\n{{test_list[0]}}\n{{test_list[1]}}\n{{test_list[2]}}\n[BEGIN]\n"
+doc_to_target: "{% if is_fewshot is defined %}{{code}}\n[DONE]{% else %}{{test_imports | join(\"\\n\")}}\n{{test}}{% endif %}"

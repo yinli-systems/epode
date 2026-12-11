@@ -1,0 +1,7 @@
+dataset_name: security_study
+description: '以下是关于安全研究的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_security_study

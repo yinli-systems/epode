@@ -1,0 +1,7 @@
+dataset_name: education
+description: '以下是关于教育学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_education

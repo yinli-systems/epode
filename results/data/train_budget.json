@@ -13,7 +13,7 @@
   "Qwen__Qwen2.5-0.5B": {"tokens": 18.0e12, "active": 0.494e9, "moe": false, "src": "https://qwen.ai/blog?id=qwen3"},
   "Qwen__Qwen2.5-1.5B": {"tokens": 18.0e12, "active": 1.544e9, "moe": false, "src": "https://qwen.ai/blog?id=qwen3"},
   "allenai__OLMo-2-0425-1B": {"tokens": 4.05e12, "active": 1.485e9, "moe": false, "src": "https://huggingface.co/allenai/OLMo-2-0425-1B"},
-  "allenai__OLMoE-1B-7B-0125": {"tokens": 5.033e12, "active": 1.3e9, "moe": true, "src": "https://huggingface.co/allenai/OLMoE-1B-7B-0125"},
+  "allenai__OLMoE-1B-7B-0125": {"tokens": 5.1e12, "tokens_note": "about 5.1T in total: 5,033B tokens of pretraining (the checkpoint step1200000-tokens5033B that the model card names as the annealing start) plus an annealing phase (100B tokens for the 0924 release); the OLMoE paper states 5.1T", "active": 1.3e9, "moe": true, "src": "https://huggingface.co/allenai/OLMoE-1B-7B-0125"},
   "amd__AMD-OLMo-1B": {"tokens": 1.3e12, "active": 1.177e9, "moe": false, "src": "https://huggingface.co/amd/AMD-OLMo"},
   "TinyLlama__TinyLlama_v1.1": {"tokens": 2.0e12, "active": 1.100e9, "moe": false, "src": "https://huggingface.co/TinyLlama/TinyLlama_v1.1"},
   "h2oai__h2o-danube3-500m-base": {"tokens": 4.0e12, "active": 0.514e9, "moe": false, "src": "https://arxiv.org/abs/2407.09276"},

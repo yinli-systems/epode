@@ -18,4 +18,4 @@ def test_training_flops_6nd():
     n_active = 1.3946e9                                    # active parameters incl. the tied output head
     flops = 6 * n_active * 95.38e9
     assert 7.9e20 < flops < 8.1e20
-    assert round(6 * 1.3e9 * 5.033e12 / flops) == 49       # OLMoE-1B-7B, as on the FLOPs chart
+    assert round(6 * 1.3e9 * 5.1e12 / flops) == 50         # OLMoE-1B-7B: 5,033B pretraining + anneal = about 5.1T tokens

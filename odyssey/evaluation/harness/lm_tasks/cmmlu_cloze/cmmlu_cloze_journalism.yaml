@@ -1,0 +1,7 @@
+dataset_name: journalism
+description: '以下是关于新闻学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_journalism

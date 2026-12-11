@@ -1,0 +1,7 @@
+dataset_name: conceptual_physics
+description: '以下是关于概念物理学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_conceptual_physics

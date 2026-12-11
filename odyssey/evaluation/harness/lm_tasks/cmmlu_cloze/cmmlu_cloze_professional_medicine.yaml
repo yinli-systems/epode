@@ -1,0 +1,7 @@
+dataset_name: professional_medicine
+description: '以下是关于专业医学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_professional_medicine

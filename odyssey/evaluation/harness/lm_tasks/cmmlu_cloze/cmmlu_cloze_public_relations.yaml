@@ -1,0 +1,7 @@
+dataset_name: public_relations
+description: '以下是关于公共关系的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_public_relations

@@ -1,0 +1,7 @@
+dataset_name: computer_science
+description: '以下是关于计算机科学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_computer_science

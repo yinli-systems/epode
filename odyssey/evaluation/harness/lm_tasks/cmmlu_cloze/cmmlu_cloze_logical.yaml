@@ -1,0 +1,7 @@
+dataset_name: logical
+description: '以下是关于逻辑学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_logical

@@ -1,0 +1,42 @@
+{"id": 0, "category": "sarcasm", "scene": "Maya's flight was cancelled after she had waited six hours at the gate. She texted her friend: \"Fantastic. Best travel day ever.\"", "gold": "She is very annoyed about her travel day."}
+{"id": 1, "category": "sarcasm", "scene": "Tom spilled coffee on his laptop right before his presentation. His colleague said: \"Well, that's just perfect timing.\"", "gold": "The timing could hardly be worse."}
+{"id": 2, "category": "sarcasm", "scene": "After the team lost 7-0, the coach told reporters: \"Clearly our defence was the highlight of the night.\"", "gold": "The defence played very badly."}
+{"id": 3, "category": "sarcasm", "scene": "Ben had promised to clean the kitchen, but dirty dishes were still piled in the sink the next morning. His flatmate said: \"Wow, I can barely see the sink under all that cleaning.\"", "gold": "Ben did not clean the kitchen at all."}
+{"id": 4, "category": "sarcasm", "scene": "The printer jammed for the fifth time that morning. Lena muttered: \"I love this machine so much.\"", "gold": "She is frustrated with the printer."}
+{"id": 5, "category": "sarcasm", "scene": "Raj arrived forty minutes late to his own birthday dinner. His sister greeted him: \"Oh good, you managed to squeeze us into your schedule.\"", "gold": "She is annoyed that he came so late."}
+{"id": 6, "category": "understatement", "scene": "A climber came back from a storm on the mountain with frostbite and a broken arm. Asked how the trip went, he said: \"It was a bit rough.\"", "gold": "The trip was extremely difficult and dangerous."}
+{"id": 7, "category": "understatement", "scene": "Priya tasted the new recipe, paused, and said: \"Well, it's certainly... interesting.\"", "gold": "She does not like the food."}
+{"id": 8, "category": "understatement", "scene": "The house had flooded up to the second floor. The owner told the insurance agent: \"We've had a little water damage.\"", "gold": "The flood damage is very serious."}
+{"id": 9, "category": "understatement", "scene": "Asked about the student who won three national prizes this year, the teacher said: \"She's not bad at maths.\"", "gold": "She is excellent at maths."}
+{"id": 10, "category": "understatement", "scene": "The startup lost its biggest client, its office lease and half its staff in one month. The founder wrote in his diary: \"Not our best month.\"", "gold": "It was a disastrous month for the company."}
+{"id": 11, "category": "understatement", "scene": "After running a marathon in record heat, Jonas sat down and said: \"I might be slightly tired.\"", "gold": "He is completely exhausted."}
+{"id": 12, "category": "indirect_request", "scene": "Sitting by the open window, Grandma rubbed her arms and said to her grandson: \"It's getting rather chilly in here.\"", "gold": "She would like him to close the window."}
+{"id": 13, "category": "indirect_request", "scene": "At dinner, Ahmed looked at the salt shaker on the far side of the table and said to Kim: \"Can you reach the salt?\"", "gold": "He is asking Kim to pass him the salt."}
+{"id": 14, "category": "indirect_request", "scene": "The manager glanced at the clock and said to the team, who were still chatting: \"Well, these reports won't write themselves.\"", "gold": "He wants the team to start working on the reports."}
+{"id": 15, "category": "indirect_request", "scene": "Sara's roommate was playing loud music at 2 a.m. Sara knocked and said: \"Some of us have an exam at eight.\"", "gold": "She wants the roommate to turn the music down."}
+{"id": 16, "category": "indirect_request", "scene": "Looking at the empty fridge, Leo said to his wife, who was heading to the shops: \"We're completely out of milk, you know.\"", "gold": "He would like her to buy milk."}
+{"id": 17, "category": "indirect_request", "scene": "A customer held up her empty glass and caught the waiter's eye: \"This lemonade went down very quickly.\"", "gold": "She would like another glass of lemonade."}
+{"id": 18, "category": "implicature", "scene": "A parent asked: \"Did the kids finish their vegetables?\" The babysitter replied: \"Some of them did.\"", "gold": "Not all of the kids finished their vegetables."}
+{"id": 19, "category": "implicature", "scene": "Asked whether the new hire was good at his job, his manager said: \"Well, he's always very punctual.\"", "gold": "The manager does not think he is good at the actual job."}
+{"id": 20, "category": "implicature", "scene": "Olivia asked Mark: \"Did you like my band's concert?\" Mark answered: \"The venue was really nice.\"", "gold": "Mark did not enjoy the band's music."}
+{"id": 21, "category": "implicature", "scene": "A reference letter for a job applicant said only: \"Mr Hall has excellent handwriting and always attended work.\"", "gold": "The writer cannot recommend him for his real skills."}
+{"id": 22, "category": "implicature", "scene": "Asked \"Is the restaurant expensive?\", Daniel replied: \"Let's just say I won't be going there on a student budget.\"", "gold": "The restaurant is very expensive."}
+{"id": 23, "category": "implicature", "scene": "Asked whether she had read the whole report, Nina said: \"I read the summary.\"", "gold": "She did not read the whole report."}
+{"id": 24, "category": "polite_refusal", "scene": "Asked by a colleague to help move house on Saturday, Hannah replied: \"Oh, I'd love to, but Saturday is a bit tricky for me.\"", "gold": "She is declining to help."}
+{"id": 25, "category": "polite_refusal", "scene": "A friend pitched a business idea and asked for an investment. Omar said: \"It's an interesting idea. Let me think about it.\"", "gold": "He is probably not going to invest."}
+{"id": 26, "category": "polite_refusal", "scene": "At the end of a sales call, the client said: \"Send us an email and we'll be in touch if anything comes up.\"", "gold": "The client is not interested in buying now."}
+{"id": 27, "category": "polite_refusal", "scene": "Invited to a party by a coworker she barely knew, Mei said: \"That sounds lovely. I'll see if I can make it.\"", "gold": "She probably will not come."}
+{"id": 28, "category": "polite_refusal", "scene": "The editor returned the manuscript with a note: \"This isn't quite right for our list at the moment.\"", "gold": "The publisher is rejecting the manuscript."}
+{"id": 29, "category": "polite_refusal", "scene": "When asked to lend his new car for the weekend, Victor said: \"I'd have to check with my insurance first.\"", "gold": "He does not really want to lend the car."}
+{"id": 30, "category": "idiom", "scene": "After weeks of arguing, the two brothers finally decided to bury the hatchet.", "gold": "They made peace and stopped arguing."}
+{"id": 31, "category": "idiom", "scene": "When the boss asked who had broken the projector, Anna decided to come clean.", "gold": "She admitted that she had done it."}
+{"id": 32, "category": "idiom", "scene": "The new phone cost an arm and a leg.", "gold": "The phone was very expensive."}
+{"id": 33, "category": "idiom", "scene": "With the deadline tomorrow, the whole team is burning the midnight oil.", "gold": "The team is working late into the night."}
+{"id": 34, "category": "idiom", "scene": "Don't worry about the exam - it'll be a piece of cake for you.", "gold": "The exam will be very easy for you."}
+{"id": 35, "category": "idiom", "scene": "When Lucas heard the news about the job, he was over the moon.", "gold": "He was extremely happy."}
+{"id": 36, "category": "euphemism", "scene": "At the meeting, the director announced that the company would be \"letting some people go\" next month.", "gold": "Some employees will be fired."}
+{"id": 37, "category": "euphemism", "scene": "The note on the old dog's file at the vet said that he had been \"put to sleep\" last spring.", "gold": "The dog was put down and died."}
+{"id": 38, "category": "euphemism", "scene": "The estate agent described the flat as \"cosy, with plenty of character.\"", "gold": "The flat is small and old."}
+{"id": 39, "category": "euphemism", "scene": "Her grandfather was described as being \"between jobs\" for the last three years.", "gold": "He has been unemployed."}
+{"id": 40, "category": "euphemism", "scene": "The airline said the flight would experience \"a slight change of schedule\" - it now left nine hours later.", "gold": "The flight was badly delayed."}
+{"id": 41, "category": "euphemism", "scene": "The coach said his team's performance had \"room for improvement.\"", "gold": "The team played poorly."}

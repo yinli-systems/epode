@@ -1,0 +1,7 @@
+dataset_name: college_medical_statistics
+description: '以下是关于大学医学统计的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_college_medical_statistics

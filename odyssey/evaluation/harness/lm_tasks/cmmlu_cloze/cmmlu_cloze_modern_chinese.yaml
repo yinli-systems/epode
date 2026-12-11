@@ -1,0 +1,7 @@
+dataset_name: modern_chinese
+description: '以下是关于现代汉语的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_modern_chinese

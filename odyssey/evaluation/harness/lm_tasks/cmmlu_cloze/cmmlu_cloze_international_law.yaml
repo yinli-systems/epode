@@ -1,0 +1,7 @@
+dataset_name: international_law
+description: '以下是关于国际法学的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_international_law

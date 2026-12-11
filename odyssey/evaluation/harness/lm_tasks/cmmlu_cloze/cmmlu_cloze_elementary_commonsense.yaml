@@ -1,0 +1,7 @@
+dataset_name: elementary_commonsense
+description: '以下是关于小学常识的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_elementary_commonsense

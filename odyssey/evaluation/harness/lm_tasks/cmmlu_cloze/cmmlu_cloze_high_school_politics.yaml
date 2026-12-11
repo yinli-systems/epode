@@ -1,0 +1,7 @@
+dataset_name: high_school_politics
+description: '以下是关于高中政治的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_high_school_politics

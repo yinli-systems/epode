@@ -1,0 +1,76 @@
+group: cmmlu_cloze
+task:
+- cmmlu_cloze_agronomy
+- cmmlu_cloze_anatomy
+- cmmlu_cloze_ancient_chinese
+- cmmlu_cloze_arts
+- cmmlu_cloze_astronomy
+- cmmlu_cloze_business_ethics
+- cmmlu_cloze_chinese_civil_service_exam
+- cmmlu_cloze_chinese_driving_rule
+- cmmlu_cloze_chinese_food_culture
+- cmmlu_cloze_chinese_foreign_policy
+- cmmlu_cloze_chinese_history
+- cmmlu_cloze_chinese_literature
+- cmmlu_cloze_chinese_teacher_qualification
+- cmmlu_cloze_clinical_knowledge
+- cmmlu_cloze_college_actuarial_science
+- cmmlu_cloze_college_education
+- cmmlu_cloze_college_engineering_hydrology
+- cmmlu_cloze_college_law
+- cmmlu_cloze_college_mathematics
+- cmmlu_cloze_college_medical_statistics
+- cmmlu_cloze_college_medicine
+- cmmlu_cloze_computer_science
+- cmmlu_cloze_computer_security
+- cmmlu_cloze_conceptual_physics
+- cmmlu_cloze_construction_project_management
+- cmmlu_cloze_economics
+- cmmlu_cloze_education
+- cmmlu_cloze_electrical_engineering
+- cmmlu_cloze_elementary_chinese
+- cmmlu_cloze_elementary_commonsense
+- cmmlu_cloze_elementary_information_and_technology
+- cmmlu_cloze_elementary_mathematics
+- cmmlu_cloze_ethnology
+- cmmlu_cloze_food_science
+- cmmlu_cloze_genetics
+- cmmlu_cloze_global_facts
+- cmmlu_cloze_high_school_biology
+- cmmlu_cloze_high_school_chemistry
+- cmmlu_cloze_high_school_geography
+- cmmlu_cloze_high_school_mathematics
+- cmmlu_cloze_high_school_physics
+- cmmlu_cloze_high_school_politics
+- cmmlu_cloze_human_sexuality
+- cmmlu_cloze_international_law
+- cmmlu_cloze_journalism
+- cmmlu_cloze_jurisprudence
+- cmmlu_cloze_legal_and_moral_basis
+- cmmlu_cloze_logical
+- cmmlu_cloze_machine_learning
+- cmmlu_cloze_management
+- cmmlu_cloze_marketing
+- cmmlu_cloze_marxist_theory
+- cmmlu_cloze_modern_chinese
+- cmmlu_cloze_nutrition
+- cmmlu_cloze_philosophy
+- cmmlu_cloze_professional_accounting
+- cmmlu_cloze_professional_law
+- cmmlu_cloze_professional_medicine
+- cmmlu_cloze_professional_psychology
+- cmmlu_cloze_public_relations
+- cmmlu_cloze_security_study
+- cmmlu_cloze_sociology
+- cmmlu_cloze_sports_science
+- cmmlu_cloze_traditional_chinese_medicine
+- cmmlu_cloze_virology
+- cmmlu_cloze_world_history
+- cmmlu_cloze_world_religions
+aggregate_metric_list:
+- metric: acc
+  weight_by_size: true
+- metric: acc_norm
+  weight_by_size: true
+metadata:
+  version: 1.0

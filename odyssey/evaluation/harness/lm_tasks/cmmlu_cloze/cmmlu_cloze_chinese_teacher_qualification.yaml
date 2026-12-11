@@ -1,0 +1,7 @@
+dataset_name: chinese_teacher_qualification
+description: '以下是关于中国教师资格的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_chinese_teacher_qualification

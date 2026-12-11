@@ -1,0 +1,7 @@
+dataset_name: construction_project_management
+description: '以下是关于建设工程管理的问题（附答案）。
+
+
+  '
+include: _cmmlu_cloze_template_yaml
+task: cmmlu_cloze_construction_project_management

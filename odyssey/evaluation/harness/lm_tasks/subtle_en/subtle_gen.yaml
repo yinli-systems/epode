@@ -1,0 +1,19 @@
+task: subtle_gen
+dataset_path: json
+dataset_kwargs:
+  data_files:
+    test: /opt/flag_eval/lm_tasks/subtle_en/data/subtle_gen.jsonl
+test_split: test
+output_type: generate_until
+doc_to_text: "Explain what each speaker really means.\n\nScene: After waiting an hour for a table, Jake said to the host: \"Take your time, really, we're in no hurry at all.\"\nWhat the speaker really means: Jake is impatient and annoyed about the long wait.\n\nScene: Asked if she enjoyed the three-hour lecture, Rosa said: \"The chairs were comfortable.\"\nWhat the speaker really means: Rosa did not enjoy the lecture.\n\nScene: {{scene}}\nWhat the speaker really means:"
+doc_to_target: gold
+generation_kwargs:
+  until: ["\n"]
+  max_gen_toks: 48
+  do_sample: false
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0
