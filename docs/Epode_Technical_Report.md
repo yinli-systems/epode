@@ -254,10 +254,10 @@ Small shares of every mixture contain questions in evaluation-like formats, buil
 | Note 0.5B | 47B | 58.44 | 35.66 | 11.79 | 5.00 | 15.24 | 6.80 |
 | Verse 1B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 |
 | Canto 3.3B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 |
-| **Saga 7B** | 106B | **70.81** | **55.39** | **32.79** | **65.43** | **34.76** | **45.00** |
-| Odyssey 15B (in training) | 103B | 68.26 | 46.60 | 21.14 | 46.32 | **34.76** | 41.80 |
+| **Saga 7B** | 106B | **70.81** | **55.39** | **32.79** | **65.43** | 34.76 | **45.00** |
+| Odyssey 15B (in training) | 107B | 68.12 | 46.99 | 21.53 | 47.38 | **37.20** | 42.00 |
 
-The Odyssey row is the weight average of the eight checkpoints from step 21,000 to 24,500 (every 500 steps), at about 10.3% of the planned tokens and before any learning-rate decay. Saga 7B's row is its lm-eval score; an earlier draft quoted a faster internal scorer (70.89 / 55.38 / 32.87).
+The Odyssey row is the weight average of the ten checkpoints from step 21,000 to 25,500 (every 500 steps), at about 10.7% of the planned tokens and before any learning-rate decay. Saga 7B's row is its lm-eval score; an earlier draft quoted a faster internal scorer (70.89 / 55.38 / 32.87).
 
 ### 6.2 Saga 7B against public 7B-class base models (same harness)
 
@@ -331,14 +331,17 @@ BPB scores identical bytes across tokenizers. *main_v2* is about 5,000 held-out 
 - at step 22,500 the data switched to a copy with placeholder artefacts removed from 126 Chinese parts (same rows and order); BPB then fell slightly faster (−0.0021 per 1,000 steps against −0.0015 before);
 - routing is stable: no dead expert at any point, per-batch expert load between 0.73× and 1.34× of the mean, router coefficient of variation about 0.105. The residual-stream RMS grows steadily (27.7 at step 14,000, 49.5 at step 24,500, about 2 per 1,000 steps, not accelerating); it does not affect BF16 training but matters for later quantisation.
 
-**Latest scores** (eight-checkpoint average, steps 21,000–24,500), beyond §6.1:
-- CMMLU 43.07 (0-shot), MMLU cloze 41.93, CMMLU cloze 43.94; MMLU-Pro 21.14; BBH chain-of-thought 32.7; ANLI 34.8; LAMBADA 61.8.
+**Latest scores** (ten-checkpoint average, steps 21,000–25,500), beyond §6.1:
+- CMMLU 44.03 (0-shot), MMLU cloze 42.17, CMMLU cloze 44.22; MMLU-Pro 21.53; BBH chain-of-thought 33.4.
+
+From the eight-checkpoint average (steps 21,000–24,500):
 - EpodeCode, all 400 problems: easy 50, medium 34, hard 9, very hard 3, total 24.0 (Saga 7B: 43 / 35 / 2 / 0, total 20.0).
 - IFEval as a base model (raw instruction, no chat format): 20.9 prompt-level strict and 30.5 instruction-level strict (Saga 7B base: about 8.5 and 17.5).
 - GPQA stays near chance for both Odyssey and Saga (main 0-shot 26.8 and 28.1).
-- avg8 trails Saga by 2.55 points; BoolQ (−7.6) and HellaSwag (−7.0) account for about 70% of the gap, while ARC-Easy and ARC-Challenge are already ahead.
 
-**Checkpoint averages keep improving with more checkpoints.** Averages over 4, 5, 6, 7 and 8 consecutive checkpoints (every 500 steps, ending at the newest) rose almost monotonically: avg8 67.29 → 67.57 → 67.91 → 68.16 → 68.26 and MMLU-Pro 20.31 → 20.28 → 20.41 → 20.73 → 21.14.
+Against Saga 7B, the ten-checkpoint average trails on avg8 by 2.69 points; BoolQ (−7.4) and HellaSwag (−6.9) account for about two-thirds of the gap, while ARC-Challenge is already ahead. HumanEval is now ahead (37.2 against 34.8).
+
+**Checkpoint averages keep improving with more checkpoints.** Averages over 4, 5, 6, 7 and 8 consecutive checkpoints (every 500 steps, ending at the newest) rose almost monotonically: avg8 67.29 → 67.57 → 67.91 → 68.16 → 68.26 and MMLU-Pro 20.31 → 20.28 → 20.41 → 20.73 → 21.14. At 9 and 10 checkpoints avg8 levels off (68.15, 68.12) while MMLU-Pro (21.31, 21.53), MMLU, GSM8K and HumanEval keep rising.
 
 Final results and same-harness comparisons with OLMoE-1B-7B and other MoE models will be added when the run ends.
 

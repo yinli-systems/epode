@@ -30,16 +30,16 @@ Computer Science, University of Birmingham.
 | Note 0.5B | 0.49B / 0.17B | 47B | 58.44 | 35.66 | 11.79 | 5.00 | 15.24 | 6.80 |
 | Verse 1B | 1.12B / 0.31B | 54B | 63.05 | 41.08 | 12.62 | 20.62 | 14.63 | 15.80 |
 | Canto 3.3B | 3.30B / 0.87B | 112B | 67.35 | 47.22 | 19.44 | 42.68 | 18.90 | 30.80 |
-| **Saga 7B** | 6.93B / 1.39B | 106B | **70.81** | **55.39** | **32.79** | **65.43** | **34.76** | **45.00** |
-| Odyssey 15B *(in training)* | 15.1B / 1.87B | 103B | 68.26 | 46.60 | 21.14 | 46.32 | **34.76** | 41.80 |
+| **Saga 7B** | 6.93B / 1.39B | 106B | **70.81** | **55.39** | **32.79** | **65.43** | 34.76 | **45.00** |
+| Odyssey 15B *(in training)* | 15.1B / 1.87B | 107B | 68.12 | 46.99 | 21.53 | 47.38 | **37.20** | 42.00 |
 
 <sub>**avg8**: mean of eight 0-shot tasks (HellaSwag, ARC-Challenge, ARC-Easy, PIQA, WinoGrande, BoolQ, OpenBookQA, SciQ).
 MMLU 5-shot; GSM8K 8-shot chain-of-thought, strict match; HumanEval and MBPP pass@1. Saga 7B is its final weight average.
 Every row is lm-eval 0.4.13 (Saga 7B was earlier listed with a faster internal scorer; these are its lm-eval scores). Odyssey 15B uses
 the same lm-eval tasks through the project harness ([`flag_eval.py`](odyssey/evaluation/harness/flag_eval.py)), which computes each
 multiple-choice context once ([`fast_ll.py`](odyssey/evaluation/harness/fast_ll.py)) and matched the stock path within noise.
-The Odyssey 15B row is the weight average of the eight checkpoints from step 21,000 to 24,500 (every 500 steps) —
-a snapshot of a run about 10.3% through pretraining, before any learning-rate decay. Bold = best in the column.</sub>
+The Odyssey 15B row is the weight average of the ten checkpoints from step 21,000 to 25,500 (every 500 steps) —
+a snapshot of a run about 10.7% through pretraining, before any learning-rate decay. Bold = best in the column.</sub>
 
 ![Epode base models across benchmark tasks](assets/epode_base_benchmarks.svg)
 
